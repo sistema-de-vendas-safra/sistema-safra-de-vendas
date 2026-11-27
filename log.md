@@ -2,6 +2,26 @@
 
 Toda alteração na base sobe a versão e ganha uma linha aqui, com o motivo. Entradas mais novas no topo.
 
+## 2026-11-27 · fechamento: o que foi feito e onde estamos
+
+Pedido do Otávio (27/11/2026, 13h39, na conversa com o Claude na nuvem): "Por hoje, encerramos. Salve tudo o que fizemos e onde estamos." Nenhum documento mudou; nada publicado; nenhuma chave, nenhum dado pessoal, nada em fontes/. Antes desta entrada, a main do Mac estava limpa e igual à origin/main, no 24.13 (e0e88fb, 25/11/2026, 19h49): tudo o que foi feito já estava commitado e no GitHub.
+
+**O que foi feito no pedido 24 (commits 24.1 a 24.13, de 25/11/2026)**
+- As correções antes dos anúncios (#124, #125): o relatório com os números da pessoa e, para quem não lembra, as metas do método; "sua empresa" no lugar de "Empresa Exemplo"; a Análise sempre gratuita; no garçom v7, a armadilha, o tempo mínimo de 20 segundos, o limite por IP e toda recusa contada, sem dado pessoal (migração 004); as utm no início do quiz; a limpeza v2, com a linha de 09/11.
+- As respostas do Otávio (#126 a #131): o R$ 497 riscado de volta; um nome só, "Análise Estratégica do Sistema de Vendas"; a frase da política sobre o IP, pronta; o logo do Safra fora do site; o painel "Telas" escondido no ar; a contagem do mês com os números de verdade. E as três respostas de 25/11, 17h16 (pode publicar com a landing em branco sem JavaScript; a contagem pela hora de Brasília; a frase sem o "fica só").
+- Testes, todos de novo: garçom 438, migração 144, planilha 70, quiz 868, landing 32 (teste novo), ensaio 330, todos certos.
+- **Publicado em 25/11/2026, 18h29:** a versão 72dc8101 (landing-page-02 v8, quiz-01 v15, garçom v7) em https://svsafra.gotriad.com.br, depois da migração 004 rodada pelo Otávio (conferir.sql 21 de 21).
+- A conferência no ar sem envio e o teste das recusas: 40 pedidos, 40 recusas contadas (fim-quiz/protecao-faltando), **nenhum 429: o limitador por IP não segura no ar**. Decisão do Otávio (25/11, 19h30): P1, os anúncios sobem sem ele; plano da correção em prompts/24-plano-do-limitador.md, nada aplicado.
+- O login OAuth de 09/11 tirado do Mac (wrangler logout).
+
+**Onde estamos (o que o repositório registra em 27/11/2026, 13h39)**
+- **No ar:** a 72dc8101, desde 25/11/2026, 18h29.
+- **Os anúncios:** a decisão era subir em 26/11/2026, às 11h. Se subiram, quando e com quantos leads, não está registrado no repositório: confirmar e registrar na próxima conversa. Nada foi inventado aqui.
+- **O limitador (P1):** o plano era para 26/11 à tarde; nada registrado como feito. A recomendação do plano: primeiro a regra de limite de taxa na zona gotriad.com.br (item c, sem publicar código), conferida com o teste em rajada; depois o registro dos erros no garçom e o wrangler tail (itens a e b). As três perguntas do plano seguem abertas (a zona no Free ou no Pro; o limite da regra; o diagnóstico opcional).
+- **APLICAR-24:** feitos os passos 1 a 6. Faltam o **7** (a limpeza dos leads de teste, da linha de 09/11 e dos quatro inicio_quiz da conferência, no banco e nas duas abas da planilha, contada antes e depois), o **8** (tirar a chave: a variável do Terminal e a chave publicar-aplicar-24b, que ficaram para a correção do limitador) e o **9** (a chave da Cloudflare de 12/11/2026, se ainda existir, e as chaves JWT antigas do Supabase).
+- **O mais urgente, se os anúncios já estão rodando:** o passo 7, porque os dados de teste ainda estão no banco e na planilha junto com os primeiros leads de verdade (pendência "Dados de teste do protótipo"); depois, a regra do limitador; e, no fim da correção, o passo 8.
+- As outras pendências não mudaram (lista abaixo).
+
 ## 2026-11-25 · anúncios sem o limitador, o fim do login OAuth e o plano do limitador
 
 Pedido do Otávio (25/11/2026, 19h30, na conversa com o Claude no Mac). Nenhum documento da base mudou; nenhum código mudou; nada publicado; nenhuma chave, nenhum dado pessoal, nada em fontes/.
