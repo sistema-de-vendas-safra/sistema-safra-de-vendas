@@ -1,6 +1,6 @@
 ---
 id: ensaio-prototipo-funil-01
-versao: 17
+versao: 18
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -13,16 +13,20 @@ depende_de:
     versao: 1
   - id: banco-migracao-004
     versao: 1
+  - id: banco-migracao-006
+    versao: 1
   - id: banco-conferir
-    versao: 5
+    versao: 6
+  - id: banco-ler-funil-do-quiz
+    versao: 1
   - id: banco-catalogo-prototipo
     versao: 3
   - id: garcom
-    versao: 7
+    versao: 8
   - id: prototipo-funil-01
     versao: 22
   - id: quiz-01-pagina
-    versao: 15
+    versao: 17
   - id: landing-page-02
     versao: 8
   - id: planilha-sdr-funil-01
@@ -41,6 +45,8 @@ desatualizado: true
 ---
 
 # Ensaio geral do protótipo do funil-01
+
+**Versão 18 (04/12/2026, pedido 25 e o adendo do Google Analytics; migração 006, garçom v8, quiz-01-pagina v17).** (1) A migração 006 entra depois da 004, duas vezes, com os dados de antes iguais e o esquema igual na segunda vez; as tabelas da medição nascem vazias e a lista das etapas tem 19 linhas. O conferir.sql v6 dá 11 de 22 antes das migrações, 16 de 22 depois da 001, 18 de 22 depois da 003, 19 de 22 depois da 004 (linhas 4, 8 e 22) e 22 de 22 depois da 006 e no fim. Permissões: anon executa registrar_medicao (para na conferência do pacote, 22023) e não lê nenhuma tabela, visão ou leitura da medição; authenticated, service_role e um papel qualquer não executam a porta (42501). (2) A página do quiz v17 manda as etapas em toda ida ao quiz do ensaio: as gravações da medição ficam fora das contas das chamadas ao banco das outras seções (como as recusas), e as conferências dos três avisos de antes no dataLayer (seção 6) olham só eles; os dois eventos novos dessas cinco pessoas são conferidos à parte, sem dado pessoal. (3) **Seção 12d, de ponta a ponta:** o lead de teste **TESTE Etapas Ensaio** (etapas.ensaio@teste.invalid) entra pela landing com `utm_source=meta-ads&utm_campaign=funil-01&utm_medium=cpc&utm_content=criativo-07&utm_term=donos_de_agencia`, aceita os cookies no aviso do quiz, responde tudo, tenta enviar duas vezes com o e-mail barrado (vazio, depois sem o fim do domínio), corrige, envia, responde "Sim, eu quero" e abre o relatório. O ensaio imprime os pushes do dataLayer, com os valores, e as linhas gravadas em etapas_vistas, barreiras_contato e escolhas_cookies, e confere: as 18 telas na ordem da lista, os segundos crescendo, as cinco utm iguais às do inicio_quiz, as duas barreiras sem o que foi digitado, a escolha aceitou uma vez, um quiz_etapa por etapa com os mesmos valores do banco, um quiz_barreira por campo, nada pessoal nem a sessão no dataLayer, e os três avisos de antes iguais. Junto, um aparelho da equipe (cookie svs_equipe=1) que recusa os cookies e para no faturamento (tudo com equipe = true; o dataLayer sem a marca) e alguém no celular que toca no botão sem e-mail e sem WhatsApp e desiste no contato. A consulta pronta (dados/banco/ler-funil-do-quiz.sql) roda inteira, como no editor do Supabase, e bate com a contagem direta nas tabelas, sem a sessão da equipe. No wrangler dev, o limite da medição: 60 pedidos do mesmo IP no minuto passam, o 61º leva 429, e o /api/evento desse IP segue livre (a chave da medição é "medicao:" mais o IP). (4) **A flag fetch_redirect_error:** desde o commit a059b24 (04/12/2026), o wrangler.toml liga essa flag de compatibilidade, que o workerd do wrangler do repositório (4.158.0, workerd 1.20261104.1) não conhece; o wrangler dev parava com "No such compatibility flag" e o ensaio caía no contorno. Ela existe no workerd 1.20261202.1 (conferido no pacote publicado, sem rodar). O ensaio tira a flag só da cópia temporária da configuração, e só quando o workerd daqui não a conhece, e avisa na saída; a flag só muda o fetch que encontra um redirecionamento (o envio ao Triad CRM), que o ensaio não usa. Desde o commit 25.8 (04/12/2026, pedido do Otávio), o wrangler do repositório é o 4.171.0 (workerd 1.20261201.1), que conhece a flag: o ensaio roda com ela, e o contorno só age num node_modules de antes da 25.8. Rodado inteiro em 04/12/2026, sozinho, com o wrangler dev e WRANGLER_SEND_METRICS=false, numa máquina Linux na nuvem: **368 de 368** (eram 330; 38 novas: 18 na seção 12d, as da migração 006 e das permissões da porta nova na seção 2, e a do dataLayer das cinco pessoas na seção 6), em 290 segundos, com o código de saída 0. A rodada anterior deu 367 de 368: a conferência nova das cinco pessoas da seção 6 procurava a palavra faturamento nos pushes e achou o nome fixo da etapa 3 (etapa_id "faturamento"), não um valor; agora ela confere o formato de cada valor e procura R$, @ e a sessão.
 
 **Versão 17 (25/11/2026, respostas do Otávio ao pedido 24, #126 a #131; quiz-01-pagina v15, landing-page-02 v8, montar-site v22).** Seção nova, **12c, o site como vai ao ar**, antes do fechamento. Pelo Node, no garçom do wrangler dev: a página /analise/ traz a meta safra-revisao = desligada, que a montagem põe (#130); o programa da landing servido não tem a contagem com os marcadores, tem a conta do mês (safraMesVira) e não tem "Análise Estratégica do seu Sistema de Vendas" (#127 e #131); a landing servida tem a regra que esconde o logo (#129). No navegador, em 1440, 375 e 360, com o aviso de cookies já recusado: a landing sem nenhuma peça "Logo Safra" à vista, com o R$ 497 riscado no cartão da oferta (#126), as chamadas com o nome único e a contagem do mês com os números de agora, comparada com uma conta feita no ensaio pela hora de Brasília (a de antes ou a de depois de abrir a página, para o caso de a hora virar no meio), sem [X] nem [Y]; e o quiz sem o painel "Telas", com /analise/#relatorio e /analise/#conversa, cada um numa página nova, abrindo na abertura. Nada dessa seção chega ao banco: as portas /api/ respondem no próprio navegador, e essas respostas ficam fora da conta do noindex. Rodado inteiro em 25/11/2026, sozinho, com o wrangler dev e WRANGLER_SEND_METRICS=false, numa máquina Linux na nuvem: **330 de 330** (eram 318; 12 novas, na 12c), em 296 segundos, com o código de saída 0. Uma primeira rodada, junto com o teste do quiz, perdeu o minuto do limitador por causa da máquina cheia (3 falhas na seção 12b, o 61º evento sem o 429 e o freio somando mais de 30) e achou um erro do próprio ensaio na 12c (trocar só o # na mesma página não abre a página de novo; agora, uma página nova para cada endereço): por isso o ensaio roda sozinho, como já dizia a v11.
 
@@ -137,8 +143,8 @@ Opções:
    - **O quiz do começo ao fim em /analise/, nos três desfechos** (1): a conversa gratuita com o Junior e o relatório que o botão dela abre (o lead A; até a v10, a oferta do plano), o relatório de quem não se qualifica (o eliminatório e a faixa c do corte) e o relatório do funil saudável (a faixa b e a caixa desmarcada); nas cinco pessoas, as 17 telas na ordem, da abertura ao fim (no lead A, 18), e em todas o caminho da página é /analise/ (86 telas).
 
    Grava no banco só visitas e inícios do quiz, sem pessoa.
-12b e 12c. **A proteção e as recusas** (v16; ver "Versão 16") e **o site como vai ao ar** (v17; ver "Versão 17"): a meta que esconde o painel "Telas", a landing sem o logo, com o R$ 497 riscado, o nome único e a contagem do mês com os números de agora, e o quiz abrindo sempre na abertura.
-13. **Fechamento.** conferir.sql de novo (19 de 19 desde a v12); os dados de antes iguais no fim; a saída do garçom sem dado pessoal, sem id_pessoa e sem chave; o garçom tendo usado só a publicável em registrar_fim_quiz e registrar_evento e só a secreta em leads_para_planilha; e a rede (abaixo).
+12b, 12c e 12d. **A proteção e as recusas** (v16; ver "Versão 16"), **o site como vai ao ar** (v17; ver "Versão 17"): a meta que esconde o painel "Telas", a landing sem o logo, com o R$ 497 riscado, o nome único e a contagem do mês com os números de agora, e o quiz abrindo sempre na abertura; e **as etapas do quiz no banco** (v18; ver "Versão 18"): o lead de teste de ponta a ponta, com os pushes do dataLayer e as linhas da medição impressos, o aparelho da equipe, quem desiste no contato, a consulta pronta e o limite da medição.
+13. **Fechamento.** conferir.sql de novo (19 de 19 desde a v12; 22 de 22 desde a v18); os dados de antes iguais no fim; a saída do garçom sem dado pessoal, sem id_pessoa e sem chave; o garçom tendo usado só a publicável em registrar_fim_quiz e registrar_evento (e, desde a v16 e a v18, em registrar_recusa e registrar_medicao) e só a secreta em leads_para_planilha; e a rede (abaixo).
 
 No fim, e também se algo falhar no meio ou se o ensaio for interrompido (Ctrl+C), fecha o navegador, o wrangler e o workerd (o grupo de processos inteiro), o processo da planilha, os servidores e o banco, e apaga a pasta temporária. O navegador é aberto sem os tratadores de sinal do Playwright (handleSIGINT, handleSIGTERM e handleSIGHUP desligados), senão ele encerraria o processo antes da limpeza.
 

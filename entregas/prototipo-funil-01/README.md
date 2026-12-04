@@ -1,14 +1,14 @@
 ---
 id: prototipo-funil-01
-versao: 23
+versao: 24
 status: rascunho
 aprovado_por:
   otavio: pendente
 depende_de:
   - id: garcom
-    versao: 7
+    versao: 8
   - id: quiz-01-pagina
-    versao: 15
+    versao: 17
   - id: landing-page-02
     versao: 8
   - id: banco-rascunho
@@ -27,6 +27,8 @@ desatualizado: true
 ---
 
 # Protótipo do funil-01 · site de teste
+
+**Versão 24 (04/12/2026, pedido 25; nada publicado).** Entra APLICAR-25.md, o roteiro para pôr no ar as etapas do quiz: a migração 006 no banco, depois o garçom v8 (a porta /api/medicao) e a página do quiz v17 juntos, num deploy só, sem tirar o quiz do ar; a conferência no ar como aparelho da equipe, sem envio de contato; o freio de mão no banco e a volta à versão anterior. O wrangler.toml não muda neste pedido: a medição usa o limitador LIMITE_EVENTO que já existe, com a chave "medicao:" mais o IP, uma contagem à parte da do inicio_quiz. Registro do que o wrangler.toml já tinha mudado sem subir esta versão: em 04/12/2026, o envio ao Triad CRM (commit b184672: a variável SAFRA_CRM_ENABLED e o envio agendado a cada minuto, `crons = ["* * * * *"]`) e a flag de compatibilidade fetch_redirect_error com SAFRA_CRM_ENABLED = "true" (commit a059b24). Essa flag não existia no workerd do wrangler do repositório de então (4.158.0): o wrangler dev não subia com ela. **Em 04/12/2026, depois das respostas do Otávio:** o wrangler do repositório subiu para o 4.171.0 (25.8), que conhece a flag, e a flag continua no wrangler.toml; esses commits já estavam no ar, publicados pela API (as quatro linhas de 04/12/2026 em "Publicações", lidas só para leitura); a c0d8e464 é a versão de volta do APLICAR-25, que passou à v2, em três partes (o SQL Editor, a publicação e a conferência), e publica também a política de privacidade v10.
 
 **Versão 23 (25/11/2026).** Só registra a publicação de 25/11/2026, 18h29 (72dc8101), pelo APLICAR-24, na tabela "Publicações".
 
@@ -64,6 +66,8 @@ O site de teste do funil-01 num Worker só da Cloudflare, o safra-prototipo-funi
 | 18/11/2026, 16h03 | 4878406e-e4fd-4850-b81b-dae8ae6f26c6 | A política de privacidade v6 em /politica-de-privacidade/ (o item 7 com a medição otimizada e os dados de local e de aparelho do Google Analytics; o item 8 com o prazo do Google Analytics, pela ficha-de-fatos v6); o resto igual à de cima; main no c068eae (pull request #1) | Claude Code online, do mesmo jeito da de cima (APLICAR-21, passo 2), com o token de API da nuvem por uma última vez, autorizado pelo Otávio. Teste do garçom 360 de 360; montagem "Tudo certo"; deploy com 1 arquivo enviado (a página da política), 334 já no ar; Worker e Custom Domain sem erro. Conferido no ar: /, /analise/ e /politica-de-privacidade/ com 200, o aviso de não indexar, o Tag Manager e sem o script da Cloudflare; a política na versão 6, com os eventos novos e "até 14 meses"; o endereço antigo levando à política no novo (302). Versão anterior, para voltar atrás: 496f06ae |
 | 18/11/2026, 20h52 | cacf72e8-7e95-4d8e-8e2a-9b9ac2d6611d | Esta pasta na v19, pelo APLICAR-22 (Etapas 2 e 3; #121 e #122): o garçom v6, o quiz-01 v11, a landing-page-02 v6, a política de privacidade v8 e o aviso de cookies v4; main no f206ef1 (pull request #3); a migração 003 rodada antes pelo Otávio (conferir.sql 20 de 20) | Claude Code online, com a chave nova (publicar-prototipo-funil-01) na variável CLOUDFLARE_API_TOKEN do ambiente. A primeira tentativa, às 20h17, com a chave como segredo de rede, parou no envio dos arquivos (401) sem trocar nada no ar. Testes na main: garçom 386 de 386, migrações 120 de 120, planilha 70 de 70, quiz tudo certo, ensaio 287 de 287. Montagem "Tudo certo"; 3 arquivos enviados (as três páginas), 332 já no ar; Worker e Custom Domain sem erro. Conferido no ar: /, /analise/ e /politica-de-privacidade/ com 200, noindex, o Tag Manager, a revogação da Meta no bloco da medição e o aviso de cookies novo; nenhum carregador da Meta nas páginas nem no programa da landing; o quiz com o título e a agência no HTML, o aceite novo e meta-ads na lista; a política na versão 8, com o bloco do Pixel; o fbclid no repasse da landing; o garçom recusando um pacote vazio (422, nada gravado); o endereço antigo levando ao novo (302). Versão anterior, para voltar atrás: 4878406e |
 | 25/11/2026, 18h29 | 72dc8101-2431-445a-9ce5-417a54a7c8a0 | Esta pasta na v22, pelo APLICAR-24 (pedido 24 e as respostas #126 a #131): o garçom v7 com os três limitadores (LIMITE_FIM_QUIZ, LIMITE_EVENTO e LIMITE_REGISTRO), o quiz-01 v15 e a landing-page-02 v8; main no 51ef514; a migração 004 rodada antes pelo Otávio (conferir.sql 21 de 21) | Claude Code no Mac, com a chave publicar-aplicar-24b na variável CLOUDFLARE_API_TOKEN da janela do Terminal; o whoami confirmou "User API Token" (o login OAuth do wrangler no Mac não foi usado). Testes na main: garçom 438 de 438, migração 144 de 144, planilha 70 de 70, quiz 868 de 868, landing 32 de 32, ensaio 330 de 330. Antes: cacf72e8 com 100% do tráfego. Montagem "Tudo certo"; 4 arquivos enviados (as três páginas e o programa da landing), 331 já no ar; os três limitadores e os dois endereços na saída. Conferido no ar, sem envio de quiz (log.md, entrada de 25/11/2026, publicação do APLICAR-24). Versão anterior, para voltar atrás: cacf72e8 |
+| 04/12/2026, 01h16, 01h18 e 01h44 | 61ee164e-f846-4ea6-8aa3-d4005b319fa6, 590a349c-cc36-4f94-a60e-63f82b1997d2 e 26ddecea-7967-4094-a3c3-281d3863bcfb | Sem mensagem; o que cada uma levou não está registrado no repositório | Pela API da Cloudflare, não pelo wrangler do repositório; lidas pelo Claude em 04/12/2026, só leitura, com `wrangler deployments list` (pedido 25, resposta 2) |
+| 04/12/2026, 02h03 | c0d8e464-aec6-4248-8539-da9d86a58b87 | "Safra · convite para WhatsApp no diagnóstico final": o quiz-01 v16 (/analise/ diz versao 16), o envio agendado ao Triad CRM com SAFRA_CRM_ENABLED e a flag fetch_redirect_error. **A versão de volta do APLICAR-25** | Pela API da Cloudflare; lida do mesmo jeito da de cima |
 
 **Conferido no ar em 12/11/2026, depois da e344fcdd** (navegador sem tela, em 1440 e em 375 pixels como celular, com os envios ao garçom bloqueados, salvo uma visita e um início do quiz):
 

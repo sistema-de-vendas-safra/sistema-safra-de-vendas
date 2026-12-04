@@ -1,0 +1,265 @@
+---
+id: prototipo-funil-01-aplicar-25
+versao: 2
+status: rascunho
+aprovado_por:
+  otavio: pendente
+depende_de:
+  - id: banco-migracao-006
+    versao: 1
+  - id: banco-conferir
+    versao: 6
+  - id: banco-ler-funil-do-quiz
+    versao: 1
+  - id: garcom
+    versao: 8
+  - id: quiz-01-pagina
+    versao: 17
+  - id: ensaio-prototipo-funil-01
+    versao: 18
+  - id: politica-de-privacidade
+    versao: 10
+  - id: prototipo-funil-01
+    versao: 24
+desatualizado: true
+---
+
+# APLICAR-25 · as etapas do quiz no banco, sem tirar o quiz do ar
+
+Roteiro para levar ao ar o pedido 25 (prompts/25-etapas-do-quiz.md): saber em que etapa do quiz as pessoas desistem, com a medição no nosso banco, os dois eventos novos no dataLayer (quiz_etapa e quiz_barreira) e a política de privacidade v10, que descreve essa medição.
+
+**Versão 2 (04/12/2026, depois das respostas do Otávio).** O roteiro fica em três partes, na ordem em que acontecem: **A**, o que você roda no SQL Editor; **B**, o que o Claude publica; **C**, o que você confere. O merge do pull request e os testes já foram feitos pelo Claude, a seu pedido (ver "O que já foi feito").
+
+Três peças sobem, nesta ordem: **o banco** (migração 006, parte A), depois **o garçom** (v8) e **as páginas** (o quiz v17 e a política v10), que moram no mesmo Worker da Cloudflare e sobem juntos, num comando só (parte B). **A chave da Cloudflare nunca vem para a conversa:** ela fica num segredo de rede do ambiente do Claude Code, que a rede põe nos pedidos à Cloudflare, e é apagada no fim (B5).
+
+## O que já foi feito (o Claude, 04/12/2026)
+
+- **As suas respostas** estão registradas no log.md (entrada "respostas do Otávio ao pedido 25") e na resposta do pedido.
+- **O que está no ar** foi lido só para leitura (`wrangler deployments list`): a versão **c0d8e464-aec6-4248-8539-da9d86a58b87**, publicada em 04/12/2026 às 05h03 UTC (2h03 em Brasília), "Safra · convite para WhatsApp no diagnóstico final": a página do quiz v16, o envio agendado ao Triad CRM (SAFRA_CRM_ENABLED) e a flag fetch_redirect_error. **É a versão de volta** deste roteiro ("Como voltar atrás").
+- **O wrangler do repositório** subiu de 4.158.0 para 4.171.0 (commit 25.8), e a flag fetch_redirect_error continua no wrangler.toml.
+- **Os testes**, com o wrangler novo, na mesma versão do código que foi para a main: migração, garçom, quiz e o ensaio de ponta a ponta (números no log.md e na resposta).
+- **O merge** do pull request #9 na main, feito pelo Claude a seu pedido.
+
+## O que muda no ar e o que não muda
+
+| Peça | Muda? |
+|---|---|
+| O banco (Supabase) | **Sim, antes de tudo:** a migração 006 (parte A). Só cria coisas novas: a lista das 19 etapas, três tabelas vazias (etapas_vistas, barreiras_contato, escolhas_cookies), a cota do dia, a porta registrar_medicao e as leituras sem dado pessoal. Nenhuma tabela, função ou permissão de antes muda. |
+| O garçom (/api/) | **Sim:** v8. Uma porta nova, POST /api/medicao. As portas de antes e o envio agendado ao Triad CRM não mudam. |
+| A página do quiz (/analise/) | **Sim:** v17. Manda as etapas, as barreiras e a escolha dos cookies, sem esperar resposta; põe quiz_etapa e quiz_barreira no dataLayer (numeros e chute como **valores**, ordem 11; a conversa não vai). Nada muda na tela. |
+| A política (/politica-de-privacidade/) | **Sim:** v10, com o texto que você confere em A0. |
+| A landing (/) | Não. |
+| O Google Tag Manager e o Google Analytics | Não. Nenhuma tag nova, nenhuma mudança no contêiner. |
+| A planilha do SDR e o Triad CRM | Não. |
+
+---
+
+# Parte A · O que você roda no SQL Editor
+
+## A0 · Antes de tudo: o texto da política (você, 5 min)
+
+**Por quê.** A política sobe na mesma publicação da medição (parte B), como o item 7 dela promete. Você pediu para conferir o antes e o depois antes de publicar. O Claude só publica depois da sua palavra no chat.
+
+**O que muda, como a pessoa lê na página** (entregas/documentos/politica-de-privacidade.md v10):
+
+**Item 2, "Que dados a gente coleta", depois da lista do "como o seu time trabalha":**
+
+- Antes: (nada)
+- Depois:
+
+> Enquanto você responde, a página registra também quais telas você viu e o tempo entre elas, os campos do contato que o formulário recusou, sem o que você escreveu, e a sua escolha no aviso de cookies (ver item 7).
+
+**Item 7, "Cookies e medição", depois de "A medição que é nossa":**
+
+- Antes (continua igual):
+
+> **A medição que é nossa.** O link pelo qual você chegou leva uma etiqueta de origem e de campanha, e a página cria um código de visita que é esquecido quando você fecha a aba. Esse código só passa a ser ligado a você se você terminar o diagnóstico e enviar o contato. Essa medição não usa cookie, não guarda nada no seu navegador e não depende da sua escolha no aviso.
+
+- Depois (o parágrafo novo, logo abaixo):
+
+> **As etapas do diagnóstico.** Com esse mesmo código, a página registra quais telas do diagnóstico você viu e o tempo entre elas, contado da abertura da página; quando o formulário do contato recusa um campo, qual foi e por quê (por exemplo, o e-mail em branco), nunca o que você escreveu; e a sua escolha no aviso de cookies. A gente não junta esses registros com o seu nome, o seu e-mail nem o seu WhatsApp: eles ficam guardados à parte, só com o código da visita, e são lidos em números somados. Servem para ver em que ponto o diagnóstico perde gente e para melhorá-lo. Ficam guardados por [a definir: prazo de guarda das etapas do diagnóstico]. Se você aceitar a medição no aviso de cookies, o Google Analytics recebe também essas etapas e os campos recusados, sem nada que mostre o que você respondeu, sem o que você escreveu e sem o código da visita.
+
+**Item 8, "Por quanto tempo os dados ficam guardados", no fim do primeiro parágrafo:**
+
+- Antes: "... Os dados que vão à Meta ficam guardados pelas regras da Meta, e os cookies do Pixel, por até 90 dias no seu navegador."
+- Depois: o mesmo, mais:
+
+> Os registros das etapas do diagnóstico (item 7) ficam guardados por [a definir: prazo de guarda das etapas do diagnóstico].
+
+**Os seus cinco pontos, um a um:** o que é medido (telas, tempo entre elas, campo recusado sem o que foi digitado, escolha no aviso): sim. Nada ligado a nome, e-mail ou telefone: escrito como o que a gente faz, "a gente não junta" (pergunta 21 da resposta). Para quê: sim. Por quanto tempo: **falta o prazo** (pergunta 22; recomendação: 14 meses, como o Google Analytics). O Google Analytics para quem aceita: sim.
+
+**Faça:** responda no chat uma destas: "texto ok, prazo de X meses" (o prazo entra na ficha de fatos e a página passa a mostrá-lo no lugar do "[a definir]"), "texto ok, publica com o prazo a definir" ou o ajuste que quiser.
+
+**Deu certo se:** o Claude confirma no chat o texto final e, se você deu o prazo, o commit dele na main, antes da parte B.
+
+## A1 · A migração 006 e a conferência (você, 5 min)
+
+**Por quê.** Cria onde a medição grava. Vem antes do garçom: o garçom v8 grava pela função registrar_medicao, que só existe depois dela. Ela pode rodar a qualquer hora antes da parte B: o que está no ar hoje não usa nada dela e continua igual.
+
+**Faça:**
+
+1. No navegador, entre em supabase.com com sistemadevendassafra@gmail.com, abra o projeto **sistema-de-vendas-safra** e o **SQL Editor**.
+2. **New query**. Cole o arquivo inteiro `dados/banco/migracoes/006-etapas-do-quiz.sql`, da main no GitHub (**Copy raw file**), e clique em **Run**.
+3. **New query** de novo. Cole o arquivo inteiro `dados/banco/conferir.sql` (v6) e clique em **Run**.
+
+**Deu certo se:** a migração termina sem erro e o conferir.sql mostra, na última linha, **true** e **22 de 22**. A linha 6 tem de sair assim:
+
+| n | conferencia | encontrado | ok |
+|---|---|---|---|
+| 6 | service_role pode só isto | funcao leads_para_planilha, funcao safra_crm_claim, funcao safra_crm_finish | true |
+| 99 | tudo certo | 22 de 22 | true |
+
+**A linha 6, antes e depois.** Com a migração 005 no banco (aplicada no ar até 04/12/2026), a conferência v5 dá **20 de 21** (foi o que um ensaio local da sessão do painel deu, numa cópia do banco): só a linha 6 dá false, porque a 005 deu à chave secreta (service_role) as duas funções da fila do CRM, e a v5 esperava só a função da planilha. A v6 espera as três; a 006 não dá nada à chave secreta, então a lista da linha 6 já sai completa. Reproduzido na máquina, num banco com as migrações 001 a 005, como o do ar:
+
+| Banco | Conferência | Resultado | Linhas com false | Linha 6 |
+|---|---|---|---|---|
+| 001 a 005 (o de hoje) | v5 | 20 de 21 | 6 | false |
+| 001 a 005, antes da 006 | v6 | 19 de 22 | 4, 8 e 22 (as da 006) | true |
+| 001 a 006 | v6 | **22 de 22** | nenhuma | true |
+
+Se quiser ver a linha 6 passar antes de rodar a 006, rode o conferir.sql v6 antes do item 2: tem de dar 19 de 22, só com as linhas 4, 8 e 22 em false.
+
+**Se der errado:**
+- A migração roda numa transação só: se der erro, nada mudou no banco. Copie a mensagem em vermelho para o Claude. Se a mensagem for "migração 004 não encontrada", o banco não é o que o repositório registra: pare e avise.
+- Se o conferir.sql der menos de 22, traga ao Claude o número das linhas com false e o encontrado delas. A parte B não começa antes de 22 de 22.
+- **Não rode de novo a 004 nem a 005.** A 006 pode rodar de novo sem mal nenhum (ela foi testada duas vezes seguidas); as outras duas, não.
+
+**Depois:** diga no chat "A1 ok, 22 de 22".
+
+---
+
+# Parte B · O que o Claude publica
+
+## B1 · O que precisa existir antes (o Claude confere, 2 min)
+
+1. A0 respondida e A1 com 22 de 22, ditas por você no chat.
+2. A main limpa (`git status`) e com o mesmo código que foi testado: `git diff` entre o commit testado e a main, nas pastas de código (entregas/garcom, entregas/quizzes/quiz-01/pagina, entregas/prototipo-funil-01, entregas/documentos/politica-de-privacidade.md, dados/banco, nucleo/ferramentas), não mostra nada além do prazo da política, se você o deu em A0.
+3. A chave: o segredo de rede do ambiente para api.cloudflare.com (salvo pelo formulário seguro em 04/12/2026). O wrangler roda com `CLOUDFLARE_API_TOKEN=proxy-injected`, um marcador: a rede troca pela chave de verdade, que o Claude nunca vê.
+4. `wrangler whoami`: a conta do Safra (o e-mail e o ID da conta não vão para arquivo, log nem resposta).
+5. `wrangler deployments list --config entregas/prototipo-funil-01/wrangler.toml`: a versão no ar ainda é a **c0d8e464-aec6-4248-8539-da9d86a58b87**. Se for outra, o Claude **para e pergunta**: alguém publicou depois de 04/12/2026, 05h03 UTC.
+
+## B2 · A publicação (o Claude, 5 min)
+
+**Por que o quiz não sai do ar.** O garçom e as páginas são um Worker só. O `wrangler deploy` envia a versão nova inteira e só então a Cloudflare troca a que atende, de uma vez, sem janela fora do ar (foi assim em todas as publicações desde 09/11/2026). Na troca:
+- quem já está no meio do quiz continua na página que carregou (a v16), e ela funciona igual com o garçom v8, porque as portas que ela usa não mudaram;
+- quem abre depois recebe a v17, que já encontra a porta nova e o banco pronto;
+- se a medição falhar por qualquer motivo, a página não espera nem avisa: o quiz segue, e só a medição daquela tela se perde.
+
+**Faça (o Claude, na ordem):** `node entregas/prototipo-funil-01/montar-site.mjs` e depois `wrangler deploy --config entregas/prototipo-funil-01/wrangler.toml`, com `WRANGLER_SEND_METRICS=false` e o wrangler do repositório (4.171.0). Anota o **Version ID novo**.
+
+**Deu certo se:** a saída mostra o Current Version ID novo, os três limitadores de sempre (LIMITE_FIM_QUIZ, LIMITE_EVENTO, LIMITE_REGISTRO), SAFRA_CRM_ENABLED como antes e os dois endereços.
+
+**Se der errado:** qualquer erro antes do fim: nada mudou no ar, porque a troca só acontece quando o deploy termina. O Claude para e traz a mensagem. Um 401 ou "Authentication" é a chave: o segredo de rede precisa ser trocado nas configurações do ambiente.
+
+## B3 · A conferência do Claude no ar (o Claude, 10 min)
+
+Sem mandar contato: com o Triad CRM ligado, um envio de teste com a caixa marcada iria ao CRM. A conferência é feita como aparelho da equipe (o cookie svs_equipe=1, posto pelo Claude no navegador sem tela), para as linhas dela ficarem marcadas e fora da leitura do funil.
+
+1. https://svsafra.gotriad.com.br/analise/ diz `versao: 17` no comentário do cabeçalho, e /politica-de-privacidade/ mostra o parágrafo "As etapas do diagnóstico".
+2. No navegador sem tela, em 375, com o cookie svs_equipe=1 e sem escolher nada no aviso (nada do Google carrega), abre https://svsafra.gotriad.com.br/analise/?utm_source=meta-ads&utm_campaign=funil-01&utm_medium=conferencia&utm_content=aplicar-25&utm_term=conferencia, responde até a tela do contato lembrando dos números, apaga o nome que veio da primeira pergunta, toca uma vez no "Ver meu diagnóstico" com os três campos vazios e fecha. Nenhum contato é mandado.
+3. Mostra no chat os pushes do dataLayer, com os valores: **15 quiz_etapa** (nome a contato, com **valores** na ordem 11) e **3 quiz_barreira** (nome, email e telefone, vazio), nenhum com sessão, resposta ou dado pessoal; e confere que as respostas da porta /api/medicao foram 201.
+4. Manda um pedido fora do formato (`{}`) a /api/medicao, com a origem do site: tem de voltar **422**.
+5. Registra o Version ID novo e a versão de volta (README do protótipo, conexoes.md, log.md e index.md) e diz no chat: "B ok, pode conferir".
+
+**Se algo der errado:** o Claude volta à c0d8e464 ("Como voltar atrás") e avisa você.
+
+---
+
+# Parte C · O que você confere
+
+## C1 · No seu iPhone, como aparelho da equipe (você, 5 min)
+
+**Por quê.** O toque no botão desligado foi conferido no Chromium; no Safari do iPhone, só você confere (pergunta 12).
+
+**Faça:**
+
+1. No iPhone, no Safari, abra **https://svsafra.gotriad.com.br/analise/?equipe=1&utm_source=meta-ads&utm_campaign=funil-01&utm_medium=conferencia&utm_content=iphone&utm_term=conferencia**. O `utm_content=iphone` serve só para achar a sua sessão no banco.
+2. No aviso de cookies, toque **Aceitar**: a marca da equipe (o cookie svs_equipe=1) é gravada pelo Tag Manager, que só carrega depois do Aceitar. Faça isso antes de começar o quiz.
+3. Responda até a tela do contato. Apague o nome, deixe o e-mail e o WhatsApp vazios e toque **uma vez** no "Ver meu diagnóstico" apagado.
+4. **Não preencha nem envie o contato.** Feche a aba.
+
+**Onde você olha o resultado:** no SQL Editor, com a consulta da C2, logo depois. Têm de aparecer:
+- as linhas **etapa** com `utm_content` **iphone** (ordem 1 a 15, de nome a contato; a 11 é numeros ou chute, conforme a sua resposta), todas com **equipe = true**;
+- três linhas **barreira** com **iphone** e equipe = true: nome · vazio, email · vazio e telefone · vazio, na hora do toque.
+
+**Se der errado:** sem nenhuma linha iphone, o envio não chegou: diga ao Claude a hora. Com as etapas e sem a barreira, o toque no iPhone não foi contado, e a pergunta 12 volta para o Claude. Com equipe = false, a marca não foi gravada (o Aceitar veio depois do começo, ou o Tag Manager não grava a marca com ?equipe=1): a sessão entra na leitura do funil como uma pessoa qualquer, e é só uma.
+
+## C2 · As linhas no banco (você, só leitura, 2 min)
+
+**Faça:** no SQL Editor, **New query**, cole e **Run**:
+
+```
+select 'etapa' as tipo, v.ordem::text as ordem, v.etapa as item, v.segundos::text as segundos,
+       v.utm_medium || ' · ' || v.utm_content || ' · ' || v.utm_term as utm, v.equipe, v.gravado_em
+  from public.etapas_vistas v where v.gravado_em > now() - interval '60 minutes'
+union all
+select 'barreira', '', b.campo || ' · ' || b.motivo, '',
+       coalesce((select x.utm_content from public.etapas_vistas x where x.id_sessao = b.id_sessao limit 1), ''), b.equipe, b.gravado_em
+  from public.barreiras_contato b where b.gravado_em > now() - interval '60 minutes'
+union all
+select 'recusa', '', r.porta || ' · ' || r.motivo, r.quantas::text, '', null, r.ultima_em
+  from public.recusas r where r.porta = 'medicao'
+order by gravado_em;
+```
+
+**Deu certo se:**
+- as 15 etapas da conferência do Claude (B3), com conferencia · aplicar-25 · conferencia e **equipe = true** (a 11 é numeros: no banco, numeros e chute continuam separadas; só o dataLayer manda valores);
+- as três barreiras da conferência do Claude, com aplicar-25 e equipe = true;
+- as linhas do seu iPhone (C1);
+- a recusa medicao · formato com 1 na coluna segundos (nessa linha, ela mostra quantas recusas houve no dia), a do pedido fora do formato da B3.
+
+Se pessoas de verdade estiverem no quiz, aparecem também linhas delas, com equipe = false: é a medição funcionando.
+
+## C3 · A consulta pronta (você, só leitura, 2 min)
+
+**Faça:** **New query**, cole o arquivo inteiro `dados/banco/ler-funil-do-quiz.sql` e **Run**.
+
+**Deu certo se:** sai a tabela com as quatro partes (0 · periodo, 1 · funil, 2 · cookies, 3 · barreiras). Na parte 0, "leitura desde" mostra a hora da primeira etapa gravada (o que veio antes fica de fora, contado em "aberturas do quiz de antes da medição por etapa") e "sessões de aparelhos da equipe" conta pelo menos 2, a do Claude e a do seu iPhone. Logo depois da publicação, o funil tem poucas sessões: os números de verdade aparecem com as horas.
+
+## C4 · Tirar a chave (você, 3 min)
+
+**Faça:**
+
+1. Nas configurações do ambiente **sistema-de-vendas-safra** do Claude Code, em **Network secrets**, apague o segredo de **api.cloudflare.com**.
+2. No mesmo lugar, em **Environment variables**, apague a variável **CLOUDFLARE_API_TOKEN**: ela guardava uma chave em texto aberto, que a Cloudflare recusou em 04/12/2026 ("Invalid access token"), e variável de ambiente não é lugar de chave.
+3. No painel da Cloudflare, **My Profile → API Tokens**, ache a chave usada e clique em **Delete**.
+
+**Deu certo se:** o segredo e a variável somem das configurações, e a chave some da lista no painel.
+
+---
+
+## Como ler o funil depois
+
+Rode `dados/banco/ler-funil-do-quiz.sql` no SQL Editor quando quiser: só lê, não tem dado pessoal e pode rodar quantas vezes for preciso. A data de começo está numa linha só, logo no começo (desde); vem com 2026-12-03 12:40 UTC (o começo dos anúncios, 9h40 de Brasília), e a leitura de fato começa na primeira etapa gravada. Como ler cada parte está no começo do arquivo.
+
+Duas leituras com cuidado, nos primeiros dias: (a) quem estava com a página v16 aberta na hora da publicação aparece como quem parou na abertura, se a abertura dele entrou depois da primeira etapa gravada (são poucos minutos); leia a partir do dia seguinte à publicação, ou troque a linha desde; (b) nada é conclusão abaixo de uma amostra mínima (CLAUDE.md, aprendizados/): o que sair daqui vira ficha de aprendizado com status hipótese até ter número.
+
+---
+
+## Como voltar atrás
+
+**O freio de mão, sem publicar nada (você, 1 min).** Se a medição gravar o que não devia, ou crescer demais, ela para sozinha no banco, sem mexer no site:
+
+```
+revoke execute on function public.registrar_medicao(jsonb) from anon;
+```
+
+O garçom passa a responder 502 à página, que não espera nem avisa: o quiz segue igual, e nada mais é gravado nas tabelas da medição (as recusas aparecem como medicao · banco-falhou na tabela recusas). Para religar: `grant execute on function public.registrar_medicao(jsonb) to anon;`.
+
+**A versão anterior inteira (o Claude, 2 min).** `wrangler rollback c0d8e464-aec6-4248-8539-da9d86a58b87 --config entregas/prototipo-funil-01/wrangler.toml`, com a chave no ambiente (antes da C4). O site e o garçom voltam juntos: a página v16, o garçom de antes, a política v9 e o envio agendado ao Triad CRM como estava. **O banco fica com a 006:** nada de antes a usa, e ela fica parada. Não rode a 004 nem a 005 de novo.
+
+**Deu certo se:** /analise/ volta a dizer `versao: 16` e `wrangler deployments list` mostra a c0d8e464 com 100% do tráfego.
+
+**Se der errado:** um 401 é a chave: o segredo de rede precisa voltar às configurações do ambiente. Se falhar por outro motivo, o Claude não tenta outro caminho e avisa você com a mensagem.
+
+**Desfazer a 006 no banco** não é preciso para voltar o site, e apagaria a medição já gravada: só com pedido seu, e o Claude escreve o arquivo à parte.
+
+---
+
+## Fontes
+
+- prompts/25-etapas-do-quiz.md (o pedido, o adendo e o ponto da linha 6) e prompts/25-etapas-do-quiz-resposta.md (a lista das etapas, o abuso e como ele é segurado, a política, as perguntas e as suas respostas).
+- dados/banco/migracoes/006-etapas-do-quiz.sql; dados/banco/conferir.sql v6; dados/banco/ler-funil-do-quiz.sql v1; dados/banco/README.md v8, "As etapas do quiz".
+- entregas/garcom/garcom.mjs v8 e README.md v8; entregas/quizzes/quiz-01/pagina/index.html v17 e README.md v17; entregas/documentos/politica-de-privacidade.md v10; nucleo/ferramentas/ensaio/ensaio.mjs v18 (seção 12d); nucleo/ferramentas/prototipo/package.json (wrangler 4.171.0).
+- entregas/prototipo-funil-01/APLICAR-24.md v3 (o jeito de publicar e a volta, que este roteiro repete); log.md, entradas de 04/12/2026 (o pedido 25 e as respostas do Otávio, com a versão no ar).
+- Versão 1 (04/12/2026): o mesmo roteiro em sete passos, com o merge e os testes pelo Otávio, a chave lida no Terminal do Mac e duas respostas pendentes; substituída por esta depois das respostas.

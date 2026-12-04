@@ -1,5 +1,5 @@
 // Ensaio geral do protótipo do funil-01, ponta a ponta, sem serviço real (etapa 25)
-// id: ensaio-prototipo-funil-01 · versao 17 · rascunho · otavio: pendente (ver README.md desta pasta)
+// id: ensaio-prototipo-funil-01 · versao 18 · rascunho · otavio: pendente (ver README.md desta pasta)
 //
 // Um comando só, de dentro desta pasta:   npm run ensaio
 // ou da raiz do repositório:              node nucleo/ferramentas/ensaio/ensaio.mjs
@@ -67,6 +67,15 @@
 //  navegador, em 1440, 375 e 360: a landing sem o logo do Safra, com o R$ 497 riscado, as chamadas com o nome único e a contagem do
 //  mês com os números de agora (conferida contra uma conta feita aqui, pela hora de Brasília); o quiz sem o painel e /analise/#relatorio
 //  abrindo na abertura. Nada dessa seção chega ao banco: as portas respondem no próprio navegador.
+//  (v18; pedido 25 e o adendo do Google Analytics, 04/12/2026) A migração 006 entra depois da 004 (duas vezes, os dados de antes
+//  iguais; conferir.sql v6, 22 de 22), com as permissões da porta nova registrar_medicao. O garçom v8 tem a porta /api/medicao, e
+//  a página do quiz v17 manda as etapas vistas, as barreiras do contato e a escolha no aviso de cookies em toda ida ao quiz do
+//  ensaio (fora das contas das chamadas ao banco das outras seções). Seção 12d, de ponta a ponta: o lead de teste (TESTE Etapas
+//  Ensaio, @teste.invalid) vai da landing, com as cinco utm, ao relatório, aceitando os cookies e com duas tentativas barradas no
+//  e-mail; os pushes do dataLayer saem no console, com os valores; as linhas gravadas em etapas_vistas, barreiras_contato e
+//  escolhas_cookies, também; um aparelho da equipe (cookie svs_equipe=1) recusa e para no faturamento; alguém para no contato
+//  depois de um toque com tudo vazio; a consulta pronta (dados/banco/ler-funil-do-quiz.sql) roda inteira e bate com a contagem
+//  direta, sem a equipe; e, no wrangler dev, o limite de 60 por minuto da medição, à parte do limite do inicio_quiz.
 //
 // Só valores de mentira, gerados em tempo de execução. Só 127.0.0.1. Dados de pessoa de teste,
 // marcados (#102): nome começando por TESTE, e-mail @teste.invalid. Nada é gravado no repositório:
@@ -91,6 +100,7 @@ const RAIZ = resolve(AQUI, '../../..');
 const PROTOTIPO = join(RAIZ, 'entregas/prototipo-funil-01');
 const SITE = join(PROTOTIPO, 'site');
 const WRANGLER = join(RAIZ, 'nucleo/ferramentas/prototipo/node_modules/.bin/wrangler');
+const WRANGLER_PACOTE = join(RAIZ, 'nucleo/ferramentas/prototipo/package.json');
 const exigirDosPrints = createRequire(join(RAIZ, 'nucleo/ferramentas/prints/package.json'));
 const { chromium } = exigirDosPrints('playwright-core');
 const { acharChromium } = exigirDosPrints('./print.js');
@@ -147,6 +157,8 @@ const PESSOA_ORIGEM_ANTIGA = { nome: 'TESTE Origem Antiga', email: 'origem.antig
 // manda com os 20 segundos exatos do tempo mínimo, que passa
 const PESSOA_ROBO = { nome: 'TESTE Robo Ensaio', email: 'robo.ensaio@teste.invalid', telefone: '+55 (00) 90000-0015' };
 const PESSOA_TEMPO_MINIMO = { nome: 'TESTE Tempo Minimo', email: 'tempo.minimo@teste.invalid', telefone: '+55 (00) 90000-0016' };
+// v18 (pedido 25): o lead de teste da seção 12d, que vai da landing ao relatório com as etapas medidas
+const PESSOA_ETAPAS = { nome: 'TESTE Etapas Ensaio', email: 'etapas.ensaio@teste.invalid', tel: '00900000017' };
 // Os dados de antes da migração, gravados pelas portas do v2 (como os do teste de 09/11, prompts/10-prototipo-ligado.md).
 // A linha que imita a do Otávio só imita o formato dela (faixa a, nota 86, utm stories, os dois aceites); nada dela é real.
 const ANTES = {
@@ -406,6 +418,7 @@ async function principal() {
   const MIGRACAO_002 = readFileSync(join(RAIZ, 'dados/banco/migracoes/002-respostas-na-planilha.sql'), 'utf8');
   const MIGRACAO_003 = readFileSync(join(RAIZ, 'dados/banco/migracoes/003-origem-e-ids.sql'), 'utf8');
   const MIGRACAO_004 = readFileSync(join(RAIZ, 'dados/banco/migracoes/004-utm-na-abertura-e-recusas.sql'), 'utf8');
+  const MIGRACAO_006 = readFileSync(join(RAIZ, 'dados/banco/migracoes/006-etapas-do-quiz.sql'), 'utf8');
   const CONFERIR = readFileSync(join(RAIZ, 'dados/banco/conferir.sql'), 'utf8');
   const CATALOGO = readFileSync(join(RAIZ, 'dados/banco/catalogo-prototipo.sql'), 'utf8');
 
@@ -422,7 +435,7 @@ async function principal() {
       if (!l.ok) conferir(false, rotulo + ' · conferir.sql ' + l.n + ' (' + l.conferencia + '): encontrado ' + l.encontrado);
     }
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.ok === true && final.encontrado === '21 de 21',
+    conferir(final && final.ok === true && final.encontrado === '22 de 22',
       rotulo + ' · conferir.sql: linha "tudo certo" = ' + (final && final.ok) + ' (' + (final && final.encontrado) + ')');
   }
   {
@@ -430,7 +443,7 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.ok === false && final.encontrado === '11 de 21' && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21]),
+    conferir(final && final.ok === false && final.encontrado === '11 de 22' && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22]),
       'antes das migrações · conferir.sql avisa que faltam as migrações: false nas linhas ' + falsas.join(', ') + ' (' + (final && final.encontrado) + ')');
   }
 
@@ -503,8 +516,8 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '16 de 21' && JSON.stringify(falsas) === '[4,8,19,20,21]',
-      'depois da 001 e antes da 002 · conferir.sql v5 avisa nas linhas 19 a 21 e, pela porta registrar_recusa que só a 004 cria, nas 4 e 8 (' + (final && final.encontrado) + ')');
+    conferir(final && final.encontrado === '16 de 22' && JSON.stringify(falsas) === '[4,8,19,20,21,22]',
+      'depois da 001 e antes da 002 · conferir.sql v6 avisa nas linhas 19 a 22 e, pelas portas registrar_recusa e registrar_medicao que só a 004 e a 006 criam, nas 4 e 8 (' + (final && final.encontrado) + ')');
   }
   // v12: a migração 002 (as respostas completas na função da planilha) duas vezes, sobre os mesmos dados
   let esquemaDa002 = null;
@@ -537,8 +550,8 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '18 de 21' && JSON.stringify(falsas) === '[4,8,21]',
-      'depois da 003 e antes da 004 · conferir.sql v5 avisa nas linhas 4, 8 e 21 (' + (final && final.encontrado) + ')');
+    conferir(final && final.encontrado === '18 de 22' && JSON.stringify(falsas) === '[4,8,21,22]',
+      'depois da 003 e antes da 004 · conferir.sql v6 avisa nas linhas 4, 8, 21 e 22 (' + (final && final.encontrado) + ')');
   }
   // v16 (pedido 24): a migração 004 (as utm de texto livre na abertura e a contagem das recusas) duas vezes, sobre os mesmos dados
   let esquemaDa004 = null;
@@ -554,6 +567,30 @@ async function principal() {
     else conferir(h === esquemaDa004, 'migração 004, segunda vez: restrições, colunas, funções e permissões iguais às da primeira');
   }
   conferir(await contar(`select count(*) as n from public.recusas`) === 0, 'migração 004: a tabela recusas nasce vazia');
+  {
+    // v18: entre a 004 e a 006, o conferir.sql v6 avisa nas linhas 4, 8 e 22 (falta a 006, com a porta registrar_medicao)
+    const linhas = await linhasDoConferir();
+    const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
+    const final = linhas.find(l => l.n === 99);
+    conferir(final && final.encontrado === '19 de 22' && JSON.stringify(falsas) === '[4,8,22]',
+      'depois da 004 e antes da 006 · conferir.sql v6 avisa nas linhas 4, 8 e 22 (' + (final && final.encontrado) + ')');
+  }
+  // v18 (pedido 25): a migração 006 (as etapas do quiz, as barreiras do contato e a escolha dos cookies) duas vezes, sobre os mesmos dados
+  let esquemaDa006 = null;
+  for (const vez of ['primeira', 'segunda']) {
+    let erro = null;
+    try { await comoDono(MIGRACAO_006); } catch (e) { erro = e; }
+    conferir(!erro, 'migracoes/006-etapas-do-quiz.sql aplicada pelo dono, ' + vez + ' vez, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
+    const depois = await fotografia();
+    conferir(JSON.stringify(depois) === JSON.stringify(antesDaMigracao),
+      'migração 006, ' + vez + ' vez: os dados de antes não mudaram (' + depois.pessoas + ' pessoas e ' + depois.eventos + ' eventos, cada linha igual)');
+    const h = await esquemaAtual();
+    if (vez === 'primeira') esquemaDa006 = h;
+    else conferir(h === esquemaDa006, 'migração 006, segunda vez: restrições, colunas, funções e permissões iguais às da primeira');
+  }
+  conferir(await contar(`select (select count(*) from public.etapas_vistas) + (select count(*) from public.barreiras_contato) + (select count(*) from public.escolhas_cookies) + (select count(*) from public.medicao_cota) as n`) === 0
+    && await contar(`select count(*) as n from public.etapas_do_quiz`) === 19,
+    'migração 006: as tabelas da medição nascem vazias, e a lista das etapas tem 19 linhas (numeros e chute na mesma ordem)');
   fotografiaDeAntesInicial = await fotografiaDeAntes(naFila, db);
   await rodarConferir('depois das migrações');
 
@@ -599,6 +636,20 @@ async function principal() {
   c = await codigoComo('anon', `select public.registrar_recusa('fim-quiz', 'Joana Silva')`);
   conferir(c === '23514', 'registrar_recusa recusa motivo fora do formato (um nome não entra: ' + c + ')');
   await comoDono(`delete from public.recusas`);
+  // v18 (006): a chave publicável grava a medição pela porta registrar_medicao e não lê nada dela; nenhum outro papel executa a porta
+  const MEDICAO_SQL = `select public.registrar_medicao('{}'::jsonb)`;
+  c = await codigoComo('anon', MEDICAO_SQL);
+  conferir(c === '22023', 'anon executa registrar_medicao, a porta da medição (passa da permissão e para na conferência do pacote: ' + c + ')');
+  for (const papel of ['authenticated', 'service_role', 'outro_papel']) {
+    c = await codigoComo(papel, MEDICAO_SQL);
+    conferir(c === '42501', papel + ' não executa registrar_medicao (' + c + ')');
+  }
+  for (const t of ['etapas_vistas', 'barreiras_contato', 'escolhas_cookies', 'medicao_cota', 'funil_do_quiz', 'aceite_dos_cookies', 'barreiras_do_contato']) {
+    c = await codigoComo('anon', `select * from public.${t} limit 1`);
+    conferir(c === '42501', 'anon não lê ' + t + ' (' + c + ')');
+  }
+  c = await codigoComo('anon', `select * from public.funil_do_quiz_desde(pg_catalog.now())`);
+  conferir(c === '42501', 'anon não chama a leitura funil_do_quiz_desde (' + c + ')');
   for (const [sql, rotulo] of [[REGISTRAR, 'executar registrar_fim_quiz'], [EVENTO, 'executar registrar_evento'], [`select * from public.pessoas limit 1`, 'ler a tabela pessoas'], [`select * from public.eventos limit 1`, 'ler a tabela eventos'], [`select * from public.painel_numeros limit 1`, 'ler a visão painel_numeros']]) {
     c = await codigoComo('service_role', sql);
     conferir(c === '42501', 'service_role não pode ' + rotulo + ' (' + c + ')');
@@ -672,6 +723,23 @@ async function principal() {
     ];
     let config = original, trocou = 0;
     for (const [de, para] of trocas) if (de.test(config)) { config = config.replace(de, para); trocou++; }
+    // v18: desde 04/12/2026 (commit a059b24), o wrangler.toml liga a flag de compatibilidade fetch_redirect_error, que o workerd do
+    // wrangler 4.158.0 (1.20261104.1) não conhecia: com ela, o wrangler dev parava com "No such compatibility flag". Desde o
+    // commit 25.8, o wrangler do repositório é o 4.171.0 (workerd 1.20261201.1), que conhece a flag: o ensaio roda com ela.
+    // Com um node_modules antigo (sem npm install depois da 25.8), a flag sai só da cópia temporária, e a saída avisa; ela só
+    // muda o fetch que encontra um redirecionamento (o envio ao Triad CRM), que o garçom não faz nas portas que o ensaio usa.
+    let flagTirada = false;
+    try {
+      const binario = createRequire(createRequire(WRANGLER_PACOTE).resolve('miniflare'))('workerd').default;
+      if (/fetch_redirect_error/.test(config) && !readFileSync(binario).includes('fetch_redirect_error')) {
+        config = config.replace(/^compatibility_flags = \[([^\]\n]*)\]$/m, (l, dentro) => {
+          const resto = dentro.split(',').map(x => x.trim()).filter(x => x && x !== '"fetch_redirect_error"');
+          return 'compatibility_flags = [' + resto.join(', ') + ']';
+        });
+        flagTirada = !/fetch_redirect_error/.test(config.replace(/^#.*$/gm, ''));
+      }
+    } catch { /* sem o workerd achado: a configuração vai como está */ }
+    if (flagTirada) informar('a flag de compatibilidade fetch_redirect_error saiu da cópia temporária: o workerd do wrangler do repositório não a conhece (v18; ver README, "Versão 18")');
     const semComentario = config.replace(/^#.*$/gm, '');
     const semEnderecoReal = !/supabase\.co|workers\.dev|gotriad/.test(semComentario) && !/^\s*\[\[?routes?\]?\]|^\s*routes?\s*=|custom_domain/m.test(semComentario);
     conferir(trocou === 6 && semEnderecoReal && !!ORIGEM_ANTIGA_DE_VERDADE, 'configuração temporária fora do repositório: só main, assets, SUPABASE_URL, ORIGEM_PERMITIDA e ENDERECO_ANTIGO trocados e o bloco do Custom Domain tirado (v10); nenhum endereço real e nenhuma rota');
@@ -795,7 +863,9 @@ async function principal() {
   // v16 (garçom v7): toda recusa chama registrar_recusa depois da resposta; as conferências "o banco nem é chamado" e
   // "a última chamada ao banco" olham só as outras portas
   const RECUSA_NO_BANCO = '/rest/v1/rpc/registrar_recusa';
-  const chamadasAoBanco = () => supabase.registro.filter(l => l.rota !== RECUSA_NO_BANCO);
+  // v18: as gravações da medição (a página do quiz v17 manda as etapas em toda ida ao quiz) também ficam fora das contas
+  const MEDICAO_NO_BANCO = '/rest/v1/rpc/registrar_medicao';
+  const chamadasAoBanco = () => supabase.registro.filter(l => l.rota !== RECUSA_NO_BANCO && l.rota !== MEDICAO_NO_BANCO);
   const ultimaDoBanco = () => { const c = chamadasAoBanco(); return c[c.length - 1]; };
   const pessoasDeAntes = await contar(`select count(*) as n from public.pessoas`);
   const eventosDeAntes = await contar(`select count(*) as n from public.eventos`);
@@ -1008,9 +1078,14 @@ async function principal() {
       await page.waitForTimeout(desmarcar ? 1000 : 300);
       r.aviso = await page.locator('#avisoEnvio').isVisible();
       // v13 (#121): os avisos ao GTM que a página pôs no dataLayer (só os do quiz; chaves do próprio GTM fora)
-      r.camada = await page.evaluate(() => (window.dataLayer || [])
+      // v18 (quiz-01-pagina v17): os dois eventos novos, quiz_etapa e quiz_barreira, ficam à parte (r.novos), para as conferências
+      // dos três avisos de antes continuarem como estavam; eles são conferidos na 12d e, sem dado pessoal, logo abaixo
+      const lida = await page.evaluate(() => (window.dataLayer || [])
         .filter(x => x && !Array.isArray(x) && typeof x.event === 'string' && x.event.indexOf('quiz_') === 0)
         .map(x => Object.fromEntries(Object.keys(x).filter(k => k.indexOf('gtm.') !== 0).map(k => [k, x[k]]))));
+      const NOVOS = ['quiz_etapa', 'quiz_barreira'];
+      r.camada = lida.filter(x => !NOVOS.includes(x.event));
+      r.novos = lida.filter(x => NOVOS.includes(x.event));
     } catch (e) {
       r.erro = String(e && e.message || e).split('\n')[0];
       informar('a pessoa de teste que ia para a tela ' + telaFinal + ', em ' + largura + ', não chegou ao fim do quiz: parou ' + (telas.length ? 'na tela ' + telas[telas.length - 1][0] : 'antes do quiz') +
@@ -1238,6 +1313,15 @@ async function principal() {
     const pessoais = [PESSOA_A, PESSOA_ELIM, PESSOA_CORTE, PESSOA_B, PESSOA_DESMARCADA].flatMap(p => [p.nome, p.email, p.tel]);
     conferir(JSON.stringify(chaves) === '["event","id_lead","id_qualificado"]' && !pessoais.some(v => texto.includes(v)) && !/faturamento|vendedores|R\$|lead_score|faixa/i.test(texto),
       'dataLayer · só event, id_lead e id_qualificado: nenhuma resposta, faixa, valor, nome, e-mail ou telefone (chaves: ' + chaves.join(', ') + ')');
+    // v18: os dois eventos novos nas mesmas cinco pessoas: só as chaves do adendo, nenhum valor pessoal nem a sessão.
+    // "faturamento" pode aparecer, mas só como nome fixo da etapa 3 (etapa_id), nunca como valor: por isso a conferência
+    // olha o formato de cada valor (id da lista, número inteiro) e procura R$, @ e a sessão, em vez da palavra
+    const novos = [q1, q2, q3, q4, q5].flatMap(q => q.novos || []);
+    const chavesNovas = [...new Set(novos.flatMap(x => Object.keys(x)))].sort();
+    const textoNovo = JSON.stringify(novos);
+    conferir(novos.length > 0 && JSON.stringify(chavesNovas) === '["etapa_id","etapa_ordem","event","segundos_desde_inicio"]' && !pessoais.some(v => textoNovo.includes(v)) && !/sessao-|@|R\$/.test(textoNovo)
+        && novos.every(x => x.event === 'quiz_etapa' && /^[a-z0-9_]{1,40}$/.test(x.etapa_id) && Number.isInteger(x.etapa_ordem) && Number.isInteger(x.segundos_desde_inicio)),
+      'dataLayer (v18) · quiz_etapa nas cinco pessoas, só com etapa_id, etapa_ordem e segundos_desde_inicio, sem dado pessoal nem a sessão (' + novos.length + ' pushes; nenhum quiz_barreira, porque ninguém tentou enviar com o botão desligado)');
   }
   {
     const s5 = await eventosDaSessao(q5.sessao);
@@ -2298,6 +2382,235 @@ async function principal() {
     }
   }
 
+  // ═══ 12d. As etapas do quiz (v18; pedido 25 e o adendo do Google Analytics, 04/12/2026) ═══
+  secao('12d. As etapas do quiz no banco: o lead de teste de ponta a ponta, as barreiras do contato, os cookies, a equipe e a consulta pronta (garçom v8; quiz v17; migração 006)');
+  {
+    const linhas = async (sql, params = []) => (await naFila(() => db.query(sql, params))).rows;
+    const BUSCA_ETAPAS = '?utm_source=meta-ads&utm_campaign=funil-01&utm_medium=cpc&utm_content=criativo-07&utm_term=donos_de_agencia';
+    const CAMINHO = ['nome', 'ramo', 'faturamento', 'vendedores', 'quem_marca', 'valor_medio', 'origem', 'crm', 'cargo', 'lembra', 'numeros',
+      'causa', 'causa2', 'causa3', 'contato', 'montando', 'conversa', 'relatorio'];
+    const ORDEM = { nome: 1, ramo: 2, faturamento: 3, vendedores: 4, quem_marca: 5, valor_medio: 6, origem: 7, crm: 8, cargo: 9, lembra: 10,
+      numeros: 11, chute: 11, causa: 12, causa2: 13, causa3: 14, contato: 15, montando: 16, conversa: 17, relatorio: 18 };
+    const UTM = ['utm_source', 'utm_campaign', 'utm_medium', 'utm_content', 'utm_term'];
+    // os pushes do quiz no dataLayer (o que o Tag Manager lê depois do "Aceitar"), só os do quiz
+    const pushesDe = (page) => page.evaluate(() => (window.dataLayer || []).filter(x => x && typeof x === 'object' && typeof x.event === 'string' && /^quiz_/.test(x.event))
+      .map(x => JSON.parse(JSON.stringify(x))));
+    // as gravações da medição saem sem esperar resposta: espera as chamadas ao banco pararem de chegar
+    const assentar = async () => { let a = -1; for (let i = 0; i < 60; i++) { const b = supabase.registro.length; if (b === a) return; a = b; await esperar(250); } };
+    // a sessão de quem abre o quiz direto: a do início do quiz que a página manda
+    const sessaoDoInicio = (page) => page.waitForRequest(rq => rq.url() === BASE + '/api/evento' && tipoDoPedido(rq) === 'inicio_quiz', { timeout: 15000 })
+      .then(rq => JSON.parse(rq.postData()).evento.id_sessao).catch(() => null);
+    const naTelaDe = (page) => (id) => page.waitForFunction(i => location.hash === '#' + i, id, { timeout: 15000 });
+    const opcaoDe = (page) => (v) => page.locator('[data-corpo] .opcao[data-valor="' + v + '"]').click();
+    // o quiz da abertura ao contato, com as respostas do exemplo (as mesmas de fazerQuiz)
+    async function ateOContato(page, r) {
+      const naTela = naTelaDe(page), opcao = opcaoDe(page);
+      await naTela('abertura');
+      await page.locator('.abertura__copy [data-acao="proximo"]').click();
+      await naTela('nome'); await page.fill('#nomeIn', 'Etapas'); await page.click('#seguir');
+      await naTela('ramo'); await opcao(r.ramo);
+      await naTela('faturamento'); await opcao(r.faturamento);
+      await naTela('vendedores'); await opcao(r.vendedores);
+      await naTela('quem-marca'); await opcao(r['quem-marca']);
+      await naTela('valor-medio'); await page.fill('#ticket', r.ticket); await page.click('#seguirTicket');
+      await naTela('origem'); await opcao(r.origem); await page.click('[data-corpo] [data-acao="proximo"]');
+      await naTela('crm'); await opcao(r.crm);
+      await naTela('cargo'); await opcao(r.cargo);
+      await naTela('lembra'); await opcao('Sim');
+      await naTela('numeros');
+      for (let i = 0; i < 5; i++) await page.fill('#num' + i, r.numeros[i]);
+      await page.click('[data-corpo] [data-acao="proximo"]');
+      await naTela('causa'); await opcao(r.causa);
+      await naTela('causa2'); await opcao(r.causa2);
+      await naTela('causa3'); await opcao(r.causa3);
+      await naTela('contato');
+    }
+    // a tentativa de envio barrada: o clique no "Ver meu diagnóstico" desligado (force: o Playwright não clica botão desligado sozinho)
+    const tentarEnviar = async (page) => { await page.locator('#enviar').click({ force: true }); await esperar(700); };
+
+    let sessaoA = null, rfA = null, barradoNoContato = null, pushesA = [], erroA = null;
+    let sessaoB = null, pushesB = [], erroB = null, sessaoC = null, erroC = null;
+    // A. O lead de teste de sempre, da landing ao relatório: aceita os cookies no quiz, tenta enviar duas vezes com o e-mail
+    // barrado (vazio, depois sem o fim do domínio), corrige e envia
+    const google = [];
+    const ctxA = await novoContexto(1440, { google });
+    try {
+      const page = await ctxA.newPage();
+      page.on('console', m => consoleTexto.push(m.text()));
+      await page.goto(BASE + '/' + BUSCA_ETAPAS);
+      await botaoDaLanding(page, BOTAO_GRANDE).click();
+      await page.waitForURL(/\/analise\/\?/, { timeout: 15000 });
+      sessaoA = new URL(page.url()).searchParams.get('id_sessao');
+      await naTelaDe(page)('abertura');
+      await page.locator('#aviso-cookies [data-escolha="aceito"]').click();
+      await ateOContato(page, EXEMPLO);
+      await page.fill('#nome', PESSOA_ETAPAS.nome);
+      await page.fill('#tel', PESSOA_ETAPAS.tel);
+      await tentarEnviar(page);
+      await page.fill('#email', PESSOA_ETAPAS.email.replace(/\.invalid$/, ''));
+      await tentarEnviar(page);
+      barradoNoContato = await page.evaluate(() => location.hash);
+      await page.fill('#email', PESSOA_ETAPAS.email);
+      await page.waitForFunction(() => performance.now() > 21500, null, { timeout: 30000, polling: 250 });
+      const fim = page.waitForResponse(rr => rr.url() === BASE + '/api/fim-quiz' && rr.request().method() === 'POST', { timeout: 15000 }).catch(() => null);
+      await page.click('#enviar');
+      rfA = await fim;
+      await naTelaDe(page)('conversa');
+      await opcaoDe(page)('Sim, eu quero');
+      await page.locator('[data-corpo] [data-acao="ver-diagnostico"]').click({ timeout: 15000 });
+      await naTelaDe(page)('relatorio');
+      await esperar(800);
+      pushesA = await pushesDe(page);
+    } catch (e) { erroA = e; }
+    await ctxA.close();
+
+    // B. Um aparelho da equipe (o cookie svs_equipe=1, que o Tag Manager grava): recusa os cookies e para no faturamento
+    const ctxB = await novoContexto(1440);
+    try {
+      await ctxB.addCookies([{ name: 'svs_equipe', value: '1', url: BASE }]);
+      const page = await ctxB.newPage();
+      const sessao = sessaoDoInicio(page);
+      await page.goto(BASE + '/analise/' + BUSCA_ETAPAS);
+      sessaoB = await sessao;
+      await naTelaDe(page)('abertura');
+      await page.locator('#aviso-cookies [data-escolha="recusado"]').click();
+      await page.locator('.abertura__copy [data-acao="proximo"]').click();
+      await naTelaDe(page)('nome'); await page.fill('#nomeIn', 'Equipe'); await page.click('#seguir');
+      await naTelaDe(page)('ramo'); await opcaoDe(page)(EXEMPLO.ramo);
+      await naTelaDe(page)('faturamento');
+      await esperar(500);
+      pushesB = await pushesDe(page);
+    } catch (e) { erroB = e; }
+    await ctxB.close();
+
+    // C. Alguém que chega ao contato, no celular, sem escolher nada no aviso de cookies, tenta enviar sem e-mail e sem WhatsApp e desiste ali
+    const ctxC = await novoContexto(375);
+    try {
+      const page = await ctxC.newPage();
+      const sessao = sessaoDoInicio(page);
+      await page.goto(BASE + '/analise/' + BUSCA_ETAPAS);
+      sessaoC = await sessao;
+      await ateOContato(page, EXEMPLO);
+      await tentarEnviar(page);
+    } catch (e) { erroC = e; }
+    await ctxC.close();
+    await assentar();
+    for (const [rotulo, e] of [['A', erroA], ['B', erroB], ['C', erroC]]) if (e) informar('sessão ' + rotulo + ' parou no meio: ' + e.message.split('\n')[0]);
+
+    // O que o banco gravou, sessão por sessão
+    const etapasA = await linhas(`select etapa, ordem, segundos, ${UTM.join(', ')}, equipe from public.etapas_vistas where id_sessao = $1 order by ordem`, [sessaoA || '']);
+    const barreirasA = await linhas(`select campo, motivo, equipe from public.barreiras_contato where id_sessao = $1 order by id_barreira`, [sessaoA || '']);
+    const cookiesA = await linhas(`select escolha, equipe from public.escolhas_cookies where id_sessao = $1`, [sessaoA || '']);
+    const inicioA = (await linhas(`select ${UTM.join(', ')} from public.eventos where tipo = 'inicio_quiz' and id_sessao = $1`, [sessaoA || '']))[0];
+    const fimQuizA = await contar(`select count(*) as n from public.eventos e join public.pessoas p using (id_pessoa) where e.tipo = 'fim_quiz' and e.id_sessao = $1 and p.email = $2`, [sessaoA || '', PESSOA_ETAPAS.email]);
+
+    informar('o lead de teste (' + PESSOA_ETAPAS.nome + ', ' + PESSOA_ETAPAS.email + '), sessão ' + sessaoA + ', da landing com ' + BUSCA_ETAPAS.slice(1) + ':');
+    informar('  pushes no dataLayer, na ordem (os três avisos de antes e os dois novos), com os valores:');
+    for (const p of pushesA) informar('    ' + JSON.stringify(p));
+    informar('  etapas gravadas no banco (public.etapas_vistas: ordem, etapa, segundos desde a abertura, as cinco utm, equipe):');
+    for (const l of etapasA) informar('    ' + String(l.ordem).padStart(2) + ' ' + l.etapa.padEnd(12) + String(l.segundos).padStart(4) + ' s · ' + UTM.map(k => l[k]).join(', ') + ' · equipe ' + l.equipe);
+    informar('  barreiras do contato (public.barreiras_contato): ' + barreirasA.map(b => b.campo + ' · ' + b.motivo).join('; '));
+    informar('  escolha no aviso de cookies (public.escolhas_cookies): ' + cookiesA.map(c => c.escolha).join(', '));
+
+    conferir(!!sessaoA && !!rfA && rfA.status() === 201 && fimQuizA === 1 && barradoNoContato === '#contato',
+      'etapas · o lead de teste foi da landing ao relatório: as duas tentativas barradas ficaram no contato, e o envio corrigido gravou o fim do quiz (' + (rfA && rfA.status()) + ')');
+    conferir(JSON.stringify(etapasA.map(l => l.etapa)) === JSON.stringify(CAMINHO) && etapasA.every(l => l.ordem === ORDEM[l.etapa] && l.equipe === false),
+      'etapas · no banco, as 18 telas que o lead viu, uma linha cada, com a ordem da lista (' + etapasA.length + ' linhas)');
+    conferir(etapasA.length === 18 && etapasA.every((l, i) => Number.isInteger(l.segundos) && l.segundos >= 0 && (i === 0 || l.segundos >= etapasA[i - 1].segundos)) && etapasA[17].segundos >= 21,
+      'etapas · os segundos desde a abertura crescem com a ordem, e o relatório vem depois dos 20 s do tempo mínimo (' + etapasA.map(l => l.segundos).join(', ') + ')');
+    conferir(!!inicioA && inicioA.utm_source === 'meta-ads' && inicioA.utm_term === 'donos_de_agencia' && etapasA.length > 0 && etapasA.every(l => UTM.every(k => l[k] === inicioA[k])),
+      'etapas · as cinco utm de cada etapa são as do inicio_quiz da mesma sessão (' + (inicioA ? UTM.map(k => inicioA[k]).join(', ') : 'sem inicio_quiz') + ')');
+    conferir(JSON.stringify(barreirasA.map(b => b.campo + ':' + b.motivo)) === JSON.stringify(['email:vazio', 'email:formato']) && cookiesA.length === 1 && cookiesA[0].escolha === 'aceitou',
+      'etapas · as duas barreiras do e-mail (vazio, formato), sem o que foi digitado, e a escolha aceitou, uma vez');
+    const qe = pushesA.filter(p => p.event === 'quiz_etapa'), qb = pushesA.filter(p => p.event === 'quiz_barreira');
+    // no dataLayer (resposta do Otávio, 04/12/2026: nenhuma resposta ao Google, nem indireta): numeros e chute como valores
+    // (ordem 11); a conversa não vai. No banco, nada muda
+    const NO_DATALAYER = { numeros: 'valores', chute: 'valores', conversa: '' };
+    const noDataLayer = id => (id in NO_DATALAYER ? NO_DATALAYER[id] : id);
+    const doBanco = Object.fromEntries(etapasA.filter(l => noDataLayer(l.etapa)).map(l => [noDataLayer(l.etapa), l]));
+    conferir(JSON.stringify(qe.map(p => p.etapa_id)) === JSON.stringify(CAMINHO.map(noDataLayer).filter(Boolean))
+      && etapasA.some(l => l.etapa === 'numeros') && etapasA.some(l => l.etapa === 'conversa')
+      && qe.every(p => Object.keys(p).join() === 'event,etapa_id,etapa_ordem,segundos_desde_inicio' && !!doBanco[p.etapa_id] && p.etapa_ordem === doBanco[p.etapa_id].ordem && p.segundos_desde_inicio === doBanco[p.etapa_id].segundos),
+      'dataLayer · um quiz_etapa por etapa, na ordem em que foram vistas, com a ordem e os segundos gravados no banco; numeros vai como valores (ordem 11), e a conversa, que está no banco, não vai (' + qe.length + ')');
+    conferir(qb.length === 2 && qb.every((p, i) => Object.keys(p).join() === 'event,campo,motivo' && !!barreirasA[i] && p.campo === barreirasA[i].campo && p.motivo === barreirasA[i].motivo),
+      'dataLayer · um quiz_barreira por campo barrado, só com o campo e o motivo (' + qb.map(p => p.campo + ':' + p.motivo).join(', ') + ')');
+    const textoPushes = JSON.stringify([...qe, ...qb]);
+    conferir(qe.length > 0 && !DADO_PESSOAL.test(textoPushes) && !/@|sessao-|Etapas|meta-ads|criativo|donos|Servi|R\$|10000|Indica/.test(textoPushes)
+      && [...qe, ...qb].every(p => Object.entries(p).every(([k, v]) => k === 'event' || (typeof v === 'string' ? /^[a-z0-9_]{1,40}$/.test(v) : Number.isInteger(v)))),
+      'dataLayer · nada pessoal nos dois eventos novos: nenhum nome, e-mail, telefone, empresa, resposta, faturamento nem id_sessao; os valores em minúsculas, sem espaço, até 40 caracteres');
+    conferir(!JSON.stringify(pushesA).includes('sessao-') && JSON.stringify(pushesA.filter(p => !['quiz_etapa', 'quiz_barreira'].includes(p.event)).map(p => p.event)) === JSON.stringify(['quiz_iniciado', 'quiz_enviado', 'quiz_qualificado']) && google.length > 0,
+      'dataLayer · os avisos de antes continuam iguais, uma vez cada, nenhum push leva o id_sessao, e o gtm.js foi pedido depois do "Aceitar" (respondido aqui com 404)');
+
+    const etapasB = await linhas(`select etapa, equipe from public.etapas_vistas where id_sessao = $1 order by ordem`, [sessaoB || '']);
+    const cookiesB = await linhas(`select escolha, equipe from public.escolhas_cookies where id_sessao = $1`, [sessaoB || '']);
+    const sessoesDaEquipe = await contar(`select count(distinct id_sessao) as n from (select id_sessao from public.etapas_vistas where equipe union select id_sessao from public.barreiras_contato where equipe union select id_sessao from public.escolhas_cookies where equipe) x`);
+    const qeB = pushesB.filter(p => p.event === 'quiz_etapa');
+    informar('aparelho da equipe, sessão ' + sessaoB + ': ' + etapasB.map(l => l.etapa + ' (equipe ' + l.equipe + ')').join(', ') + '; cookies ' + cookiesB.map(c => c.escolha + ' (equipe ' + c.equipe + ')').join(', ') + '; pushes ' + qeB.map(p => JSON.stringify(p)).join(' '));
+    conferir(sessoesDaEquipe === 1 && etapasB.map(l => l.etapa).join() === 'nome,ramo,faturamento' && etapasB.every(l => l.equipe === true) && cookiesB.length === 1 && cookiesB[0].escolha === 'recusou' && cookiesB[0].equipe === true
+      && qeB.length === 3 && qeB.every(p => !('equipe' in p)),
+      'equipe · com o cookie svs_equipe=1, as três etapas e a escolha recusou gravadas com equipe = true; o dataLayer, o mesmo de qualquer pessoa');
+    const etapasC = await linhas(`select etapa from public.etapas_vistas where id_sessao = $1 order by ordem`, [sessaoC || '']);
+    const barreirasC = await linhas(`select campo || ':' || motivo as b from public.barreiras_contato where id_sessao = $1 order by id_barreira`, [sessaoC || '']);
+    const cookiesC = await contar(`select count(*) as n from public.escolhas_cookies where id_sessao = $1`, [sessaoC || '']);
+    informar('quem desistiu no contato, sessão ' + sessaoC + ': ' + etapasC.length + ' etapas (a última, ' + (etapasC.length ? etapasC[etapasC.length - 1].etapa : 'nenhuma') + '); barreiras ' + barreirasC.map(l => l.b).join(', ') + '; escolhas de cookies ' + cookiesC);
+    // o nome do contato já vem preenchido com o da primeira pergunta (a página faz isso desde antes): com o resto vazio, barram o e-mail e o WhatsApp
+    conferir(etapasC.length === 15 && etapasC[14].etapa === 'contato' && barreirasC.map(l => l.b).join() === 'email:vazio,telefone:vazio' && cookiesC === 0,
+      'desistência · a sessão que parou no contato: 15 etapas, a última o contato, as duas barreiras de um toque só (e-mail e WhatsApp vazios; o nome já vinha da primeira pergunta), e nenhuma escolha de cookies');
+    const tudoDaMedicao = JSON.stringify(await linhas(`select to_jsonb(v) as l from public.etapas_vistas v union all select to_jsonb(b) from public.barreiras_contato b union all select to_jsonb(k) from public.escolhas_cookies k`));
+    const colunas = (await linhas(`select table_name as t, string_agg(column_name, ',' order by ordinal_position) as c from information_schema.columns where table_schema = 'public' and table_name in ('etapas_vistas', 'barreiras_contato', 'escolhas_cookies') group by table_name order by table_name`)).map(l => l.t + ':' + l.c).join(' | ');
+    informar('colunas da medição: ' + colunas);
+    conferir(!DADO_PESSOAL.test(tudoDaMedicao) && !/@|Etapas|Equipe/.test(tudoDaMedicao) && !/nome_|email_|telefone_|resposta|valor|faturamento/.test(colunas),
+      'banco · as três tabelas da medição sem dado pessoal e sem valor de resposta, em nenhuma linha do ensaio inteiro');
+
+    // D. A consulta pronta do funil (dados/banco/ler-funil-do-quiz.sql), como o Otávio roda no editor SQL do Supabase
+    let pronta = [], erroPronta = null;
+    try { const s = await comoDono(readFileSync(join(RAIZ, 'dados/banco/ler-funil-do-quiz.sql'), 'utf8')); pronta = s[s.length - 1].rows; } catch (e) { erroPronta = e; }
+    const daTabela = (t) => pronta.filter(l => l.tabela === t);
+    informar('a consulta pronta (dados/banco/ler-funil-do-quiz.sql), como sai no editor SQL; do funil, só a quebra total e a do utm_term donos_de_agencia:');
+    informar('    tabela | quebra | utm_term | utm_content | ordem | item | sessoes | pararam_aqui | tentativas | pct');
+    for (const l of pronta.filter(l => l.tabela !== '1 · funil' || l.quebra === 'total' || l.utm_term === 'donos_de_agencia')) {
+      informar('    ' + [l.tabela, l.quebra, l.utm_term, l.utm_content, l.ordem, l.item, l.sessoes ?? '', l.pararam_aqui ?? '', l.tentativas ?? '', l.pct == null ? '' : l.pct + '% ' + l.pct_de].join(' | '));
+    }
+    const corte = (await linhas(`select greatest(timestamptz '2026-12-03 12:40:00+00', min(gravado_em)) as em from public.etapas_vistas`))[0].em;
+    const semEquipe = `id_sessao not in (select id_sessao from public.etapas_vistas where equipe union select id_sessao from public.barreiras_contato where equipe union select id_sessao from public.escolhas_cookies where equipe)`;
+    const diretas = {};
+    for (const e of ['nome', 'faturamento', 'contato', 'relatorio']) diretas[e] = await contar(`select count(distinct id_sessao) as n from public.etapas_vistas where etapa = $1 and gravado_em >= $2 and ${semEquipe}`, [e, corte]);
+    const doFunil = (etapa) => { const l = daTabela('1 · funil').find(x => x.quebra === 'total' && x.item === etapa); return l ? Number(l.sessoes) : null; };
+    const equipeFora = daTabela('0 · periodo').find(l => /equipe/.test(l.item));
+    const aceitouDireto = await contar(`select count(*) as n from public.escolhas_cookies where escolha = 'aceitou' and gravado_em >= $1 and ${semEquipe}`, [corte]);
+    const aceitou = daTabela('2 · cookies').find(l => l.item === 'aceitou');
+    const emailVazio = daTabela('3 · barreiras').find(l => l.item === 'email · vazio');
+    const doAnuncio = daTabela('1 · funil').filter(l => l.quebra === 'utm_term' && l.utm_term === 'donos_de_agencia');
+    conferir(!erroPronta && new Set(pronta.map(l => l.tabela)).size === 4 && daTabela('0 · periodo').length === 4,
+      'consulta pronta · roda inteira no papel do editor, de uma vez, e devolve as quatro partes (período, funil, cookies, barreiras)' + (erroPronta ? ' (' + erroPronta.message + ')' : ''));
+    conferir(Object.entries(diretas).every(([e, n]) => doFunil(e) === n) && !!equipeFora && Number(equipeFora.sessoes) === 1,
+      'consulta pronta · o funil bate com a contagem direta nas tabelas, sem a sessão da equipe (' + Object.entries(diretas).map(([e, n]) => e + ' ' + doFunil(e) + '/' + n).join(', ') + '; equipe fora: ' + (equipeFora && equipeFora.sessoes) + ')');
+    conferir(doAnuncio.some(l => l.item === 'contato' && Number(l.sessoes) === 2 && Number(l.pararam_aqui) === 1) && doAnuncio.some(l => l.item === 'relatorio' && Number(l.sessoes) === 1 && Number(l.pararam_aqui) === 1),
+      'consulta pronta · pelo utm_term donos_de_agencia (o lead de teste e quem desistiu; a equipe fora): 2 chegaram ao contato, 1 parou nele, 1 chegou ao relatório');
+    conferir(!!aceitou && Number(aceitou.sessoes) === aceitouDireto && !!emailVazio && Number(emailVazio.tentativas) === 2 && Number(emailVazio.pararam_aqui) === 1,
+      'consulta pronta · cookies e barreiras batem com as tabelas (aceitou ' + (aceitou && aceitou.sessoes) + '/' + aceitouDireto + '; email · vazio: ' + (emailVazio && emailVazio.tentativas) + ' tentativas, ' + (emailVazio && emailVazio.pararam_aqui) + ' parou no contato)');
+    conferir(!DADO_PESSOAL.test(JSON.stringify(pronta)) && !/@|sessao-/.test(JSON.stringify(pronta)), 'consulta pronta · nenhuma linha com dado pessoal nem sessão');
+
+    // E. O limite por IP da medição, no limitador do workerd: 60 por minuto, com a chave "medicao:" e o IP, à parte do evento
+    if (modo === 'wrangler') {
+      const IP_MEDICAO = '2001:db8:ffff::4';
+      const recusasAgora = async () => Object.fromEntries((await linhas(`select porta || '/' || motivo as k, quantas from public.recusas`)).map(l => [l.k, Number(l.quantas)]));
+      const antes = await recusasAgora();
+      const postMedicao = (corpo, ip) => fetch(BASE + '/api/medicao', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: BASE, 'CF-Connecting-IP': ip }, body: corpo });
+      const med = [];
+      for (let i = 0; i < 61; i++) med.push(await postMedicao('{"x":1}', IP_MEDICAO));
+      const evMesmoIp = await postEvento('{"x":1}', BASE, IP_MEDICAO);
+      for (const r of [...med, evMesmoIp]) await r.arrayBuffer();
+      await assentar();
+      const depois = await recusasAgora();
+      const delta = (k) => (depois[k] || 0) - (antes[k] || 0);
+      conferir(med.slice(0, 60).every(r => r.status === 422) && med[60].status === 429 && med[60].headers.get('retry-after') === '60' && evMesmoIp.status === 422 && delta('medicao/limite') === 1,
+        'limite · /api/medicao: 60 pedidos do mesmo IP no minuto passam, o 61º leva 429 (somado em recusas, medicao/limite +' + delta('medicao/limite') + '); no mesmo minuto, o /api/evento desse IP passa (' + evMesmoIp.status + '): a medição não gasta a vez do inicio_quiz');
+    } else {
+      informar('contorno (servidor Node): sem o limitador da Cloudflare; o limite da medição não é ensaiado aqui');
+    }
+  }
+
   // ═══ 13. Fechamento ═══
   secao('13. Fechamento');
   await rodarConferir('no fim');
@@ -2308,9 +2621,9 @@ async function principal() {
   conferir(!DADO_PESSOAL.test(textoGarcom) && !SEGREDOS.some(s => textoGarcom.includes(s)) && !textoGarcom.includes(pa.id_pessoa),
     'saída do garçom (' + (modo === 'wrangler' ? 'wrangler dev' : 'servidor Node') + ', ' + doGarcom.length + ' linhas [garcom]) sem dado pessoal, sem id_pessoa e sem chave');
   const porPapel = supabase.registro.filter(l => l.origem === 'garcom');
-  const PORTAS = { '/rest/v1/rpc/registrar_fim_quiz': 'anon', '/rest/v1/rpc/registrar_evento': 'anon', '/rest/v1/rpc/registrar_recusa': 'anon', '/rest/v1/rpc/leads_para_planilha': 'service_role' };
-  conferir(porPapel.length > 0 && porPapel.every(l => PORTAS[l.rota] === l.papel),
-    'o garçom só chamou registrar_fim_quiz, registrar_evento e registrar_recusa (v16) com a publicável (anon) e leads_para_planilha com a secreta (service_role) (' + porPapel.length + ' chamadas)');
+  const PORTAS = { '/rest/v1/rpc/registrar_fim_quiz': 'anon', '/rest/v1/rpc/registrar_evento': 'anon', '/rest/v1/rpc/registrar_recusa': 'anon', '/rest/v1/rpc/registrar_medicao': 'anon', '/rest/v1/rpc/leads_para_planilha': 'service_role' };
+  conferir(porPapel.length > 0 && porPapel.every(l => PORTAS[l.rota] === l.papel) && porPapel.some(l => l.rota === MEDICAO_NO_BANCO),
+    'o garçom só chamou registrar_fim_quiz, registrar_evento, registrar_recusa (v16) e registrar_medicao (v18) com a publicável (anon) e leads_para_planilha com a secreta (service_role) (' + porPapel.length + ' chamadas, ' + porPapel.filter(l => l.rota === MEDICAO_NO_BANCO).length + ' da medição)');
   {
     // v16: a tabela recusas, no fim, só com números: nenhuma coluna além de dia, porta, motivo, quantas e as duas horas
     const col = (await naFila(() => db.query(`select string_agg(column_name, ',' order by ordinal_position) as c from information_schema.columns where table_schema = 'public' and table_name = 'recusas'`))).rows[0].c;
