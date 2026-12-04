@@ -55,11 +55,11 @@ Um passo por ação, com o porquê, "Faça", "Deu certo se" e "Se der errado". *
 
 ## Passo 1 · O merge do pull request (você, 2 min)
 
-**Por quê.** A publicação sai sempre da main, e a main só muda com o seu merge (CLAUDE.md, regra 7). O trabalho do pedido 25 está no branch claude/sleepy-sagan-mgaosk, commits 25.1 a 25.6.
+**Por quê.** A publicação sai sempre da main, e a main só muda com o seu merge (CLAUDE.md, regra 7). O trabalho do pedido 25 está no branch claude/sleepy-sagan-mgaosk, commits 25.1 a 25.7.
 
 **Faça:** no GitHub, abra o pull request do pedido 25, confira a lista de arquivos e clique em **Merge pull request**. No Mac, no GitHub Desktop, **Fetch origin** e **Pull** na main.
 
-**Deu certo se:** a main do GitHub mostra o último commit do pedido 25 ("25.6 · ...") e o GitHub Desktop não mostra nada a puxar.
+**Deu certo se:** a main do GitHub mostra o último commit do pedido 25 ("25.7 · ...") e o GitHub Desktop não mostra nada a puxar.
 
 **Se der errado:** se o GitHub disser que há conflito, não resolva no site: avise o Claude.
 
@@ -71,7 +71,7 @@ Um passo por ação, com o porquê, "Faça", "Deu certo se" e "Se der errado". *
 
 **Faça:** peça ao Claude: **"pode publicar pelo APLICAR-25"** (depois das duas respostas do começo). Antes de publicar, ele roda, da main, um de cada vez:
 
-1. `node dados/banco/testar-migracao.mjs` (a migração 006 duas vezes, o conferir.sql v6 com 22 de 22, a porta e as leituras);
+1. `node dados/banco/testar-migracao.mjs` (a migração 006 duas vezes, o conferir.sql v6 com 22 de 22, a linha 6 com a 005 no banco, a porta e as leituras);
 2. `node entregas/garcom/teste/testar-garcom.mjs` (a porta /api/medicao, com as 42 recusas e o limite à parte);
 3. `node nucleo/ferramentas/prints/testar-quiz-01.js` (a seção v17: as etapas, as barreiras, os cookies, a equipe, o dataLayer, o envio que falha sem travar a tela);
 4. `node nucleo/ferramentas/ensaio/ensaio.mjs`, sozinho (a seção 12d, de ponta a ponta, com o lead TESTE Etapas Ensaio, as linhas do banco e a consulta pronta);
@@ -93,7 +93,22 @@ Um passo por ação, com o porquê, "Faça", "Deu certo se" e "Se der errado". *
 2. **New query**. Cole o arquivo inteiro `dados/banco/migracoes/006-etapas-do-quiz.sql` (no GitHub, **Copy raw file**) e clique em **Run**.
 3. **New query** de novo. Cole o arquivo inteiro `dados/banco/conferir.sql` (v6) e clique em **Run**.
 
-**Deu certo se:** a migração termina sem erro e o conferir.sql mostra, na última linha, **true** e **22 de 22**.
+**Deu certo se:** a migração termina sem erro e o conferir.sql mostra, na última linha, **true** e **22 de 22**. A linha 6 tem de sair assim:
+
+| n | conferencia | encontrado | ok |
+|---|---|---|---|
+| 6 | service_role pode só isto | funcao leads_para_planilha, funcao safra_crm_claim, funcao safra_crm_finish | true |
+| 99 | tudo certo | 22 de 22 | true |
+
+**A linha 6, antes e depois.** Desde a migração 005, a conferência que está hoje no banco (v5) dá **20 de 21**: só a linha 6 dá false, porque a 005 deu à chave secreta (service_role) as duas funções da fila do CRM, e a v5 esperava só a função da planilha. A v6 espera as três; a 006 não dá nada à chave secreta, então a lista da linha 6 já sai completa. Reproduzido na máquina, num banco com as migrações 001 a 005, como o seu:
+
+| Banco | Conferência | Resultado | Linhas com false | Linha 6 |
+|---|---|---|---|---|
+| 001 a 005 (o de hoje) | v5 | 20 de 21 | 6 | false |
+| 001 a 005, antes da 006 | v6 | 19 de 22 | 4, 8 e 22 (as da 006) | true |
+| 001 a 006 | v6 | **22 de 22** | nenhuma | true |
+
+Se quiser ver a linha 6 passar antes de rodar a 006, rode o conferir.sql v6 antes do item 2: tem de dar 19 de 22, só com as linhas 4, 8 e 22 em false.
 
 **Se der errado:**
 - A migração roda numa transação só: se der erro, nada mudou no banco. Copie a mensagem em vermelho para o Claude. Se a mensagem for "migração 004 não encontrada", o banco não é o que o repositório registra: pare e avise.

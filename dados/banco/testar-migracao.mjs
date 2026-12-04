@@ -33,7 +33,8 @@
 //      equipe, e ninguém de fora lendo nada.
 //  11. (pedido 25) Num banco à parte, com a migração 005 (o envio ao Triad CRM): a 006 duas vezes não mexe no que a 005
 //      abriu (a chave secreta continua executando a fila do CRM; o fim do quiz continua entrando na fila) e o
-//      conferir.sql v6 dá 22 de 22.
+//      conferir.sql v6 dá 19 de 22 antes da 006 (só as linhas 4, 8 e 22) e 22 de 22 depois, com a linha 6 (service_role)
+//      listando as duas funções da fila do CRM junto da função da planilha: a v5 dava false nela ("20 de 21").
 //   7. A limpeza dos leads de teste (limpar-leads-de-teste.sql), duas vezes: só quem tem o nome TESTE
 //      e o e-mail @teste.invalid sai, com os eventos dele; quem tem só uma das marcas, a pessoa de
 //      mentira "de verdade" e os eventos sem pessoa ficam; a trava continua ligada.
@@ -1016,6 +1017,15 @@ secao('11. Num banco com a migração 005 (o envio ao Triad CRM): a 006 não mex
       (select relacl::text || relrowsecurity from pg_class where oid = 'public.safra_crm_outbox'::regclass),
       (select string_agg(tgname::text || tgenabled::text, '|' order by tgname) from pg_trigger where tgrelid = 'public.eventos'::regclass and not tgisinternal)) as a`)).rows[0].a;
   const antes5 = await acessos005();
+  // a linha 6 do conferir.sql (service_role pode só isto): a v5 dava false com a 005 no banco ("20 de 21" no Supabase,
+  // 04/12/2026); a v6 aceita as duas funções da fila do CRM. Antes da 006, só as linhas 4, 8 e 22 avisam que ela falta
+  const SEIS_COM_A_005 = 'funcao leads_para_planilha, funcao safra_crm_claim, funcao safra_crm_finish';
+  const linhasDoConferir = async () => { const s = await dono5(CONFERIR); return s[s.length - 1].rows; };
+  const antes6 = await linhasDoConferir();
+  const falsasAntes = antes6.filter(l => l.n !== 99 && l.ok === false).map(l => l.n).join(',');
+  const seisAntes = antes6.find(l => l.n === 6);
+  conferir(antes6.find(l => l.n === 99).encontrado === '19 de 22' && falsasAntes === '4,8,22' && seisAntes.ok === true && seisAntes.encontrado === SEIS_COM_A_005,
+    'conferir.sql v6 com a 005 e antes da 006: 19 de 22, só as linhas 4, 8 e 22 (as da 006); a linha 6 já passa, com as duas funções da fila do CRM (false: ' + falsasAntes + '; linha 6: ' + seisAntes.encontrado + ')');
   let erro = null;
   try { await dono5(MIGRACAO_006); await dono5(MIGRACAO_006); } catch (e) { erro = e; }
   conferir(!erro, 'a 006 roda duas vezes por cima da 005, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
@@ -1029,7 +1039,8 @@ secao('11. Num banco com a migração 005 (o envio ao Triad CRM): a 006 não mex
   const saidas = await dono5(CONFERIR);
   const final = saidas[saidas.length - 1].rows.find(l => l.n === 99);
   const seis = saidas[saidas.length - 1].rows.find(l => l.n === 6);
-  conferir(final.ok === true && final.encontrado === '22 de 22', 'conferir.sql v6 com a 005 no banco: ' + final.encontrado + ' (linha 6: ' + seis.encontrado + ')');
+  conferir(final.ok === true && final.encontrado === '22 de 22' && seis.ok === true && seis.encontrado === SEIS_COM_A_005,
+    'conferir.sql v6 com a 005 e a 006 no banco: ' + final.encontrado + '; a linha 6 com tudo o que a chave secreta pode, e a 006 não deu nada a ela (' + seis.encontrado + ')');
   await b.close();
 }
 

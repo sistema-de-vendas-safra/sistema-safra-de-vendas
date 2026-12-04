@@ -1,6 +1,6 @@
 # 25 · As etapas do quiz: em que tela as pessoas desistem
 
-Pedido do Otávio, colado na conversa com o Claude Code online em 04/12/2026, e o adendo do Google Analytics, colado na mesma conversa. Os textos abaixo são os do pedido e do adendo, como vieram. Resposta: prompts/25-etapas-do-quiz-resposta.md.
+Pedido do Otávio, colado na conversa com o Claude Code online em 04/12/2026, o adendo do Google Analytics e mais um ponto, sobre a linha 6 da conferência do banco, colados na mesma conversa. Os textos abaixo são os do pedido, do adendo e do ponto, como vieram. Resposta: prompts/25-etapas-do-quiz-resposta.md.
 
 ---
 
@@ -72,3 +72,9 @@ REGRAS
 - Aparelhos da equipe: se existir o cookie svs_equipe=1 (quem grava é o Tag Manager), mande equipe: true junto das etapas que vão para o banco. A visão do funil e a consulta pronta deixam essas sessões de fora. Os eventos que já existem não mudam.
 - No teste de ponta a ponta, mostre os pushes no console, com os valores, para eu conferir que nada pessoal sai.
 - Registre os dois eventos no medicao.json e no conexoes.md, ao lado dos que já existem.
+
+---
+
+MAIS UM PONTO, PEQUENO, PARA A MESMA ENTREGA
+
+A conferência do banco (conferir.sql) está em 20 de 21 desde a migração 005: a linha 6, "service_role pode só isto", não foi atualizada quando a 005 deu duas funções novas ao service_role. Corrija junto com a migração das etapas, para a conferência voltar a passar inteira, e mostre o resultado no roteiro APLICAR. Se a migração nova também mexer no que o service_role pode, a linha 6 já sai com tudo.
