@@ -132,7 +132,7 @@ Se quiser ver a linha 6 passar antes de rodar a 006, rode o conferir.sql v6 ante
 - Se o conferir.sql der menos de 22, traga ao Claude o número das linhas com false e o encontrado delas. A parte B não começa antes de 22 de 22.
 - **Não rode de novo a 004 nem a 005.** A 006 pode rodar de novo sem mal nenhum (ela foi testada duas vezes seguidas); as outras duas, não.
 
-**Depois:** diga no chat "A1 ok, 22 de 22". **Ainda por fazer** (o Otávio, 04/12/2026: "Não rodei a 006 nem o conferir.sql"; o "22 de 22" da resposta ao v2 não vale). A parte B não começa antes do seu "A1 ok, 22 de 22".
+**Depois:** diga no chat "A1 ok, 22 de 22". **Feita em 04/12/2026, 19h51:** 22 de 22, com a linha 6 mostrando leads_para_planilha, safra_crm_claim e safra_crm_finish, e a linha 22 confirmando a 006 (antes, o "22 de 22" da resposta ao v2 não valia: a 006 não tinha rodado).
 
 ---
 
