@@ -1,5 +1,6 @@
 // Teste das migrações 001 (banco v2 para v3), 002 (as respostas na planilha), 003 (a origem e os ids
-// do lead; #121, 18/11/2026) e 004 (as utm na abertura e a contagem das recusas; pedido 24, 25/11/2026)
+// do lead; #121, 18/11/2026), 004 (as utm na abertura e a contagem das recusas; pedido 24, 25/11/2026) e
+// 006 (as etapas do quiz, a barreira do contato e a escolha dos cookies; pedido 25, 04/12/2026)
 // e da limpeza dos leads de teste (v2, com a linha real de 09/11) num Postgres local, sem rede e sem
 // serviço real (etapa 32; planilha do SDR v3, 15/11/2026)
 // Parte de dados/banco/ (ver README.md desta pasta, "Conferido nesta máquina"). Confere
@@ -26,6 +27,13 @@
 //   6. As funções novas e alteradas, trocando de papel (SET ROLE anon, service_role, authenticated),
 //      com a coluna respostas da função da planilha.
 //   9. (pedido 24) A migração 004: as três utm no início do quiz e a contagem das recusas, trocando de papel.
+//  10. (pedido 25) A migração 006 duas vezes logo depois da 004 (seção 3e), conferir.sql v6 com 22 linhas, e a porta
+//      registrar_medicao trocando de papel: a lista fechada, uma linha por sessão e etapa, as utm saneadas, a marca da
+//      equipe, o teto de barreiras por sessão, o teto do dia, a leitura (as três visões e ler-funil-do-quiz.sql) sem a
+//      equipe, e ninguém de fora lendo nada.
+//  11. (pedido 25) Num banco à parte, com a migração 005 (o envio ao Triad CRM): a 006 duas vezes não mexe no que a 005
+//      abriu (a chave secreta continua executando a fila do CRM; o fim do quiz continua entrando na fila) e o
+//      conferir.sql v6 dá 22 de 22.
 //   7. A limpeza dos leads de teste (limpar-leads-de-teste.sql), duas vezes: só quem tem o nome TESTE
 //      e o e-mail @teste.invalid sai, com os eventos dele; quem tem só uma das marcas, a pessoa de
 //      mentira "de verdade" e os eventos sem pessoa ficam; a trava continua ligada.
@@ -48,6 +56,9 @@ const MIGRACAO = ler('dados/banco/migracoes/001-v3.sql');
 const MIGRACAO_002 = ler('dados/banco/migracoes/002-respostas-na-planilha.sql');
 const MIGRACAO_003 = ler('dados/banco/migracoes/003-origem-e-ids.sql');
 const MIGRACAO_004 = ler('dados/banco/migracoes/004-utm-na-abertura-e-recusas.sql');
+const MIGRACAO_005 = ler('dados/banco/migracoes/005-crm-outbox.sql');
+const MIGRACAO_006 = ler('dados/banco/migracoes/006-etapas-do-quiz.sql');
+const LEITURA_DO_FUNIL = ler('dados/banco/ler-funil-do-quiz.sql');
 // o código da linha real do Otávio de 09/11/2026 (pedido 24, item 5); no teste, uma pessoa de mentira com esse código
 const ID_LINHA_DE_09_11 = 'f794c36d-7116-4ab3-aec3-54a147de97bc';
 const LIMPEZA = ler('dados/banco/limpar-leads-de-teste.sql');
@@ -178,7 +189,7 @@ console.log('INFO   · ' + versao + ', papéis anon, authenticated, service_role
   const linhas = await rodarConferir();
   const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
   const final = linhas.find(l => l.n === 99);
-  conferir(final.ok === false && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21]),
+  conferir(final.ok === false && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22]),
     'conferir.sql v3 num banco só v2 avisa que faltam as migrações: false nas linhas ' + falsas.join(', ') + ' (' + final.encontrado + ')');
 }
 
@@ -233,12 +244,12 @@ for (const vez of ['primeira', 'segunda']) {
 }
 
 {
-  // entre a 001 e a 002, o conferir.sql v5 avisa nas linhas 19 a 21 e nas 4 e 8 (a porta da 004)
+  // entre a 001 e a 002, o conferir.sql v6 avisa nas linhas 19 a 22 e nas 4 e 8 (as portas da 004 e da 006)
   const linhas = await rodarConferir();
   const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
   const final = linhas.find(l => l.n === 99);
-  conferir(JSON.stringify(falsas) === '[4,8,19,20,21]' && final.encontrado === '16 de 21',
-    'conferir.sql v5 com a 001 e sem a 002: false só nas linhas 4, 8, 19, 20 e 21 (' + final.encontrado + ')');
+  conferir(JSON.stringify(falsas) === '[4,8,19,20,21,22]' && final.encontrado === '16 de 22',
+    'conferir.sql v6 com a 001 e sem a 002: false só nas linhas 4, 8, 19, 20, 21 e 22 (' + final.encontrado + ')');
 }
 
 // ═══ 4b. Migração 002 duas vezes ═══
@@ -270,12 +281,12 @@ for (const vez of ['primeira', 'segunda']) {
   await so2.close();
 }
 {
-  // entre a 002 e a 003, o conferir.sql v5 avisa nas linhas 20 e 21 e nas 4 e 8
+  // entre a 002 e a 003, o conferir.sql v6 avisa nas linhas 20 a 22 e nas 4 e 8
   const linhas = await rodarConferir();
   const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
   const final = linhas.find(l => l.n === 99);
-  conferir(JSON.stringify(falsas) === '[4,8,20,21]' && final.encontrado === '17 de 21',
-    'conferir.sql v5 com a 002 e sem a 003: false só nas linhas 4, 8, 20 e 21 (' + final.encontrado + ')');
+  conferir(JSON.stringify(falsas) === '[4,8,20,21,22]' && final.encontrado === '17 de 22',
+    'conferir.sql v6 com a 002 e sem a 003: false só nas linhas 4, 8, 20, 21 e 22 (' + final.encontrado + ')');
 }
 
 // ═══ 4c. Migração 003 duas vezes ═══
@@ -316,12 +327,12 @@ for (const vez of ['primeira', 'segunda']) {
   await so1.close();
 }
 {
-  // entre a 003 e a 004, o conferir.sql v5 avisa nas linhas 4, 8 e 21
+  // entre a 003 e a 004, o conferir.sql v6 avisa nas linhas 4, 8, 21 e 22
   const linhas = await rodarConferir();
   const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
   const final = linhas.find(l => l.n === 99);
-  conferir(JSON.stringify(falsas) === '[4,8,21]' && final.encontrado === '18 de 21',
-    'conferir.sql v5 com a 003 e sem a 004: false só nas linhas 4, 8 e 21 (' + final.encontrado + ')');
+  conferir(JSON.stringify(falsas) === '[4,8,21,22]' && final.encontrado === '18 de 22',
+    'conferir.sql v6 com a 003 e sem a 004: false só nas linhas 4, 8, 21 e 22 (' + final.encontrado + ')');
 }
 
 // ═══ 4d. Migração 004 duas vezes ═══
@@ -355,6 +366,53 @@ let depoisDa004 = null;
   conferir(erro && /migração 003/.test(erro.message) && tabela, 'num banco sem a migração 003, a 004 para no passo 0 e não cria a tabela recusas');
   await so2.close();
 }
+{
+  // entre a 004 e a 006, o conferir.sql v6 avisa nas linhas 4, 8 e 22
+  const linhas = await rodarConferir();
+  const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
+  const final = linhas.find(l => l.n === 99);
+  conferir(JSON.stringify(falsas) === '[4,8,22]' && final.encontrado === '19 de 22',
+    'conferir.sql v6 com a 004 e sem a 006: false só nas linhas 4, 8 e 22 (' + final.encontrado + ')');
+}
+
+// ═══ 4e. Migração 006 duas vezes (pedido 25) ═══
+secao('3e. Migração 006 duas vezes, sobre os dados');
+let depoisDa006 = null;
+{
+  const antes006 = await fotografia();
+  for (const vez of ['primeira', 'segunda']) {
+    let erro = null;
+    try { await comoDono(MIGRACAO_006); } catch (e) { erro = e; }
+    conferir(!erro, 'migracoes/006-etapas-do-quiz.sql aplicada pelo dono, ' + vez + ' vez, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
+    const depois = await fotografia();
+    conferir(JSON.stringify(depois) === JSON.stringify(antes006),
+      vez + ' vez: os dados que já existiam não mudaram (' + depois.pessoas + ' pessoas e ' + depois.eventos + ' eventos, cada linha igual)');
+    const h = await esquemaAtual();
+    if (vez === 'primeira') depoisDa006 = h;
+    else conferir(h === depoisDa006, 'segunda vez: restrições, colunas, funções e permissões iguais às da primeira');
+  }
+  const r = await umaLinha(`select (select count(*)::int from public.etapas_do_quiz) as etapas,
+                                   (select string_agg(etapa || ':' || ordem, ',' order by ordem, etapa) from public.etapas_do_quiz) as lista,
+                                   (select count(*)::int from public.etapas_vistas) + (select count(*)::int from public.barreiras_contato)
+                                   + (select count(*)::int from public.escolhas_cookies) + (select count(*)::int from public.medicao_cota) as linhas`);
+  conferir(r.etapas === 19 && r.linhas === 0, 'a lista nasce com as 19 etapas e as quatro tabelas da medição nascem vazias');
+  conferir(r.lista === 'nome:1,ramo:2,faturamento:3,vendedores:4,quem_marca:5,valor_medio:6,origem:7,crm:8,cargo:9,lembra:10,chute:11,numeros:11,causa:12,causa2:13,causa3:14,contato:15,montando:16,conversa:17,relatorio:18',
+    'a lista das etapas, em ordem: ' + r.lista);
+  const recusa = await umaLinha(`select pg_get_constraintdef(oid) as d from pg_constraint where conname = 'recusas_porta_lista'`);
+  conferir(/'medicao'/.test(recusa.d) && /'fim-quiz'/.test(recusa.d) && /'evento'/.test(recusa.d), 'a lista de portas da tabela recusas ganhou medicao e manteve as outras duas');
+}
+{
+  // a 006 recusa rodar num banco sem a 004, e não cria nada
+  const sem4 = new PGlite();
+  await sem4.exec(PAPEIS_DE_MENTIRA);
+  await sem4.exec('set role dono'); await sem4.exec(ESQUEMA); await sem4.exec(MIGRACAO); await sem4.exec(MIGRACAO_002); await sem4.exec(MIGRACAO_003); await sem4.exec('reset role');
+  let erro = null;
+  try { await sem4.exec(MIGRACAO_006); } catch (e) { erro = e; }
+  await sem4.exec('rollback');
+  const tabela = (await sem4.query(`select to_regclass('public.etapas_vistas') is null as sem`)).rows[0].sem;
+  conferir(erro && /migração 004/.test(erro.message) && tabela, 'num banco sem a migração 004, a 006 para no passo 0 e não cria tabela nenhuma');
+  await sem4.close();
+}
 
 // ═══ 5. conferir.sql ═══
 secao('4. conferir.sql v3 depois das migrações');
@@ -364,7 +422,7 @@ let totalConferir = '';
   for (const l of linhas.filter(l => l.n !== 99 && !l.ok)) conferir(false, 'conferir.sql ' + l.n + ' (' + l.conferencia + '): encontrado ' + l.encontrado);
   const final = linhas.find(l => l.n === 99);
   totalConferir = final.encontrado;
-  conferir(final.ok === true && final.encontrado === '21 de 21', 'conferir.sql: linha "tudo certo" = ' + final.ok + ' (' + final.encontrado + ')');
+  conferir(final.ok === true && final.encontrado === '22 de 22', 'conferir.sql: linha "tudo certo" = ' + final.ok + ' (' + final.encontrado + ')');
 }
 
 // ═══ 6. Funções, trocando de papel ═══
@@ -523,9 +581,14 @@ conferir(await sdr(`update public.eventos set clique_fim_quiz = 'agora-nao' wher
   await comoDono(MIGRACAO_002);
   await comoDono(MIGRACAO_003);
   await comoDono(MIGRACAO_004);
+  // a 004 de novo revoga tudo: a porta da 006 fica sem a permissão do anon até a 006 rodar de novo
+  linhas = await rodarConferir();
+  falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
+  conferir(JSON.stringify(falsas) === '[4]', 'a 004 de novo depois da 006: conferir.sql avisa só na linha 4 (o anon perdeu registrar_medicao; veio ' + falsas.join(', ') + ')');
+  await comoDono(MIGRACAO_006);
   const depois = await fotografia();
-  conferir(JSON.stringify(depois) === JSON.stringify(antesDeNovo) && (await esquemaAtual()) === depoisDa004,
-    'a 002, a 003 e a 004 de novo deixam o esquema igual ao de antes, sem mudar nenhum dado');
+  conferir(JSON.stringify(depois) === JSON.stringify(antesDeNovo) && (await esquemaAtual()) === depoisDa006,
+    'a 002, a 003, a 004 e a 006 de novo deixam o esquema igual ao de antes, sem mudar nenhum dado');
 }
 
 // e o conferir.sql no fim, de novo
@@ -802,7 +865,174 @@ secao('9. Migração 004 · as utm de texto livre no início do quiz e a contage
   conferir(c.find(l => l.n === 99).ok === true, 'conferir.sql no fim da seção 9: ' + c.find(l => l.n === 99).encontrado);
 }
 
+// ═══ 10. Migração 006 · as etapas do quiz, a barreira do contato e a escolha dos cookies (pedido 25) ═══
+secao('10. Migração 006 · as etapas do quiz, a barreira do contato e a escolha dos cookies, trocando de papel');
+{
+  const medir = (papel, m) => codigoComo(papel, 'select public.registrar_medicao($1::jsonb)', [JSON.stringify({ medicao: m })]);
+  const UTM_07 = { utm_source: 'meta-ads', utm_campaign: 'funil-01', utm_medium: 'cpc', utm_content: 'criativo-07', utm_term: 'donos_de_agencia' };
+  const UTM_08 = { ...UTM_07, utm_content: 'criativo-08' };
+  const etapa = (sessao, nome, ordem, extra = {}) => ({ tipo: 'etapa', id_sessao: sessao, etapa: nome, ordem, segundos: 12, ...UTM_07, ...extra });
+  const linhas = async (tabela, sessao) => Number((await umaLinha(`select count(*)::int as n from public.${tabela} where id_sessao = $1`, [sessao])).n);
+  const S1 = 'sessao-etapas-1', S2 = 'sessao-etapas-2', S3 = 'sessao-etapas-3', S4 = 'sessao-etapas-equipe', S5 = 'sessao-etapas-teto';
+
+  // a primeira etapa gravada é o começo da medição: o que veio antes (os inícios do quiz das seções de cima) fica fora da leitura
+  conferir(await medir('anon', etapa(S1, 'nome', 1, { segundos: 4 })) === 'ok', 'anon grava a etapa nome, com a ordem, os segundos e as cinco utm');
+  for (const s of [S1, S2, S3, S4]) await gravarEvento('anon', evento('inicio_quiz', s, s === S1 ? UTM_07 : UTM_08));
+  let r = await umaLinha(`select ordem, segundos, utm_source, utm_campaign, utm_medium, utm_content, utm_term, equipe from public.etapas_vistas where id_sessao = $1`, [S1]);
+  conferir(r && r.ordem === 1 && r.segundos === 4 && r.utm_source === 'meta-ads' && r.utm_campaign === 'funil-01' && r.utm_medium === 'cpc'
+      && r.utm_content === 'criativo-07' && r.utm_term === 'donos_de_agencia' && r.equipe === false, 'a linha guarda a ordem, os segundos, as cinco utm e equipe = false');
+  conferir(await medir('anon', etapa(S1, 'nome', 1, { segundos: 90 })) === 'ok' && await linhas('etapas_vistas', S1) === 1,
+    'voltar uma tela e ver a etapa de novo não grava outra linha (uma por sessão e etapa)');
+  r = await umaLinha(`select segundos from public.etapas_vistas where id_sessao = $1 and etapa = 'nome'`, [S1]);
+  conferir(r.segundos === 4, 'a primeira vez fica: os segundos continuam os da primeira vista (4)');
+  const caminho = [['ramo', 2], ['faturamento', 3], ['vendedores', 4], ['quem_marca', 5], ['valor_medio', 6], ['origem', 7], ['crm', 8], ['cargo', 9],
+    ['lembra', 10], ['numeros', 11], ['causa', 12], ['causa2', 13], ['causa3', 14], ['contato', 15], ['montando', 16], ['relatorio', 18]];
+  const gravados = [];
+  for (const [nome, ordem] of caminho) gravados.push(await medir('anon', etapa(S1, nome, ordem, { segundos: 10 * ordem })));
+  conferir(gravados.every(g => g === 'ok') && await linhas('etapas_vistas', S1) === 17, 'o lead S1 vai do nome ao relatório: 17 linhas');
+  conferir(await medir('anon', etapa(S2, 'nome', 1, UTM_08)) === 'ok' && await medir('anon', etapa(S2, 'ramo', 2, UTM_08)) === 'ok', 'a sessão S2 para no ramo');
+  conferir(await medir('anon', etapa(S2, 'chute', 11, UTM_08)) === 'ok' && await medir('anon', etapa(S2, 'numeros', 11, UTM_08)) === 'ok',
+    'numeros e chute têm a mesma ordem (11) e entram os dois');
+  await comoDono(`delete from public.etapas_vistas where id_sessao = '${S2}' and etapa in ('chute', 'numeros')`);
+
+  // o que não entra: fora da lista, fora do formato, com dado a mais
+  const recusados = [
+    [etapa(S1, 'abertura', 0), 'a abertura (é o inicio_quiz)'], [etapa(S1, 'erro', 19), 'a tela de erro'],
+    [etapa(S1, 'quem-marca', 5), 'o id da tela com hífen (o banco usa quem_marca)'], [etapa(S1, 'ramo', 3), 'a ordem diferente da lista'],
+    [etapa(S1, 'ramo', '2'), 'a ordem em texto'], [etapa(S1, 'ramo', 2, { segundos: -1 }), 'segundos negativos'],
+    [etapa(S1, 'ramo', 2, { segundos: 1.5 }), 'segundos com fração'], [etapa(S1, 'ramo', 2, { segundos: 604801 }), 'mais de uma semana'],
+    [etapa(S1, 'ramo', 2, { nome: 'TESTE Etapa' }), 'o nome da pessoa no pacote'], [etapa(S1, 'ramo', 2, { valor: 'R$ 150 mil' }), 'o valor de uma resposta'],
+    [etapa('sessao_Errada', 'ramo', 2), 'a sessão fora do formato'], [etapa(S1, 'ramo', 2, { equipe: 'sim' }), 'equipe em texto'],
+    [{ tipo: 'visita', id_sessao: S1 }, 'um tipo fora desta porta']
+  ];
+  for (const [m, texto] of recusados) conferir(await medir('anon', m) === '22023', 'recusa (22023): ' + texto);
+  conferir(await codigoComo('anon', 'select public.registrar_medicao($1::jsonb)', [JSON.stringify({ medicao: etapa(S1, 'ramo', 2), pessoa: { nome: 'TESTE X' } })]) === '22023',
+    'recusa (22023): pacote com a pessoa ao lado da medição');
+  conferir(await medir('anon', etapa('sessao-etapas-utm', 'nome', 1, { utm_term: 'Com Espaço', utm_content: 'x'.repeat(101), utm_medium: 7 })) === 'ok',
+    'utm fora do formato não recusa a etapa');
+  r = await umaLinha(`select utm_medium, utm_content, utm_term from public.etapas_vistas where id_sessao = 'sessao-etapas-utm'`);
+  conferir(r.utm_medium === '' && r.utm_content === '' && r.utm_term === '', 'fora do formato (ou que não seja texto), a utm é gravada vazia');
+  await comoDono(`delete from public.etapas_vistas where id_sessao = 'sessao-etapas-utm'`);
+
+  // a barreira do contato: o campo e o motivo, nunca o valor
+  const barreira = (sessao, campo, motivo, extra = {}) => ({ tipo: 'barreira', id_sessao: sessao, campo, motivo, ...extra });
+  conferir(await medir('anon', barreira(S1, 'email', 'formato')) === 'ok' && await medir('anon', barreira(S1, 'email', 'formato')) === 'ok'
+      && await medir('anon', barreira(S1, 'telefone', 'incompleto')) === 'ok', 'anon grava as barreiras: cada tentativa barrada é uma linha por campo');
+  conferir(await linhas('barreiras_contato', S1) === 3, 'três linhas para S1 (duas no e-mail, uma no telefone)');
+  conferir(await medir('anon', barreira(S1, 'empresa', 'vazio')) === '22023' && await medir('anon', barreira(S1, 'email', 'invalido')) === '22023'
+      && await medir('anon', barreira(S1, 'email', 'formato', { valor: 'fulano@exemplo' })) === '22023',
+    'recusa (22023): campo fora da lista, motivo fora da lista e o valor digitado no pacote');
+  for (let i = 0; i < 35; i++) await medir('anon', barreira(S5, 'nome', 'curto', { equipe: true }));
+  conferir(await linhas('barreiras_contato', S5) === 30, 'teto de 30 barreiras por sessão: 35 tentativas, 30 linhas');
+
+  // a escolha dos cookies: a primeira da sessão fica
+  const cookies = (sessao, escolha, extra = {}) => ({ tipo: 'cookies', id_sessao: sessao, escolha, ...extra });
+  conferir(await medir('anon', cookies(S1, 'aceitou')) === 'ok' && await medir('anon', cookies(S1, 'recusou')) === 'ok'
+      && (await umaLinha(`select escolha from public.escolhas_cookies where id_sessao = $1`, [S1])).escolha === 'aceitou',
+    'uma escolha por sessão: a primeira (aceitou) fica, a segunda não grava');
+  conferir(await medir('anon', cookies(S2, 'recusou')) === 'ok' && await medir('anon', cookies(S2, 'talvez')) === '22023',
+    'recusou entra; escolha fora da lista é recusada (22023)');
+
+  // a equipe: a marca em qualquer linha tira a sessão inteira da leitura
+  conferir(await medir('anon', etapa(S4, 'nome', 1, { ...UTM_08, equipe: true })) === 'ok', 'a etapa de um aparelho da equipe entra com equipe = true');
+
+  // permissões: só o anon grava, ninguém de fora lê
+  const NEGADOS = [
+    ['anon', 'select * from public.etapas_vistas'], ['anon', 'select * from public.barreiras_contato'], ['anon', 'select * from public.escolhas_cookies'],
+    ['anon', 'select * from public.etapas_do_quiz'], ['anon', 'select * from public.medicao_cota'], ['anon', 'select * from public.funil_do_quiz'],
+    ['anon', 'select * from public.aceite_dos_cookies'], ['anon', 'select * from public.barreiras_do_contato'],
+    ['anon', `select * from public.funil_do_quiz_desde(now())`], ['anon', `select * from public.sessoes_do_quiz_desde(now())`],
+    ['anon', `insert into public.etapas_vistas (id_sessao, etapa, ordem, segundos) values ('sessao-x', 'nome', 1, 1)`],
+    ['service_role', `select public.registrar_medicao('{}'::jsonb)`], ['service_role', 'select * from public.etapas_vistas'],
+    ['service_role', 'select * from public.funil_do_quiz'], ['authenticated', `select public.registrar_medicao('{}'::jsonb)`],
+    ['authenticated', 'select * from public.funil_do_quiz'], ['outro_papel', `select public.registrar_medicao('{}'::jsonb)`]
+  ];
+  const negados = [];
+  for (const [papel, sql] of NEGADOS) negados.push(await codigoComo(papel, sql));
+  conferir(negados.every(c => c === '42501'), 'ninguém de fora lê as tabelas, as visões e as funções de leitura, nem grava direto; só o anon executa registrar_medicao (' + NEGADOS.length + ' tentativas, todas 42501)');
+  conferir(await codigoComo('anon', 'select public.registrar_recusa($1, $2)', ['medicao', 'limite']) === 'ok', 'a recusa da porta nova é contada na tabela recusas (porta medicao)');
+
+  // o teto do dia: passou do limite, o pedido é aceito e não grava
+  await comoDono(`update public.medicao_cota set limite = chamadas + 1 where dia = (now() at time zone 'America/Sao_Paulo')::date`);
+  const antesDoTeto = await umaLinha(`select chamadas from public.medicao_cota where dia = (now() at time zone 'America/Sao_Paulo')::date`);
+  conferir(await medir('anon', etapa('sessao-etapas-teto-1', 'nome', 1)) === 'ok' && await linhas('etapas_vistas', 'sessao-etapas-teto-1') === 1, 'no limite, a etapa ainda grava');
+  conferir(await medir('anon', etapa('sessao-etapas-teto-2', 'nome', 1)) === 'ok' && await linhas('etapas_vistas', 'sessao-etapas-teto-2') === 0, 'passou do teto do dia: aceita (sem erro) e não grava');
+  r = await umaLinha(`select chamadas, limite, chamadas - limite as descartadas from public.medicao_cota where dia = (now() at time zone 'America/Sao_Paulo')::date`);
+  conferir(r.chamadas === antesDoTeto.chamadas + 2 && r.descartadas === 1, 'a conta do dia mostra 1 descartada (' + r.chamadas + ' chamadas, limite ' + r.limite + ')');
+  await comoDono(`delete from public.etapas_vistas where id_sessao = 'sessao-etapas-teto-1'; update public.medicao_cota set limite = 20000`);
+
+  // a leitura: as três visões, sem a equipe e sem o que veio antes da medição
+  const funil = (await db.query(`select * from public.funil_do_quiz where quebra = 'total'`)).rows;
+  const da = (etapaNome) => funil.find(l => l.etapa === etapaNome) || { chegaram: 0, pararam: 0 };
+  conferir(Number(da('abertura').chegaram) === 3 && Number(da('abertura').pararam) === 1, 'funil · abertura: 3 sessões (S1, S2 e S3; a da equipe e as de antes da medição ficam fora), 1 parou nela (S3)');
+  conferir(Number(da('nome').chegaram) === 2 && Number(da('ramo').chegaram) === 2 && Number(da('ramo').pararam) === 1 && Number(da('faturamento').chegaram) === 1,
+    'funil · nome e ramo: 2 sessões; 1 parou no ramo (S2); faturamento: 1');
+  conferir(Number(da('relatorio').chegaram) === 1 && Number(da('relatorio').pararam) === 1 && Number(da('conversa').chegaram) === 0,
+    'funil · relatório: 1 chegou e parou nele (S1, que não passou pela conversa)');
+  const porCriativo = (await db.query(`select utm_content, etapa, chegaram from public.funil_do_quiz where quebra = 'utm_content' and etapa in ('abertura', 'relatorio') order by 1, 2`)).rows
+    .map(l => l.utm_content + '/' + l.etapa + '=' + l.chegaram).join(', ');
+  conferir(porCriativo === 'criativo-07/abertura=1, criativo-07/relatorio=1, criativo-08/abertura=2', 'funil por utm_content: ' + porCriativo);
+  const cookiesV = (await db.query(`select * from public.aceite_dos_cookies`)).rows.map(l => l.escolha + '=' + l.sessoes + '/' + l.pct_de_quem_escolheu).join(', ');
+  conferir(cookiesV === 'aceitou=1/50.0, recusou=1/50.0, sem escolha registrada=1/null', 'aceite dos cookies: ' + cookiesV);
+  const barreirasV = (await db.query(`select * from public.barreiras_do_contato`)).rows.map(l => l.campo + '·' + l.motivo + '=' + l.tentativas + '/' + l.sessoes + '/' + l.pararam_no_contato).join(', ');
+  conferir(barreirasV === 'email·formato=2/1/0, email·(todos)=2/1/0, telefone·incompleto=1/1/0, telefone·(todos)=1/1/0, (todos)·(todos)=3/1/0',
+    'barreiras do contato (tentativas/sessões/pararam no contato), sem a sessão da equipe: ' + barreirasV);
+
+  // a consulta pronta (ler-funil-do-quiz.sql): uma consulta só, as três tabelas e o período
+  const saida = await comoDono(LEITURA_DO_FUNIL);
+  const ler = saida[saida.length - 1].rows;
+  const linha = (t, item, quebra = 'total') => ler.find(l => l.tabela === t && l.item === item && l.quebra === quebra);
+  conferir(saida.length === 1 && ['0 · periodo', '1 · funil', '2 · cookies', '3 · barreiras'].every(t => ler.some(l => l.tabela === t)),
+    'ler-funil-do-quiz.sql é uma consulta só e devolve o período e as três tabelas (' + ler.length + ' linhas)');
+  conferir(Number(linha('1 · funil', 'abertura').sessoes) === 3 && linha('1 · funil', 'relatorio').pct === '33.3' && Number(linha('1 · funil', 'ramo').pararam_aqui) === 1,
+    'consulta pronta · funil: 3 aberturas, relatório com 33,3% das aberturas, 1 parou no ramo');
+  conferir(linha('2 · cookies', 'taxa de aceite').pct === '50.0' && linha('3 · barreiras', 'email · formato').tentativas === 2 && linha('3 · barreiras', 'email · formato').pct === '100.0',
+    'consulta pronta · taxa de aceite de 50% e a barreira do e-mail em 100% de quem chegou ao contato');
+  conferir(Number(ler.find(l => l.tabela === '0 · periodo' && l.ordem === 3).sessoes) === 2,
+    'consulta pronta · período: 2 sessões da equipe fora da leitura; aberturas de antes da medição fora: ' + ler.find(l => l.tabela === '0 · periodo' && l.ordem === 2).sessoes);
+  const textoDaLeitura = JSON.stringify(ler);
+  conferir(!/TESTE|teste\.invalid|sessao-/.test(textoDaLeitura), 'a consulta pronta não devolve nome, e-mail nem código de sessão');
+  const c = await rodarConferir();
+  conferir(c.find(l => l.n === 99).ok === true, 'conferir.sql no fim da seção 10: ' + c.find(l => l.n === 99).encontrado);
+}
+
 await db.close();
+
+// ═══ 11. Com a migração 005 (o envio ao Triad CRM): a 006 não mexe no que ela abriu ═══
+secao('11. Num banco com a migração 005 (o envio ao Triad CRM): a 006 não mexe no que ela abriu');
+{
+  const b = new PGlite();
+  await b.exec(`set time zone 'UTC'`);
+  await b.exec(PAPEIS_DE_MENTIRA);
+  const dono5 = async (sql) => { await b.exec('set role dono'); try { return await b.exec(sql); } finally { await b.exec('reset role'); } };
+  const como5 = async (papel, sql, params = []) => {
+    try { await b.transaction(async (tx) => { await tx.exec('set local role ' + papel); await tx.query(sql, params); }); return 'ok'; } catch (e) { return e.code || 'sem codigo'; }
+  };
+  for (const sql of [ESQUEMA, CATALOGO, MIGRACAO, MIGRACAO_002, MIGRACAO_003, MIGRACAO_004, MIGRACAO_005]) await dono5(sql);
+  const acessos005 = async () => (await b.query(`
+    select concat_ws('#',
+      (select string_agg(proname || '=' || coalesce(proacl::text, 'padrao') || prosecdef, '|' order by proname)
+         from pg_proc where pronamespace = 'public'::regnamespace and (proname like 'safra_%' or proname = 'registrar_fim_quiz')),
+      (select relacl::text || relrowsecurity from pg_class where oid = 'public.safra_crm_outbox'::regclass),
+      (select string_agg(tgname::text || tgenabled::text, '|' order by tgname) from pg_trigger where tgrelid = 'public.eventos'::regclass and not tgisinternal)) as a`)).rows[0].a;
+  const antes5 = await acessos005();
+  let erro = null;
+  try { await dono5(MIGRACAO_006); await dono5(MIGRACAO_006); } catch (e) { erro = e; }
+  conferir(!erro, 'a 006 roda duas vezes por cima da 005, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
+  conferir((await acessos005()) === antes5, 'as funções, a fila e o gatilho da 005 ficam com as mesmas permissões depois da 006');
+  conferir(await como5('service_role', 'select * from public.safra_crm_claim()') === 'ok', 'a chave secreta continua executando a fila do CRM (safra_crm_claim)');
+  conferir(await como5('anon', 'select public.registrar_fim_quiz($1::jsonb)', [JSON.stringify(pacoteFim(51, { faixa: 'a', nota: 90, sessao: 'sessao-crm-51', respostas: RESPOSTAS_A }))]) === 'ok'
+      && Number((await b.query(`select count(*)::int as n from public.safra_crm_outbox`)).rows[0].n) === 1,
+    'o fim do quiz de um lead TESTE com aceite continua entrando na fila do CRM (pela porta de sempre)');
+  conferir(await como5('anon', 'select public.registrar_medicao($1::jsonb)', [JSON.stringify({ medicao: { tipo: 'etapa', id_sessao: 'sessao-crm-51', etapa: 'nome', ordem: 1, segundos: 3 } })]) === 'ok',
+    'e a etapa do quiz entra pela porta nova');
+  const saidas = await dono5(CONFERIR);
+  const final = saidas[saidas.length - 1].rows.find(l => l.n === 99);
+  const seis = saidas[saidas.length - 1].rows.find(l => l.n === 6);
+  conferir(final.ok === true && final.encontrado === '22 de 22', 'conferir.sql v6 com a 005 no banco: ' + final.encontrado + ' (linha 6: ' + seis.encontrado + ')');
+  await b.close();
+}
+
 const ok = resultados.filter(Boolean).length;
 console.log('\nconferir.sql depois da migração: ' + totalConferir);
 console.log((ok === resultados.length ? 'Tudo certo: ' : 'FALHOU: ') + ok + ' de ' + resultados.length + ' conferências passaram');

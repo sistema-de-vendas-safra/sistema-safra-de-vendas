@@ -1,6 +1,6 @@
 ---
 id: banco-rascunho
-versao: 7
+versao: 8
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -25,6 +25,14 @@ desatualizado: true
 ---
 
 # Banco · rascunho
+
+**Versão 8 (04/12/2026, pedido 25: em que etapa do quiz as pessoas desistem).** Três arquivos novos e um que muda:
+- **migracoes/006-etapas-do-quiz.sql** (banco-migracao-006 v1): a lista fechada das etapas do quiz e três tabelas sem dado pessoal, gravadas pela porta nova **registrar_medicao** (garçom v8, POST /api/medicao): **etapas_vistas** (uma linha por sessão e etapa, com a ordem, os segundos desde a abertura, as cinco utm do inicio_quiz e a marca da equipe), **barreiras_contato** (o campo e o motivo de cada tentativa de envio que o formulário de contato barra, nunca o valor) e **escolhas_cookies** (aceitou ou recusou, uma por sessão); o teto do dia (**medicao_cota**), porque o limite por IP ainda não funciona (P1-9); e a leitura: as funções `*_desde` e as visões **funil_do_quiz**, **aceite_dos_cookies** e **barreiras_do_contato**, sem as sessões da equipe. A chave publicável (anon) executa registrar_medicao e ninguém de fora lê nada. Não revoga nada em massa: o que a 005 (o envio ao Triad CRM) abriu fica como está. Numa transação só; pode rodar de novo; nenhuma linha que já existe muda. Ver "As etapas do quiz".
+- **ler-funil-do-quiz.sql** (banco-ler-funil-do-quiz v1): a consulta pronta para o SQL Editor, desde 2026-12-03 12:40 UTC, com o período, o funil (total, por utm_term e por utm_content), o aceite dos cookies e as barreiras do contato, numa tabela só.
+- **conferir.sql v6**: a linha 22, da 006; as linhas 4 e 8 contam a porta nova; a linha 6 aceita também as duas funções da fila do CRM que a 005 abre para a chave secreta (com a 005 no banco, a v5 dava false nessa linha). "22 de 22" depois da 006; com a 004 e sem a 006, "19 de 22" (linhas 4, 8 e 22).
+- testar-migracao.mjs: **208 de 208** (eram 144), com a 006 duas vezes sobre os dados, a porta nova trocando de papel, a leitura e um banco à parte com a 005.
+
+Ordem: esquema.sql, 001, 002, 003, 004, (005), 006, conferir.sql. A 006 não depende da 005 e funciona com ou sem ela. **Não rode a 004 de novo depois da 005:** o passo 4 da 004 revoga tudo e tira da chave secreta a fila do CRM. Roteiro: entregas/prototipo-funil-01/APLICAR-25.md.
 
 **Versão 7 (25/11/2026, pedido 24, itens 2, 4 e 5).** Três arquivos:
 - **migracoes/004-utm-na-abertura-e-recusas.sql** (banco-migracao-004 v1): registrar_evento v2 grava também utm_medium, utm_content e utm_term na visita, no início do quiz e no clique, opcionais e saneadas pelo garçom (fora do formato da restrição da 003, gravadas vazias; nunca recusam o evento); e a tabela **recusas**, com a função **registrar_recusa**, a contagem das recusas do garçom nas duas portas públicas, por dia (horário de Brasília), porta e motivo, só números. A chave publicável (anon) executa registrar_recusa e ninguém lê a tabela pela API: o Otávio lê no SQL Editor. Ver "As recusas do garçom". Numa transação só; pode rodar de novo; nenhuma linha que já existe muda.
@@ -121,6 +129,59 @@ select dia, porta, motivo, quantas, primeira_em, ultima_em
 
 Os motivos mais comuns: `limite` (passou do limite de pedidos por IP), `armadilha` (o campo escondido veio preenchido), `rapido-demais` (menos de 20 segundos entre abrir a página e mandar o contato), `protecao-faltando` (pacote sem o bloco de proteção, como o da página antiga), `origem` (outro site), `formato`, `campo-desconhecido`, `dado-de-pessoa` e `banco-recusou`. Quem é recusado vê na página o aviso de falha com "Tentar de novo"; a contagem é o que mostra à equipe que isso aconteceu.
 
+## As etapas do quiz
+
+Desde a migração 006, o garçom v8 e a página do quiz v17 (pedido 25, 04/12/2026): "Medir em que etapa do quiz (/analise/) as pessoas desistem", no nosso banco, sem depender do aceite dos cookies.
+
+**A lista das etapas.** O identificador é o mesmo no banco e no Google Analytics (o evento quiz_etapa do dataLayer): minúsculas, sem acento, com sublinhado.
+
+| ordem | etapa | a tela |
+|---|---|---|
+| 0 | abertura | a abertura do quiz, com o botão "Fazer a Análise" (não é linha de etapas_vistas: é o inicio_quiz da gaveta eventos) |
+| 1 | nome | o nome |
+| 2 | ramo | o ramo |
+| 3 | faturamento | o faturamento |
+| 4 | vendedores | os vendedores |
+| 5 | quem_marca | quem marca a conversa (na página, a tela quem-marca) |
+| 6 | valor_medio | o valor médio da venda (na página, valor-medio) |
+| 7 | origem | a origem dos leads |
+| 8 | crm | o CRM |
+| 9 | cargo | o cargo |
+| 10 | lembra | lembra dos números? |
+| 11 | numeros | os cinco números (quem respondeu "Sim") |
+| 11 | chute | o chute (quem respondeu "Não"); cada pessoa vê uma das duas |
+| 12 | causa | causa · primeiro contato |
+| 13 | causa2 | causa · tentativas |
+| 14 | causa3 | causa · lead sem contato |
+| 15 | contato | o formulário de contato |
+| 16 | montando | montando o diagnóstico |
+| 17 | conversa | a conversa gratuita com o Junior: só quem se qualifica com alguma etapa abaixo da meta; os outros vão do montando direto ao relatório |
+| 18 | relatorio | o relatório (qualquer um dos cinco: qualificado, não qualificado, por estimativa, saudável e saudável não qualificado) |
+
+A tela de erro (quando o envio do contato falha) não é etapa: quem cai nela aparece parado no montando.
+
+**O que cada tabela guarda (nada de nome, e-mail, telefone, empresa ou valor de resposta):**
+- **etapas_vistas:** id_sessao, etapa, ordem, segundos desde a abertura do quiz (no relógio da página), as cinco utm que o inicio_quiz grava, equipe e gravado_em. Uma linha por sessão e etapa: voltar uma tela não grava de novo (fica a primeira vez).
+- **barreiras_contato:** id_sessao, campo (nome, email ou telefone), motivo (vazio, curto, formato ou incompleto), equipe e gravado_em. Uma linha por campo barrado em cada tentativa de envio que o próprio formulário barra; até 30 por sessão. As recusas do garçom continuam só na tabela recusas, sem duplicar.
+- **escolhas_cookies:** id_sessao, escolha (aceitou ou recusou), equipe e gravado_em. A primeira escolha da sessão no aviso; quem já tinha escolhido antes não vê o aviso e não tem linha.
+- **medicao_cota:** por dia (horário de Brasília), quantas chamadas a porta recebeu e o limite (20.000). Passou do limite, a chamada é aceita e descartada: descartadas = chamadas menos limite.
+
+**A equipe.** Se o navegador tem o cookie svs_equipe=1 (quem grava é o Tag Manager), a página manda equipe: true. Uma linha com a marca em qualquer das três tabelas tira a sessão inteira da leitura. O inicio_quiz não leva a marca (os eventos que já existem não mudam): a abertura de um aparelho da equipe que não passa da abertura entra na leitura.
+
+**Quem grava:** só registrar_medicao, pela chave publicável (o garçom v8). **Quem lê:** o Otávio, no SQL Editor (papel postgres). Ninguém lê pela API.
+
+**Como ler.** A consulta pronta é dados/banco/ler-funil-do-quiz.sql (colar inteira e Run; a data de começo fica numa linha só). Para olhar desde o começo da medição, as três visões:
+
+```
+select * from public.funil_do_quiz where quebra = 'total';
+select * from public.aceite_dos_cookies;
+select * from public.barreiras_do_contato;
+```
+
+**O começo da medição** é a primeira etapa gravada (a página v17 no ar). Antes dela, as aberturas não entram: pareceriam desistências na abertura. A consulta pronta mostra quantas ficaram de fora.
+
+**O teto.** O limite por IP do garçom ainda não funciona (P1-9). O que segura uma enxurrada de pedidos falsos na porta nova é: o corpo de até 1 KB, a lista fechada, o formato do id_sessao, uma linha por sessão e etapa (no máximo 19 por sessão), uma escolha por sessão, até 30 barreiras por sessão e o teto de 20.000 chamadas por dia, umas 30 vezes o movimento de 03 e 04/12/2026. No pior caso, uns 4 MB por dia no banco (o plano grátis tem 500 MB), e a medição do resto do dia se perde: o quiz continua funcionando, porque a página não espera a resposta. A conta fica em medicao_cota.
+
 ## O que mudou da versão 1 para a 2
 
 Decisões #99 e #100 (base/decisoes.md), que respondem 18.2, 18.9 e os itens 1 a 3 de 18.11 (prompts/07-fila-perguntas.md).
@@ -192,18 +253,18 @@ A migração não mexe no garçom: o garçom v3, que está no ar, continua chama
 
 ## Como conferir
 
-conferir.sql (v5) devolve uma tabela com 22 linhas: as conferências de 1 a 21 e a linha 99, "tudo certo". **Deu certo quando todas as linhas têm ok = true**, e a linha 99 diz "21 de 21". Com a 003 e sem a 004, as linhas 4, 8 e 21 dão false, e a linha 99 diz "18 de 21": é o aviso de que falta rodar a 004 (as linhas 4 e 8 esperam a porta registrar_recusa, que só a 004 cria). Com a 001 e sem a 002, as linhas 4, 8 e 19 a 21 dão false ("16 de 21"). Num banco só com o esquema v2, sem as migrações, as linhas 4, 8 e 14 a 21 dão false ("11 de 21"). Até a v4, o mesmo valia com 20 linhas. Em resumo, o esperado:
+conferir.sql (v6) devolve uma tabela com 23 linhas: as conferências de 1 a 22 e a linha 99, "tudo certo". **Deu certo quando todas as linhas têm ok = true**, e a linha 99 diz "22 de 22". Com a 004 e sem a 006, as linhas 4, 8 e 22 dão false ("19 de 22"): é o aviso de que falta rodar a 006. Até a v5, o banco ia até a linha 21 ("21 de 21"), e: Com a 003 e sem a 004, as linhas 4, 8 e 21 dão false, e a linha 99 diz "18 de 21": é o aviso de que falta rodar a 004 (as linhas 4 e 8 esperam a porta registrar_recusa, que só a 004 cria). Com a 001 e sem a 002, as linhas 4, 8 e 19 a 21 dão false ("16 de 21"). Num banco só com o esquema v2, sem as migrações, as linhas 4, 8 e 14 a 21 dão false ("11 de 21"). Até a v4, o mesmo valia com 20 linhas. Em resumo, o esperado:
 
 | n | Conferência | Esperado |
 |---|---|---|
 | 1 | tabelas existem | entregas, eventos, investimento, pessoas |
 | 2 | RLS ligada em todas, sem FORCE | nenhuma fora da regra |
 | 3 | nenhuma política de RLS | 0 políticas |
-| 4 | anon pode só isto | funcao registrar_evento, funcao registrar_fim_quiz, funcao registrar_recusa (v5) |
+| 4 | anon pode só isto | funcao registrar_evento, funcao registrar_fim_quiz, funcao registrar_medicao, funcao registrar_recusa (v6) |
 | 5 | authenticated pode só isto | nada |
-| 6 | service_role pode só isto | funcao leads_para_planilha |
+| 6 | service_role pode só isto | funcao leads_para_planilha; com a 005 no banco, também funcao safra_crm_claim e funcao safra_crm_finish (v6) |
 | 7 | PUBLIC não tem nada | nada |
-| 8 | funções das portas | as quatro (desde a v5, com registrar_recusa) com definer=true e search_path="" |
+| 8 | funções das portas | as cinco (desde a v6, com registrar_medicao) com definer=true e search_path="" |
 | 9 | função da trava | definer=false e search_path="" |
 | 10 | trava dos eventos ligada | eventos_sem_mudanca (estado O) |
 | 11 | índices únicos e parciais | pessoas_email_unico, pessoas_telefone_unico, os dois com WHERE |
@@ -217,10 +278,21 @@ conferir.sql (v5) devolve uma tabela com 22 linhas: as conferências de 1 a 21 e
 | 19 | função da planilha v4 (respostas), da migração 002 | leads_para_planilha (com a coluna respostas no fim) |
 | 20 | origem e ids do lead, da migração 003 | 9 colunas, 6 restrições, meta-ads nas 2 listas, planilha v5 |
 | 21 | recusas e utm na abertura, da migração 004 | tabela recusas com chave e 3 restrições, registrar_recusa, registrar_evento v2 |
+| 22 | etapas do quiz, da migração 006 | 5 tabelas, 17 restrições, registrar_medicao, 3 visões com security_invoker, 4 funções de leitura sem definer, recusas com medicao |
+
+A linha 12 olha só as duas visões do painel, pelo nome. As três visões da 006 têm security_invoker ligado de propósito: leem com os direitos de quem lê (o papel postgres), e ninguém de fora tem SELECT nelas (linhas 4 a 7).
 
 Se alguma linha der false, não use as chaves: anote o número da linha e o que apareceu em "encontrado" e rode a migração de novo. Se continuar false, traga a linha para o repositório.
 
 ## Conferido nesta máquina
+
+**Versão 8 (04/12/2026, pedido 25).** `node dados/banco/testar-migracao.mjs`, da raiz: **208 de 208** (antes, 144 de 144), e conferir.sql **22 de 22**. O que entrou:
+
+- o conferir.sql v6 em cada passo: só v2, "11 de 22" (falsas 4, 8 e 14 a 22); depois da 001, "16 de 22"; da 002, "17 de 22"; da 003, "18 de 22"; da 004, "19 de 22" (4, 8 e 22); da 006, "22 de 22";
+- a 006 **duas vezes** sobre os dados: sem erro, cada linha igual, o esquema da segunda igual ao da primeira; a lista com as 19 etapas, na ordem; as quatro tabelas vazias; a lista de portas da tabela recusas com medicao; num banco sem a 004, a 006 para no passo 0 e não cria nada;
+- esquema.sql rodado de novo e as migrações de novo: a 004 de novo tira do anon a porta da 006 (conferir avisa só na linha 4), e a 006 de novo deixa tudo como antes;
+- seção 10, trocando de papel: a etapa com a ordem, os segundos e as cinco utm; voltar uma tela não grava outra linha (fica a primeira); 17 linhas do nome ao relatório; numeros e chute com a ordem 11; recusados (22023): a abertura, a tela de erro, o id com hífen, a ordem errada ou em texto, segundos negativos, com fração ou de mais de uma semana, o nome da pessoa, o valor de uma resposta, a sessão fora do formato, equipe em texto, outro tipo e o pacote com a pessoa; utm fora do formato gravada vazia; as barreiras, uma linha por campo e tentativa, com campo, motivo e o valor digitado recusados, e o teto de 30 por sessão; a primeira escolha dos cookies fica; 17 tentativas de quem não pode, todas 42501; a recusa da porta medicao contada; o teto do dia (aceita e não grava, a conta mostra a descartada); as três visões e a consulta pronta sem a equipe e sem o que veio antes da medição, sem nome, e-mail nem código de sessão;
+- seção 11, num banco à parte com a 005: a 006 duas vezes não muda as permissões, a fila nem o gatilho do CRM; a chave secreta continua executando a fila; o fim do quiz de um lead TESTE com aceite continua entrando nela; conferir.sql v6, 22 de 22.
 
 **Versão 5 (15/11/2026, planilha do SDR v3).** `node dados/banco/testar-migracao.mjs`, da raiz: **85 de 85** (antes, 64 de 64), e conferir.sql **19 de 19**. Além do que a versão 3 já conferia (abaixo, com conferir.sql v3: o banco só v2 avisa nas linhas 4, 8 e 14 a 19):
 
