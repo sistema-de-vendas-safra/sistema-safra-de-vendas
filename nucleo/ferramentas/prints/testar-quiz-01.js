@@ -1,4 +1,4 @@
-// Teste do quiz-01 (entregas/quizzes/quiz-01/pagina/index.html, v15), sem rede de verdade.
+// Teste do quiz-01 (entregas/quizzes/quiz-01/pagina/index.html, v17), sem rede de verdade.
 // Uso: node nucleo/ferramentas/prints/testar-quiz-01.js
 // A página é servida por um servidorzinho em 127.0.0.1, só durante o teste, em /analise/ (como no site
 // do protótipo, desde a decisão #120; antes, em /quiz/), com as fontes em /analise/fontes/ tiradas de nucleo/ferramentas/fontes/ (como faz o montador).
@@ -69,6 +69,16 @@
 // Tab; o endereço com #relatorio, #relatorio-chute, #conversa ou #contato abre na abertura; a rodada inteira funciona (o fim do quiz
 // gravado, a conversa e o relatório); e recarregar no relatório volta à abertura. Sem a meta (a entrega crua, para revisão), o painel
 // e o #relatorio continuam como antes.
+// v17 da página (04/12/2026; pedido 25 e o adendo do Google Analytics): o POST para /api/medicao também é interceptado e respondido
+// aqui, e cada pacote passa pela conferência do garçom v8 (conferirMedicao). Seção nova, no fim: a rodada inteira como no ar, com a
+// sessão e as cinco utm da landing (cada etapa vista vai ao banco uma vez, na ordem, com a ordem da lista, os segundos desde a abertura
+// e as utm do inicio_quiz; o quiz_etapa do dataLayer com os mesmos valores; três tentativas barradas no contato, com os campos e os
+// motivos, e o quiz_barreira de cada campo; nada do que a pessoa digitou ou respondeu sai; os avisos de antes ao dataLayer iguais);
+// voltar uma tela não repete a etapa; no toque, uma barreira por toque; a escolha no aviso de cookies, uma vez por sessão; o cookie
+// svs_equipe=1 põe equipe: true só no que vai ao banco; com o /api/medicao pendurado, fora do ar ou com 503, a rodada segue igual;
+// aberta do arquivo, nada vai ao banco e o dataLayer recebe do mesmo jeito; o #relatorio e o painel "Telas" não contam como etapa.
+// A conferência "nenhum texto da oferta antiga" procura o nome WHATS inteiro (a constante da oferta antiga), e não mais qualquer
+// texto que comece com WHATS: a v16 trouxe WHATSAPP_DIAGNOSTICO, o convite novo, e a conferência falhava por isso desde a v16.
 const { chromium } = require('playwright-core');
 const path = require('path');
 const fs = require('fs');
@@ -224,10 +234,12 @@ let garcom = null, medicao = null;
 // enquanto o contêiner não é publicado: nenhum pedido ao Google sai da máquina, e ele continua anotado em externas, para as
 // conferências "nenhuma requisição para outro endereço" pegarem o vazamento. opcoes.referer abre a página como se viesse dali.
 async function abrir(browser, largura, endereco, fim, evento, opcoes = {}) {
-  const ctx = await browser.newContext({ viewport: { width: largura, height: ALTURA[largura] || 900 }, reducedMotion: 'reduce' });
+  // v17: opcoes.toque abre com tela de toque (o celular); opcoes.cookies põe cookies antes de abrir (o svs_equipe=1 da equipe)
+  const ctx = await browser.newContext(Object.assign({ viewport: { width: largura, height: ALTURA[largura] || 900 }, reducedMotion: 'reduce' }, opcoes.toque ? { hasTouch: true } : {}));
+  if (opcoes.cookies) await ctx.addCookies(opcoes.cookies);
   const page = await ctx.newPage();
   await page.route('https://www.googletagmanager.com/**', rota => rota.fulfill({ status: 404, contentType: 'text/plain', body: '' }));
-  const t = { ctx, page, pacotes: [], envios: [], eventos: [], ordem: [], consoleTexto: [], externas: [], pedidos: [] };
+  const t = { ctx, page, pacotes: [], envios: [], eventos: [], medicoes: [], ordem: [], consoleTexto: [], externas: [], pedidos: [] };
   page.on('console', m => t.consoleTexto.push(m.text()));
   await page.route('**/api/fim-quiz', async rota => {
     const r = rota.request();
@@ -247,6 +259,17 @@ async function abrir(browser, largura, endereco, fim, evento, opcoes = {}) {
     t.ordem.push('evento:' + (pacote && pacote.evento && pacote.evento.tipo));
     if (evento === 'abortar') return rota.abort();
     await rota.fulfill({ status: evento, contentType: 'application/json', body: evento === 201 ? '{"ok":true}' : '{"ok":false,"erro":"servico indisponivel"}' });
+  });
+  // v17: a medição das etapas (garçom v8). opcoes.medicao: o status (201 por padrão), 'abortar' (a conexão cai) ou 'pendurar' (nunca responde)
+  await page.route('**/api/medicao', async rota => {
+    const r = rota.request();
+    let pacote = null;
+    try { pacote = JSON.parse(r.postData()); } catch (e) {}
+    t.medicoes.push({ metodo: r.method(), tipo: r.headers()['content-type'], pacote });
+    if (opcoes.medicao === 'pendurar') return;
+    if (opcoes.medicao === 'abortar') return rota.abort();
+    const status = opcoes.medicao || 201;
+    await rota.fulfill({ status, contentType: 'application/json', body: status === 201 ? '{"ok":true}' : '{"ok":false,"erro":"servico indisponivel"}' });
   });
   page.on('request', r => {
     const u = r.url();
@@ -506,8 +529,8 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
 }
 
 (async () => {
-  const { conferirPacote, conferirEvento, conferirProtecao } = await import(pathToFileURL(path.join(RAIZ, 'entregas/garcom/garcom.mjs')).href);
-  garcom = { conferirPacote, conferirEvento, conferirProtecao };
+  const { conferirPacote, conferirEvento, conferirProtecao, conferirMedicao } = await import(pathToFileURL(path.join(RAIZ, 'entregas/garcom/garcom.mjs')).href);
+  garcom = { conferirPacote, conferirEvento, conferirProtecao, conferirMedicao };
   medicao = await import(pathToFileURL(path.join(RAIZ, 'entregas/prototipo-funil-01/medicao.mjs')).href);
   fs.mkdirSync(PRINTS, { recursive: true });
   const srv = await servir();
@@ -528,7 +551,8 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
   // v8: no arquivo da página (o programa inteiro, não só a tela), nenhum texto da oferta antiga do plano de 90 dias
   {
     const fonte = fs.readFileSync(path.join(PASTA, 'index.html'), 'utf8');
-    const sobras = OFERTA_ANTIGA.concat(["'video-time'", "'plano-exemplo'", 'WHATS', 'planoVolta']).filter(x => fonte.includes(x));
+    // v17: WHATS é o nome inteiro da constante da oferta antiga; WHATSAPP_DIAGNOSTICO (o convite da v16) não é sobra
+    const sobras = OFERTA_ANTIGA.concat(["'video-time'", "'plano-exemplo'", /\bWHATS\b/, 'planoVolta']).filter(x => x instanceof RegExp ? x.test(fonte) : fonte.includes(x));
     conferir(sobras.length === 0, 'arquivo da página: nenhum texto da oferta antiga do plano de 90 dias, nem as telas plano-exemplo e video-time (' + (sobras.length ? 'sobrou: ' + sobras.join(' | ') : OFERTA_ANTIGA.join(' | ')) + ')');
     // v9: o fim antigo dos relatórios também não sobra no programa (nem os estilos dele)
     const fimSobras = ['antes de decidir', '1 minuto com o Junior', 'avisoVideoRel', 'avisoAcoes', 'baixa o diagnóstico em PDF', 'Metas usadas', 'Final do quiz', 'video-bloco', 'class="rodape"', '.rodape{', '.acoes{', '.video{', 'const TRIAD', "case 'aviso'"].filter(x => fonte.includes(x));
@@ -1303,6 +1327,192 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     const h = await t.page.evaluate(() => location.hash);
     conferir(pt.meta === '' && !pt.escondido && pt.botaoVisivel && h === '#relatorio', 'revisão (#130): sem a meta, o painel "Telas" aparece e o #relatorio abre o relatório, como antes');
     await t.ctx.close();
+  }
+
+  // ════ v17 da página (pedido 25 e o adendo do Google Analytics, 04/12/2026): as etapas, a barreira do contato e os cookies ════
+  {
+    const ETAPAS_V17 = { nome: 1, ramo: 2, faturamento: 3, vendedores: 4, quem_marca: 5, valor_medio: 6, origem: 7, crm: 8, cargo: 9,
+      lembra: 10, numeros: 11, chute: 11, causa: 12, causa2: 13, causa3: 14, contato: 15, montando: 16, conversa: 17, relatorio: 18 };
+    const CAMINHO_EXEMPLO = ['nome', 'ramo', 'faturamento', 'vendedores', 'quem_marca', 'valor_medio', 'origem', 'crm', 'cargo', 'lembra',
+      'numeros', 'causa', 'causa2', 'causa3', 'contato', 'montando', 'conversa', 'relatorio'];
+    const SESSAO_V17 = 'sessao-landing-teste-v17';
+    const UTM_V17 = '&utm_medium=cpc&utm_content=criativo-07&utm_term=donos_de_agencia';
+    const etapasDe = t => t.medicoes.filter(m => m.pacote && m.pacote.medicao && m.pacote.medicao.tipo === 'etapa').map(m => m.pacote.medicao);
+    const barreirasDe = t => t.medicoes.filter(m => m.pacote && m.pacote.medicao && m.pacote.medicao.tipo === 'barreira').map(m => m.pacote.medicao);
+    const cookiesDe = t => t.medicoes.filter(m => m.pacote && m.pacote.medicao && m.pacote.medicao.tipo === 'cookies').map(m => m.pacote.medicao);
+    // os avisos da página ao dataLayer (os objetos com event; os do consentimento do Google são outra coisa)
+    const camada = page => page.evaluate(() => (window.dataLayer || []).filter(x => x && typeof x === 'object' && typeof x.event === 'string' && /^quiz_/.test(x.event))
+      .map(x => JSON.parse(JSON.stringify(x))));
+    const VALOR_GA = v => (typeof v === 'string' && /^[a-z0-9_]{1,40}$/.test(v)) || Number.isInteger(v);
+    const tentarEnviar = async page => { await page.locator('#enviar').click({ force: true }); await espera(700); };
+
+    // E1. Rodada inteira, como no ar (sem o painel "Telas"), com a sessão e as cinco utm da landing: cada etapa uma vez, na ordem,
+    // com os segundos e as utm do inicio_quiz; os mesmos valores no quiz_etapa do dataLayer; as barreiras do contato
+    {
+      const rotulo = 'etapas (v17), 1440';
+      const t = await abrir(browser, 1440, BASE + 'analise/' + BUSCA + UTM_V17 + '&id_sessao=' + SESSAO_V17, [201], 201, { semRevisao: true });
+      await ateContato(t.page, EXEMPLO, 1440, false);
+      // as barreiras: três tentativas barradas, cada uma com os campos e os motivos dela; nunca o valor
+      await t.page.fill('#nome', ''); await t.page.fill('#email', ''); await t.page.fill('#tel', '');
+      const desligado = await t.page.locator('#enviar').isDisabled();
+      await tentarEnviar(t.page);
+      await t.page.fill('#nome', 'T'); await t.page.fill('#email', 'joana@teste'); await t.page.fill('#tel', '0090000');
+      await tentarEnviar(t.page);
+      await t.page.fill('#nome', PESSOA.nome); await t.page.fill('#email', PESSOA.email); await t.page.fill('#tel', '00800000000');
+      await tentarEnviar(t.page);
+      const naTelaDoContato = await t.page.evaluate(() => location.hash);
+      await t.page.fill('#tel', PESSOA.tel);
+      const antesDoEnvio = barreirasDe(t).length;
+      await t.page.click('#enviar');
+      await ateORelatorio(t);
+      await espera(500);
+      const etapas = etapasDe(t), barreiras = barreirasDe(t), dl = await camada(t.page);
+      const ini = doTipo(t, 'inicio_quiz')[0], ie = ini && ini.pacote.evento;
+      conferir(desligado && naTelaDoContato === '#contato' && antesDoEnvio === 7 && barreiras.length === 7 && t.pacotes.length === 1,
+        rotulo + ' · as três tentativas barradas não saem do contato, o envio de verdade passa, e só as barradas viram barreira (' + barreiras.length + ')');
+      conferir(JSON.stringify(etapas.map(e => e.etapa)) === JSON.stringify(CAMINHO_EXEMPLO),
+        rotulo + ' · cada etapa vista vai ao banco uma vez, na ordem do caminho (' + etapas.map(e => e.ordem + ' ' + e.etapa).join(', ') + ')');
+      conferir(etapas.every(e => e.ordem === ETAPAS_V17[e.etapa]), rotulo + ' · cada etapa com a ordem da lista da migração 006');
+      const segs = etapas.map(e => e.segundos), limite = Math.ceil((Date.now() - t.abertoEm) / 1000) + 1;
+      conferir(segs.every((s, i) => Number.isInteger(s) && s >= 0 && s <= limite && (i === 0 || s >= segs[i - 1])),
+        rotulo + ' · os segundos desde a abertura, inteiros e sem voltar (' + segs.join(', ') + '; o teste durou ' + limite + ' s)');
+      conferir(!!ie && etapas.every(e => e.id_sessao === SESSAO_V17 && e.id_sessao === ie.id_sessao && ['utm_source', 'utm_campaign', 'utm_medium', 'utm_content', 'utm_term'].every(k => e[k] === ie[k]))
+        && etapas[0].utm_medium === 'cpc' && etapas[0].utm_content === 'criativo-07' && etapas[0].utm_term === 'donos_de_agencia',
+        rotulo + ' · a mesma sessão e as mesmas cinco utm do inicio_quiz em toda etapa (' + (ie ? [ie.utm_source, ie.utm_campaign, ie.utm_medium, ie.utm_content, ie.utm_term].join(', ') : 'sem inicio_quiz') + ')');
+      conferir(etapas.every(e => Object.keys(e).join() === 'tipo,id_sessao,etapa,ordem,segundos,utm_source,utm_campaign,utm_medium,utm_content,utm_term')
+        && t.medicoes.every(m => m.metodo === 'POST' && m.tipo === 'application/json' && garcom.conferirMedicao(m.pacote) === null),
+        rotulo + ' · todo pacote da medição é POST em JSON, só com os campos da lista (sem equipe fora da equipe) e passa na conferência do garçom v8 (' + t.medicoes.length + ')');
+      conferir(JSON.stringify(barreiras.map(b => b.campo + ':' + b.motivo)) === JSON.stringify(['nome:vazio', 'email:vazio', 'telefone:vazio', 'nome:curto', 'email:formato', 'telefone:incompleto', 'telefone:formato'])
+        && barreiras.every(b => Object.keys(b).join() === 'tipo,id_sessao,campo,motivo'),
+        rotulo + ' · as barreiras: os três vazios; nome curto, e-mail fora do formato e WhatsApp incompleto; WhatsApp de 11 números sem o 9 (' + barreiras.map(b => b.campo + ' · ' + b.motivo).join(', ') + ')');
+      const tudoQueSaiu = JSON.stringify(t.medicoes.map(m => m.pacote)) + JSON.stringify(dl);
+      conferir(!/joana|teste|0090000|00800000000|TESTE|R\$|500 mil|Agência|mil/i.test(tudoQueSaiu.replace(/sessao-landing-teste-v17/g, '')),
+        rotulo + ' · nada do que a pessoa digitou ou respondeu sai na medição nem no dataLayer');
+      // o dataLayer: um quiz_etapa por etapa, com os mesmos valores do banco, e um quiz_barreira por campo barrado
+      const qe = dl.filter(x => x.event === 'quiz_etapa'), qb = dl.filter(x => x.event === 'quiz_barreira');
+      conferir(qe.length === etapas.length && qe.every((x, i) => Object.keys(x).join() === 'event,etapa_id,etapa_ordem,segundos_desde_inicio'
+        && x.etapa_id === etapas[i].etapa && x.etapa_ordem === etapas[i].ordem && x.segundos_desde_inicio === etapas[i].segundos),
+        rotulo + ' · quiz_etapa: um por etapa, com o mesmo identificador, a mesma ordem e os mesmos segundos que foram ao banco (' + qe.length + ')');
+      conferir(qb.length === 7 && qb.every((x, i) => Object.keys(x).join() === 'event,campo,motivo' && x.campo === barreiras[i].campo && x.motivo === barreiras[i].motivo),
+        rotulo + ' · quiz_barreira: um por campo barrado, com o campo e o motivo, nada mais (' + qb.map(x => x.campo + ':' + x.motivo).join(', ') + ')');
+      conferir(qe.concat(qb).every(x => Object.entries(x).every(([k, v]) => k === 'event' || VALOR_GA(v))) && !JSON.stringify(dl).includes(SESSAO_V17),
+        rotulo + ' · no quiz_etapa e no quiz_barreira, valores em minúsculas, sem acento nem espaço, até 40 caracteres; e nada no dataLayer leva o id_sessao');
+      const antigos = dl.filter(x => !['quiz_etapa', 'quiz_barreira'].includes(x.event)).map(x => x.event);
+      conferir(JSON.stringify(antigos) === JSON.stringify(['quiz_iniciado', 'quiz_enviado', 'quiz_qualificado']),
+        rotulo + ' · os avisos de antes ao dataLayer continuam os mesmos, uma vez cada (' + antigos.join(', ') + ')');
+      conferir(t.externas.length === 0 && semDadoNoConsole(t), rotulo + ' · nenhuma requisição para outro endereço e o console sem dado de pessoa');
+      await t.ctx.close();
+    }
+
+    // E2. Voltar uma tela (o lápis de corrigir) não manda a etapa de novo, nem ao banco nem ao dataLayer
+    {
+      const rotulo = 'etapas (v17), voltar uma tela';
+      const t = await abrir(browser, 1440, PAGINA, [201], 201, { semRevisao: true });
+      await naTela(t.page, 'abertura');
+      await t.page.locator('.abertura__copy [data-acao="proximo"]').click();
+      await naTela(t.page, 'nome'); await t.page.fill('#nomeIn', 'Joana'); await t.page.click('#seguir');
+      await naTela(t.page, 'ramo'); await opcao(t.page, EXEMPLO.ramo);
+      await naTela(t.page, 'faturamento');
+      await t.page.locator('[data-editar="ramo"]').first().click();
+      await naTela(t.page, 'ramo'); await opcao(t.page, EXEMPLO.ramo);
+      await naTela(t.page, 'faturamento');
+      await espera(500);
+      const etapas = etapasDe(t), qe = (await camada(t.page)).filter(x => x.event === 'quiz_etapa');
+      conferir(etapas.map(e => e.etapa).join() === 'nome,ramo,faturamento' && qe.map(x => x.etapa_id).join() === 'nome,ramo,faturamento',
+        rotulo + ': depois de voltar ao ramo e seguir de novo, nome, ramo e faturamento uma vez cada, no banco e no dataLayer (' + etapas.map(e => e.etapa).join(', ') + ')');
+      await t.ctx.close();
+    }
+
+    // E3. No celular, com toque: o toque no botão desligado conta uma vez só (chega como pointerup e touchend)
+    {
+      const rotulo = 'barreira (v17), toque, 375';
+      const t = await abrir(browser, 375, PAGINA, [201], 201, { semRevisao: true, toque: true });
+      await ateContato(t.page, EXEMPLO, 375, false);
+      await t.page.fill('#nome', '');
+      await t.page.tap('#enviar', { force: true });
+      await espera(800);
+      const b = barreirasDe(t), qb = (await camada(t.page)).filter(x => x.event === 'quiz_barreira');
+      conferir(b.length === 1 && b[0].campo === 'nome' && b[0].motivo === 'vazio' && qb.length === 1,
+        rotulo + ': um toque, uma barreira (nome · vazio), no banco e no dataLayer (' + b.length + ' e ' + qb.length + ')');
+      await t.ctx.close();
+    }
+
+    // E4. O aviso de cookies: a primeira escolha da sessão, uma vez; aceitar e recusar
+    for (const [primeira, segunda, esperado] of [['aceito', 'recusado', 'aceitou'], ['recusado', 'aceito', 'recusou']]) {
+      const rotulo = 'cookies (v17), ' + primeira;
+      const t = await abrir(browser, 1440, PAGINA, [201], 201, { semRevisao: true });
+      await naTela(t.page, 'abertura');
+      await t.page.locator('#aviso-cookies [data-escolha="' + primeira + '"]').click();
+      await espera(400);
+      await t.page.locator('#aviso-cookies-reabrir button').click();
+      await t.page.locator('#aviso-cookies [data-escolha="' + segunda + '"]').click();
+      await espera(400);
+      const c = cookiesDe(t);
+      conferir(c.length === 1 && c[0].escolha === esperado && Object.keys(c[0]).join() === 'tipo,id_sessao,escolha' && garcom.conferirMedicao({ medicao: c[0] }) === null
+        && !(await camada(t.page)).some(x => /cookie/.test(x.event)),
+        rotulo + ': a escolha vai ao banco uma vez (' + c.map(x => x.escolha).join(', ') + '); trocar depois pelo link "Cookies" não manda outra, e nada disso vai ao dataLayer');
+      await t.ctx.close();
+    }
+
+    // E5. Aparelho da equipe (o cookie svs_equipe=1): equipe: true em tudo que vai ao banco, e nada a mais no dataLayer nem no início do quiz
+    {
+      const rotulo = 'equipe (v17)';
+      const t = await abrir(browser, 1440, PAGINA, [201], 201, { semRevisao: true, cookies: [{ name: 'svs_equipe', value: '1', url: BASE }] });
+      await naTela(t.page, 'abertura');
+      await t.page.locator('#aviso-cookies [data-escolha="recusado"]').click();
+      await t.page.locator('.abertura__copy [data-acao="proximo"]').click();
+      await naTela(t.page, 'nome'); await t.page.fill('#nomeIn', 'Joana'); await t.page.click('#seguir');
+      await naTela(t.page, 'ramo');
+      await espera(500);
+      const todos = t.medicoes.map(m => m.pacote.medicao), qe = (await camada(t.page)).filter(x => x.event === 'quiz_etapa');
+      const ini = doTipo(t, 'inicio_quiz')[0];
+      conferir(todos.length === 3 && todos.every(m => m.equipe === true && garcom.conferirMedicao({ medicao: m }) === null),
+        rotulo + ': com o cookie svs_equipe=1, a escolha e as duas etapas vão ao banco com equipe: true (' + todos.map(m => m.tipo + (m.etapa ? ' ' + m.etapa : '')).join(', ') + ')');
+      conferir(qe.length === 2 && qe.every(x => !('equipe' in x)) && !!ini && !('equipe' in ini.pacote.evento),
+        rotulo + ': o dataLayer e o início do quiz não levam a marca da equipe');
+      await t.ctx.close();
+    }
+
+    // E6. A medição nunca trava a tela: com o /api/medicao pendurado (sem resposta) ou fora do ar, a rodada inteira segue igual
+    for (const modo of ['pendurar', 'abortar', 503]) {
+      const rotulo = 'medição fora (v17), ' + modo;
+      const t = await abrir(browser, 1440, PAGINA, [201], 201, { semRevisao: true, medicao: modo });
+      const t0 = Date.now();
+      await ateContato(t.page, EXEMPLO, 1440, false);
+      await t.page.click('#enviar');
+      await ateORelatorio(t);
+      const aviso = await t.page.evaluate(() => !document.getElementById('avisoEnvio').hidden);
+      conferir(t.pacotes.length === 1 && !aviso && etapasDe(t).length === CAMINHO_EXEMPLO.length,
+        rotulo + ': a rodada vai até o relatório, o fim do quiz é gravado, nenhum aviso aparece (' + etapasDe(t).length + ' etapas tentadas, ' + Math.round((Date.now() - t0) / 1000) + ' s)');
+      await t.ctx.close();
+    }
+
+    // E7. Aberta direto do arquivo: nada vai ao banco, e os avisos ao dataLayer saem do mesmo jeito (o push é sempre)
+    {
+      const t = await abrir(browser, 1440, ARQUIVO, [201], 201);
+      await naTela(t.page, 'abertura');
+      await t.page.locator('.abertura__copy [data-acao="proximo"]').click();
+      await naTela(t.page, 'nome'); await t.page.fill('#nomeIn', 'Joana'); await t.page.click('#seguir');
+      await naTela(t.page, 'ramo');
+      await espera(300);
+      const qe = (await camada(t.page)).filter(x => x.event === 'quiz_etapa');
+      conferir(t.medicoes.length === 0 && !t.pedidos.some(u => u.includes('/api/')) && qe.map(x => x.etapa_id).join() === 'nome,ramo',
+        'arquivo (v17): nenhum pedido ao /api/medicao, e o quiz_etapa vai ao dataLayer do mesmo jeito (' + qe.map(x => x.etapa_id).join(', ') + ')');
+      await t.ctx.close();
+    }
+
+    // E8. Revisão: a tela aberta pelo endereço (#relatorio) ou pelo painel "Telas" não conta como etapa vista
+    {
+      const t = await abrir(browser, 1440, PAGINA + '#relatorio', [201], 201);
+      await naTela(t.page, 'relatorio');
+      await t.page.locator('#protoBotao').click();
+      await t.page.locator('#protoPainel [data-ir="contato"]').click();
+      await naTela(t.page, 'contato');
+      await espera(500);
+      const qe = (await camada(t.page)).filter(x => x.event === 'quiz_etapa');
+      conferir(etapasDe(t).length === 0 && qe.length === 0, 'revisão (v17): o #relatorio e o painel "Telas" não mandam etapa, nem ao banco nem ao dataLayer');
+      await t.ctx.close();
+    }
   }
 
   await browser.close();

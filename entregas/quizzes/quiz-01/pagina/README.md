@@ -1,6 +1,6 @@
 ---
 id: quiz-01-pagina
-versao: 16
+versao: 17
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -22,7 +22,7 @@ depende_de:
   - id: lacunas
     versao: 9
   - id: garcom
-    versao: 7
+    versao: 8
   - id: decisoes
     versao: 16
   - id: landing-page-02
@@ -33,6 +33,8 @@ desatualizado: true
 ---
 
 # Quiz-01 · página
+
+**Versão 17 (04/12/2026, pedido 25 e o adendo do Google Analytics).** A página passa a contar, no nosso banco, até onde cada pessoa chega no quiz, com ou sem o aceite dos cookies. Nada muda para quem responde: o fluxo, as perguntas, a pontuação, o relatório, o aceite, os eventos de antes (inicio_quiz, fim_quiz, interesse_pos_relatorio) e os avisos de antes ao dataLayer (quiz_iniciado, quiz_enviado, quiz_qualificado) continuam iguais; versao_entrega continua 2. (1) **Etapa vista:** cada tela do quiz, da primeira pergunta ao relatório, vai ao garçom v8 (POST /api/medicao) na primeira vez que aparece na sessão, com só a sessão, o identificador fixo da etapa, a ordem, os segundos desde a abertura (no relógio da página, o mesmo da proteção) e as cinco utm que o inicio_quiz leva. Voltar uma tela (o lápis de corrigir) não manda de novo. A lista das 19 etapas, com a ordem e o identificador, está em dados/banco/README.md, "As etapas do quiz"; os cinco relatórios são a etapa `relatorio`, a abertura é o inicio_quiz (ordem 0) e a tela de erro não conta. A tela aberta pelo painel "Telas" ou pelo endereço, só na revisão, também não conta. (2) **Barreira do contato:** o botão "Ver meu diagnóstico" fica desligado até nome, e-mail e WhatsApp estarem válidos; cada toque ou clique nele desligado é uma tentativa barrada, e cada campo que barrou vai ao banco com o motivo (nome: vazio ou curto; email: vazio ou formato; telefone: vazio, incompleto ou formato), nunca o valor. O botão desligado não dispara click, mas o pointerup (e, no toque, o touchend) chega à página; o mesmo toque conta uma vez. Até 30 por sessão vão ao banco. (3) **Cookies:** a primeira escolha da sessão no aviso (aceitou ou recusou) vai ao banco, uma vez. Quem já escolheu numa visita anterior não vê o aviso e fica sem escolha registrada. (4) **dataLayer** (adendo): no mesmo momento da etapa, `{event: "quiz_etapa", etapa_id, etapa_ordem, segundos_desde_inicio}`, uma vez por etapa por sessão, com os mesmos valores do banco; a cada campo barrado, `{event: "quiz_barreira", campo, motivo}`. Sempre, com ou sem aceite: quem decide o que sai é o Tag Manager, que só carrega depois do "Aceitar". Nunca a sessão, resposta, nome, e-mail, telefone, empresa ou faturamento; nada de gtag direto. (5) **Equipe:** com o cookie `svs_equipe=1` (quem grava é o Tag Manager), tudo o que vai ao banco leva `equipe: true`; o dataLayer não. (6) **Dispara e esquece:** fetch com keepalive, sem esperar a resposta, falha silenciosa e tudo em try/catch; nada fica guardado no navegador (a marca do "uma vez" fica na memória da aba). Aberta direto do arquivo, nada vai ao banco. Teste do quiz: a seção v17 de nucleo/ferramentas/prints/testar-quiz-01.js (E1 a E8, 24 conferências novas), rodado inteiro em 04/12/2026 numa máquina Linux na nuvem: **940 de 940**. Antes da mudança, a v16 dava 915 de 916: a única falha era do próprio teste ("sobrou: WHATS", porque a v16 trouxe a constante WHATSAPP_DIAGNOSTICO e o teste procurava o pedaço WHATS em qualquer lugar do arquivo); agora ele procura só a palavra inteira WHATS. Ponta a ponta, o ensaio v18. Publicação junto com o garçom v8, pelo roteiro entregas/prototipo-funil-01/APLICAR-25.md, depois da migração 006.
 
 **Versão 16 (03/12/2026, pedido do Junior).** Todo diagnóstico termina com o convite para chamar a equipe da Safra no WhatsApp. Depois da conversa gratuita, o WhatsApp é a única opção de contato no relatório. O link abre em outra aba, com uma mensagem fixa. O registro do clique segue o aceite original e só acontece depois de o quiz ser gravado. As respostas, o cálculo e a versao_entrega 2 continuam iguais.
 
