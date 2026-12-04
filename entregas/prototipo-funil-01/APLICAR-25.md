@@ -1,6 +1,6 @@
 ---
 id: prototipo-funil-01-aplicar-25
-versao: 2
+versao: 3
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -18,7 +18,9 @@ depende_de:
   - id: ensaio-prototipo-funil-01
     versao: 18
   - id: politica-de-privacidade
-    versao: 10
+    versao: 11
+  - id: ficha-de-fatos
+    versao: 9
   - id: prototipo-funil-01
     versao: 24
 desatualizado: true
@@ -26,11 +28,13 @@ desatualizado: true
 
 # APLICAR-25 · as etapas do quiz no banco, sem tirar o quiz do ar
 
-Roteiro para levar ao ar o pedido 25 (prompts/25-etapas-do-quiz.md): saber em que etapa do quiz as pessoas desistem, com a medição no nosso banco, os dois eventos novos no dataLayer (quiz_etapa e quiz_barreira) e a política de privacidade v10, que descreve essa medição.
+Roteiro para levar ao ar o pedido 25 (prompts/25-etapas-do-quiz.md): saber em que etapa do quiz as pessoas desistem, com a medição no nosso banco, os dois eventos novos no dataLayer (quiz_etapa e quiz_barreira) e a política de privacidade v11, que descreve essa medição.
+
+**Versão 3 (04/12/2026, respostas do Otávio ao APLICAR-25 v2).** A0 respondida: "texto ok, com um ajuste, e prazo de 14 meses" (a frase do meio do parágrafo trocada pela dele; o prazo vira campo da ficha de fatos, ficha-de-fatos v9, e a política sobe para a v11). A1 feita: 22 de 22. A C4 muda: o segredo de rede novo **fica** (vale só para os Workers do Safra e vence em 28/02/2027); sai só a variável CLOUDFLARE_API_TOKEN, a da chave recusada. "Pode publicar (parte B)": a publicação sai do branch do pull request com a política v11 e a ficha v9, que só difere da main nesses dois documentos e nos registros; a main fica igual ao que está no ar com o merge do Otávio (CLAUDE.md, regra 7).
 
 **Versão 2 (04/12/2026, depois das respostas do Otávio).** O roteiro fica em três partes, na ordem em que acontecem: **A**, o que você roda no SQL Editor; **B**, o que o Claude publica; **C**, o que você confere. O merge do pull request e os testes já foram feitos pelo Claude, a seu pedido (ver "O que já foi feito").
 
-Três peças sobem, nesta ordem: **o banco** (migração 006, parte A), depois **o garçom** (v8) e **as páginas** (o quiz v17 e a política v10), que moram no mesmo Worker da Cloudflare e sobem juntos, num comando só (parte B). **A chave da Cloudflare nunca vem para a conversa:** ela fica num segredo de rede do ambiente do Claude Code, que a rede põe nos pedidos à Cloudflare, e é apagada no fim (B5).
+Três peças sobem, nesta ordem: **o banco** (migração 006, parte A), depois **o garçom** (v8) e **as páginas** (o quiz v17 e a política v11), que moram no mesmo Worker da Cloudflare e sobem juntos, num comando só (parte B). **A chave da Cloudflare nunca vem para a conversa:** ela fica num segredo de rede do ambiente do Claude Code, que a rede põe nos pedidos à Cloudflare; vale só para os Workers do Safra e vence em 28/02/2027, e fica para as próximas publicações (C4).
 
 ## O que já foi feito (o Claude, 04/12/2026)
 
@@ -47,7 +51,7 @@ Três peças sobem, nesta ordem: **o banco** (migração 006, parte A), depois *
 | O banco (Supabase) | **Sim, antes de tudo:** a migração 006 (parte A). Só cria coisas novas: a lista das 19 etapas, três tabelas vazias (etapas_vistas, barreiras_contato, escolhas_cookies), a cota do dia, a porta registrar_medicao e as leituras sem dado pessoal. Nenhuma tabela, função ou permissão de antes muda. |
 | O garçom (/api/) | **Sim:** v8. Uma porta nova, POST /api/medicao. As portas de antes e o envio agendado ao Triad CRM não mudam. |
 | A página do quiz (/analise/) | **Sim:** v17. Manda as etapas, as barreiras e a escolha dos cookies, sem esperar resposta; põe quiz_etapa e quiz_barreira no dataLayer (numeros e chute como **valores**, ordem 11; a conversa não vai). Nada muda na tela. |
-| A política (/politica-de-privacidade/) | **Sim:** v10, com o texto que você confere em A0. |
+| A política (/politica-de-privacidade/) | **Sim:** v11, com o texto que você aprovou em A0. |
 | A landing (/) | Não. |
 | O Google Tag Manager e o Google Analytics | Não. Nenhuma tag nova, nenhuma mudança no contêiner. |
 | A planilha do SDR e o Triad CRM | Não. |
@@ -60,7 +64,9 @@ Três peças sobem, nesta ordem: **o banco** (migração 006, parte A), depois *
 
 **Por quê.** A política sobe na mesma publicação da medição (parte B), como o item 7 dela promete. Você pediu para conferir o antes e o depois antes de publicar. O Claude só publica depois da sua palavra no chat.
 
-**O que muda, como a pessoa lê na página** (entregas/documentos/politica-de-privacidade.md v10):
+**Respondida em 04/12/2026:** "texto ok, com um ajuste, e prazo de 14 meses". O que segue já é o texto final, como a pessoa lê na página (entregas/documentos/politica-de-privacidade.md v11). Na v2 deste roteiro, a frase do meio do parágrafo novo era "A gente não junta esses registros com o seu nome, o seu e-mail nem o seu WhatsApp: eles ficam guardados à parte, só com o código da visita, e são lidos em números somados.", e o prazo, "[a definir: prazo de guarda das etapas do diagnóstico]".
+
+**O que muda, como a pessoa lê na página:**
 
 **Item 2, "Que dados a gente coleta", depois da lista do "como o seu time trabalha":**
 
@@ -77,20 +83,18 @@ Três peças sobem, nesta ordem: **o banco** (migração 006, parte A), depois *
 
 - Depois (o parágrafo novo, logo abaixo):
 
-> **As etapas do diagnóstico.** Com esse mesmo código, a página registra quais telas do diagnóstico você viu e o tempo entre elas, contado da abertura da página; quando o formulário do contato recusa um campo, qual foi e por quê (por exemplo, o e-mail em branco), nunca o que você escreveu; e a sua escolha no aviso de cookies. A gente não junta esses registros com o seu nome, o seu e-mail nem o seu WhatsApp: eles ficam guardados à parte, só com o código da visita, e são lidos em números somados. Servem para ver em que ponto o diagnóstico perde gente e para melhorá-lo. Ficam guardados por [a definir: prazo de guarda das etapas do diagnóstico]. Se você aceitar a medição no aviso de cookies, o Google Analytics recebe também essas etapas e os campos recusados, sem nada que mostre o que você respondeu, sem o que você escreveu e sem o código da visita.
+> **As etapas do diagnóstico.** Com esse mesmo código, a página registra quais telas do diagnóstico você viu e o tempo entre elas, contado da abertura da página; quando o formulário do contato recusa um campo, qual foi e por quê (por exemplo, o e-mail em branco), nunca o que você escreveu; e a sua escolha no aviso de cookies. Esses registros ficam guardados à parte, só com o código da visita, sem o seu nome, o seu e-mail nem o seu WhatsApp. Se você enviar o contato, esse código também fica no seu cadastro. Mesmo assim, a gente lê as etapas só em números somados e não as usa para olhar a visita de uma pessoa. Servem para ver em que ponto o diagnóstico perde gente e para melhorá-lo. Ficam guardados por 14 meses. Se você aceitar a medição no aviso de cookies, o Google Analytics recebe também essas etapas e os campos recusados, sem nada que mostre o que você respondeu, sem o que você escreveu e sem o código da visita.
 
 **Item 8, "Por quanto tempo os dados ficam guardados", no fim do primeiro parágrafo:**
 
 - Antes: "... Os dados que vão à Meta ficam guardados pelas regras da Meta, e os cookies do Pixel, por até 90 dias no seu navegador."
 - Depois: o mesmo, mais:
 
-> Os registros das etapas do diagnóstico (item 7) ficam guardados por [a definir: prazo de guarda das etapas do diagnóstico].
+> Os registros das etapas do diagnóstico (item 7) ficam guardados por 14 meses.
 
-**Os seus cinco pontos, um a um:** o que é medido (telas, tempo entre elas, campo recusado sem o que foi digitado, escolha no aviso): sim. Nada ligado a nome, e-mail ou telefone: escrito como o que a gente faz, "a gente não junta" (pergunta 21 da resposta). Para quê: sim. Por quanto tempo: **falta o prazo** (pergunta 22; recomendação: 14 meses, como o Google Analytics). O Google Analytics para quem aceita: sim.
+**Os seus cinco pontos, um a um:** o que é medido (telas, tempo entre elas, campo recusado sem o que foi digitado, escolha no aviso): sim. Nada ligado a nome, e-mail ou telefone: dito como de fato acontece, com o código no cadastro de quem envia o contato e a leitura só em números somados (pergunta 21, resolvida pela sua frase). Para quê: sim. Por quanto tempo: 14 meses, pela ficha de fatos (ficha-de-fatos#prazo-de-guarda-etapas; pergunta 22). O Google Analytics para quem aceita: sim. Os dados da empresa continuam fora da política, como você pediu.
 
-**Faça:** responda no chat uma destas: "texto ok, prazo de X meses" (o prazo entra na ficha de fatos e a página passa a mostrá-lo no lugar do "[a definir]"), "texto ok, publica com o prazo a definir" ou o ajuste que quiser.
-
-**Deu certo se:** o Claude confirma no chat o texto final e, se você deu o prazo, o commit dele na main, antes da parte B.
+**Feito:** a ficha de fatos v9 com o campo prazo-de-guarda-etapas; a política v11, que o cita nos itens 7 e 8; a montagem conferida (a página mostra a frase nova e "14 meses" nos dois lugares, sem nenhum "[a definir]" das etapas).
 
 ## A1 · A migração 006 e a conferência (você, 5 min)
 
@@ -124,7 +128,7 @@ Se quiser ver a linha 6 passar antes de rodar a 006, rode o conferir.sql v6 ante
 - Se o conferir.sql der menos de 22, traga ao Claude o número das linhas com false e o encontrado delas. A parte B não começa antes de 22 de 22.
 - **Não rode de novo a 004 nem a 005.** A 006 pode rodar de novo sem mal nenhum (ela foi testada duas vezes seguidas); as outras duas, não.
 
-**Depois:** diga no chat "A1 ok, 22 de 22".
+**Depois:** diga no chat "A1 ok, 22 de 22". **Feita em 04/12/2026:** 22 de 22.
 
 ---
 
@@ -133,7 +137,7 @@ Se quiser ver a linha 6 passar antes de rodar a 006, rode o conferir.sql v6 ante
 ## B1 · O que precisa existir antes (o Claude confere, 2 min)
 
 1. A0 respondida e A1 com 22 de 22, ditas por você no chat.
-2. A main limpa (`git status`) e com o mesmo código que foi testado: `git diff` entre o commit testado e a main, nas pastas de código (entregas/garcom, entregas/quizzes/quiz-01/pagina, entregas/prototipo-funil-01, entregas/documentos/politica-de-privacidade.md, dados/banco, nucleo/ferramentas), não mostra nada além do prazo da política, se você o deu em A0.
+2. O que sobe é a main (com o código testado do pedido 25) mais a política v11 e a ficha v9: `git diff` entre a main e o commit publicado, nas pastas de código (entregas/garcom, entregas/quizzes/quiz-01/pagina, entregas/prototipo-funil-01, entregas/documentos/politica-de-privacidade.md, base/ficha-de-fatos.md, dados/banco, nucleo/ferramentas), não mostra nada além da política e da ficha. O commit publicado fica num pull request para o seu merge.
 3. A chave: o segredo de rede do ambiente para api.cloudflare.com (salvo pelo formulário seguro em 04/12/2026). O wrangler roda com `CLOUDFLARE_API_TOKEN=proxy-injected`, um marcador: a rede troca pela chave de verdade, que o Claude nunca vê.
 4. `wrangler whoami`: a conta do Safra (o e-mail e o ID da conta não vão para arquivo, log nem resposta).
 5. `wrangler deployments list --config entregas/prototipo-funil-01/wrangler.toml`: a versão no ar ainda é a **c0d8e464-aec6-4248-8539-da9d86a58b87**. Se for outra, o Claude **para e pergunta**: alguém publicou depois de 04/12/2026, 05h03 UTC.
@@ -216,15 +220,17 @@ Se pessoas de verdade estiverem no quiz, aparecem também linhas delas, com equi
 
 **Deu certo se:** sai a tabela com as quatro partes (0 · periodo, 1 · funil, 2 · cookies, 3 · barreiras). Na parte 0, "leitura desde" mostra a hora da primeira etapa gravada (o que veio antes fica de fora, contado em "aberturas do quiz de antes da medição por etapa") e "sessões de aparelhos da equipe" conta pelo menos 2, a do Claude e a do seu iPhone. Logo depois da publicação, o funil tem poucas sessões: os números de verdade aparecem com as horas.
 
-## C4 · Tirar a chave (você, 3 min)
+## C4 · A variável da chave recusada (você, 2 min)
+
+**Mudou na v3, pela sua resposta 24.** O segredo de rede novo, salvo pelo formulário seguro, **fica**: ele vale só para os Workers do Safra e vence em 28/02/2027, então a próxima publicação não precisa de chave nova. Sai só a variável com a chave que a Cloudflare recusou.
 
 **Faça:**
 
-1. Nas configurações do ambiente **sistema-de-vendas-safra** do Claude Code, em **Network secrets**, apague o segredo de **api.cloudflare.com**.
-2. No mesmo lugar, em **Environment variables**, apague a variável **CLOUDFLARE_API_TOKEN**: ela guardava uma chave em texto aberto, que a Cloudflare recusou em 04/12/2026 ("Invalid access token"), e variável de ambiente não é lugar de chave.
-3. No painel da Cloudflare, **My Profile → API Tokens**, ache a chave usada e clique em **Delete**.
+1. Nas configurações do ambiente **sistema-de-vendas-safra** do Claude Code, em **Environment variables**, apague a variável **CLOUDFLARE_API_TOKEN**: ela guarda em texto aberto uma chave que a Cloudflare recusou em 04/12/2026 ("Invalid access token"), e variável de ambiente não é lugar de chave.
+2. **Não apague** o segredo de **api.cloudflare.com** em Network secrets.
+3. Se quiser, no painel da Cloudflare (**My Profile → API Tokens**), confira se a chave antiga, a recusada, ainda aparece; se aparecer, **Delete**. A chave nova (a que vence em 28/02/2027) fica.
 
-**Deu certo se:** o segredo e a variável somem das configurações, e a chave some da lista no painel.
+**Deu certo se:** a variável some das configurações e o segredo de api.cloudflare.com continua lá.
 
 ---
 
@@ -246,7 +252,7 @@ revoke execute on function public.registrar_medicao(jsonb) from anon;
 
 O garçom passa a responder 502 à página, que não espera nem avisa: o quiz segue igual, e nada mais é gravado nas tabelas da medição (as recusas aparecem como medicao · banco-falhou na tabela recusas). Para religar: `grant execute on function public.registrar_medicao(jsonb) to anon;`.
 
-**A versão anterior inteira (o Claude, 2 min).** `wrangler rollback c0d8e464-aec6-4248-8539-da9d86a58b87 --config entregas/prototipo-funil-01/wrangler.toml`, com a chave no ambiente (antes da C4). O site e o garçom voltam juntos: a página v16, o garçom de antes, a política v9 e o envio agendado ao Triad CRM como estava. **O banco fica com a 006:** nada de antes a usa, e ela fica parada. Não rode a 004 nem a 005 de novo.
+**A versão anterior inteira (o Claude, 2 min).** `wrangler rollback c0d8e464-aec6-4248-8539-da9d86a58b87 --config entregas/prototipo-funil-01/wrangler.toml`, com a chave do segredo de rede (que fica no ambiente até 28/02/2027). O site e o garçom voltam juntos: a página v16, o garçom de antes, a política v9 (sem a medição das etapas) e o envio agendado ao Triad CRM como estava. **O banco fica com a 006:** nada de antes a usa, e ela fica parada. Não rode a 004 nem a 005 de novo.
 
 **Deu certo se:** /analise/ volta a dizer `versao: 16` e `wrangler deployments list` mostra a c0d8e464 com 100% do tráfego.
 
@@ -260,6 +266,7 @@ O garçom passa a responder 502 à página, que não espera nem avisa: o quiz se
 
 - prompts/25-etapas-do-quiz.md (o pedido, o adendo e o ponto da linha 6) e prompts/25-etapas-do-quiz-resposta.md (a lista das etapas, o abuso e como ele é segurado, a política, as perguntas e as suas respostas).
 - dados/banco/migracoes/006-etapas-do-quiz.sql; dados/banco/conferir.sql v6; dados/banco/ler-funil-do-quiz.sql v1; dados/banco/README.md v8, "As etapas do quiz".
-- entregas/garcom/garcom.mjs v8 e README.md v8; entregas/quizzes/quiz-01/pagina/index.html v17 e README.md v17; entregas/documentos/politica-de-privacidade.md v10; nucleo/ferramentas/ensaio/ensaio.mjs v18 (seção 12d); nucleo/ferramentas/prototipo/package.json (wrangler 4.171.0).
+- entregas/garcom/garcom.mjs v8 e README.md v8; entregas/quizzes/quiz-01/pagina/index.html v17 e README.md v17; entregas/documentos/politica-de-privacidade.md v11; base/ficha-de-fatos.md v9 (prazo-de-guarda-etapas); nucleo/ferramentas/ensaio/ensaio.mjs v18 (seção 12d); nucleo/ferramentas/prototipo/package.json (wrangler 4.171.0).
 - entregas/prototipo-funil-01/APLICAR-24.md v3 (o jeito de publicar e a volta, que este roteiro repete); log.md, entradas de 04/12/2026 (o pedido 25 e as respostas do Otávio, com a versão no ar).
+- Versão 2 (04/12/2026): as três partes, antes das respostas a A0, A1 e às perguntas 21 a 24; com o texto proposto da política (v10) e a C4 tirando também o segredo de rede.
 - Versão 1 (04/12/2026): o mesmo roteiro em sete passos, com o merge e os testes pelo Otávio, a chave lida no Terminal do Mac e duas respostas pendentes; substituída por esta depois das respostas.
