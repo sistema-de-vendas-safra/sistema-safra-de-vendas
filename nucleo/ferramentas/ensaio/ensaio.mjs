@@ -28,7 +28,7 @@
 //      respostas do FAQ do pedido 20 nas duas cópias; e o contador do carrossel de "01 / 09" a "09 / 09" nas duas versões.
 //      (v11; quiz-01-pagina v8) O lead A termina na conversa gratuita com o Junior (#conversa, no lugar da oferta do plano de 90
 //      dias), responde "Sim, eu quero", o clique quero-conversa chega ao banco (201) e o botão "Ver meu diagnóstico" abre o
-//      relatório do qualificado, sem o bloco de chamada; no banco e na planilha, o clique do lead A.
+//      relatório do qualificado com o convite de WhatsApp; no banco e na planilha, o clique do lead A.
 //   7. A planilha do SDR (Codigo.gs v3 com o Google de mentira, em outro processo): a aba fila, com 20 colunas, e,
 //      desde a v12, a aba respostas, a segunda, com as respostas completas do lead A e da faixa b.
 //   8. Casos de erro: chaves no lugar errado, pacote sem consentimento, clique sem fim do quiz,
@@ -997,8 +997,13 @@ async function principal() {
         await bt.click();
         await naTela('relatorio');
         await page.waitForTimeout(300);
-        r.relatorio = await page.evaluate(() => ({ titulo: !!document.querySelector('.relatorio .rel-topo h1'), cta: document.querySelectorAll('.relatorio .cta').length,
-          chamada: document.body.innerText.includes('Quer resolver isso junto com a nossa equipe?') }));
+        r.relatorio = await page.evaluate(() => {
+          const convite = document.querySelector('.relatorio .cta');
+          const link = convite && convite.querySelector('a[data-acao="whats"]');
+          return { titulo: !!document.querySelector('.relatorio .rel-topo h1'),
+            whatsapp: link && link.target === '_blank' && link.getAttribute('href'),
+            outrosBotoes: convite && convite.querySelectorAll('button').length };
+        });
       }
       await page.waitForTimeout(desmarcar ? 1000 : 300);
       r.aviso = await page.locator('#avisoEnvio').isVisible();
@@ -1079,11 +1084,13 @@ async function principal() {
   conferir(['Inter', 'Space Grotesk', 'Geist'].every(n => q1.noQuiz.fontes.includes(n)), 'quiz: Inter, Space Grotesk e Geist carregadas de /analise/fontes/ na abertura (' + q1.noQuiz.fontes.join(', ') + ')');
   conferir(q1.caixaMarcada && q1.caixas === 1, 'quiz: uma caixa de aceite só, já marcada (13.4)');
   conferir(q1.fim === 201 && !q1.aviso && q1.telaFinal === '#conversa', 'lead A: POST /api/fim-quiz gravado (' + q1.fim + '), tela da conversa gratuita com o Junior, sem aviso de falha');
-  // v11 (quiz-01-pagina v8): na conversa gratuita, "Sim, eu quero", o clique quero-conversa gravado e o relatório pelo botão, sem o bloco de chamada
+  // v11 (quiz-01-pagina v8): na conversa gratuita, "Sim, eu quero", o clique quero-conversa gravado e o relatório com o convite de WhatsApp
   conferir(q1.clique === 201 && q1.resposta === 'Fechou, Marina. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar.',
     'lead A: "Sim, eu quero" na conversa gratuita, com a resposta do Junior, e o clique quero-conversa gravado (POST /api/evento, ' + q1.clique + ')');
-  conferir(q1.botaoConversa === 'Ver meu diagnóstico →' && q1.relatorio && q1.relatorio.titulo && q1.relatorio.cta === 0 && !q1.relatorio.chamada && q1.telas.length > 0 && q1.telas[q1.telas.length - 1].join(' ') === 'relatorio /analise/',
-    'lead A: "Ver meu diagnóstico" abre o relatório do qualificado em /analise/#relatorio, sem o bloco de chamada (v11)');
+  conferir(q1.botaoConversa === 'Ver meu diagnóstico →' && q1.relatorio && q1.relatorio.titulo &&
+    q1.relatorio.whatsapp === 'https://wa.me/554723981220?text=Oi%2C%20fiz%20o%20diagn%C3%B3stico%20de%20vendas%20da%20Safra%20e%20quero%20conversar.' &&
+    q1.relatorio.outrosBotoes === 0 && q1.telas.length > 0 && q1.telas[q1.telas.length - 1].join(' ') === 'relatorio /analise/',
+    'lead A: "Ver meu diagnóstico" abre o relatório do qualificado em /analise/#relatorio, com o WhatsApp da Safra');
 
   // Lead 2: landing-page-02 pelo botão grande, utm stories, 375, eliminatório, caixa marcada, clique "Tenho interesse"
   const q2 = await fazerQuiz({ landing: '/', busca: '?utm_source=stories&utm_campaign=funil-01', respostas: ELIMINATORIO, pessoa: PESSOA_ELIM, largura: 375, telaFinal: 'relatorio-nao', clique: 'interesse' });

@@ -3,7 +3,7 @@
 <!--
 ---
 id: quiz-01-pagina
-versao: 15
+versao: 16
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -44,6 +44,7 @@ Numeros (v12; #123, pedido 23, 25/11/2026): a tela dos cinco numeros do funil fi
 Cabecalho (v13; pedido do Otavio, 25/11/2026): na abertura, o logo do Safra sai do cabecalho e, no lugar dele, entra a headline "Voce ja pagou pelas suas proximas vendas" (copy v5, secao 2), em texto, nao em imagem. O botao "Fazer a Analise" do cabecalho fica. Nas outras telas, o cabecalho do quiz nao muda. O codigo do logo (a constante e o estilo do logo) saiu junto, porque so o cabecalho o usava.
 Pedido 24 (v14; #124 e #125, 25/11/2026). (1) Relatorio: quem respondeu "Nao" (nao lembra os numeros) ve o funil pelas metas do metodo (FUNIL_METAS, de ficha-de-fatos#metas-por-etapa), dito como metas e nao como numeros dela, com a estimativa dela do comparecimento ao lado (telaRelatorioMetas); o exemplo CENARIOS.chute saiu. Sem empresa, o topo diz "sua empresa", tambem pelo painel "Telas"; "Empresa Exemplo" saiu da pagina. (2) Protecao: o formulario de contato ganha um campo escondido (armadilha, id "site", fora da tela e fora da ordem do Tab) e o pacote do fim leva protecao (armadilha e duracao_s, os segundos desde a abertura da pagina, medidos no navegador); o garcom confere e tira esse bloco antes do banco. Nada fica guardado no navegador. (3) Gratuidade: o fato curto da abertura e "Sempre gratuita" (ficha-de-fatos#analise-gratuidade, #124). (4) O aviso de inicio do quiz (/api/evento) leva tambem utm_medium, utm_content e utm_term, lidos e saneados como no fim. versao_entrega continua 2.
 Respostas do Otavio ao pedido 24 (v15; #126 a #131, 25/11/2026). O painel "Telas" fica escondido no ar (#130): com a meta safra-revisao = desligada, que a montagem do site poe, o painel some e o endereco com #tela nao abre tela nenhuma (comeca sempre na abertura); sem a meta (o arquivo e os testes), tudo como antes. O comentario das pecas da landing-page-02 deixa de citar o logo do Safra (#129; o codigo do logo ja tinha saido na v13). Nada mais mudou; versao_entrega continua 2.
+A partir da v16 (pedido do Junior, 03/12/2026), todo relatório termina com o convite para chamar a equipe no WhatsApp. O link abre em outra aba, com mensagem fixa. Depois da conversa gratuita, só aparece o WhatsApp. Aceite, cálculo e versao_entrega continuam iguais.
 -->
 <title>Análise Estratégica do Sistema de Vendas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1480,20 +1481,24 @@ function quadrosHtml(titulo, q){
 function quadros(k, saudavel){
   return quadrosHtml('O resumo do seu comercial', quadrosDados(k, saudavel, {crm:val('crm'), lembra:val('lembra')}));
 }
-function cta(tipo, saudavel){
+const WHATSAPP_DIAGNOSTICO = 'https://wa.me/554723981220?text=Oi%2C%20fiz%20o%20diagn%C3%B3stico%20de%20vendas%20da%20Safra%20e%20quero%20conversar.';
+function cta(t, saudavel){
+  const convite = '<section class="cta"><p class="secao__olho">próximo passo</p><h2>Quer conversar sobre o seu diagnóstico?</h2>' +
+    '<p>Chame a equipe da Safra no WhatsApp para falar do seu resultado e entender ' + (saudavel ? 'onde investir primeiro' : 'por onde começar') + '.</p>' +
+    '<div class="cta__botoes"><a class="botao" data-acao="whats" href="' + WHATSAPP_DIAGNOSTICO + '" target="_blank" rel="noopener noreferrer" ' +
+    'aria-label="Chamar no WhatsApp (abre em outra aba)">Chamar no WhatsApp <span class="seta" aria-hidden="true">↗</span></a>';
+  if (aposConversa) return convite + '</div></section>';
+
   const agoraNao = '<button type="button" class="discreto" data-acao="agora-nao">Agora não</button>';
-  if (tipo === 'nao') {
-    return '<section class="cta"><p class="secao__olho">próximo passo</p><h2>Quer conversar sobre esse diagnóstico?</h2>' +
-      '<p>Clique se você tem interesse que alguém da nossa equipe chame você para falar mais sobre esse assunto.</p>' +
-      '<div class="cta__botoes"><button type="button" class="botao" data-acao="interesse"' + (R.interesse ? ' disabled' : '') + '>Tenho interesse <span class="seta" aria-hidden="true">→</span></button></div>' + agoraNao +
+  if (t.q === false) {
+    return convite +
+      '<button type="button" class="botao botao--linha" data-acao="interesse"' + (R.interesse ? ' disabled' : '') + '>Tenho interesse <span class="seta" aria-hidden="true">→</span></button></div>' + agoraNao +
       '<p class="cta__nota" id="ctaNota" role="status"' + (R.interesse ? '' : ' hidden') + '>' + (R.interesse ? notaInteresse() : '') + '</p></section>';
   }
   const dias = ['seg 26/10', 'ter 27/10', 'qua 28/10'], horas = ['10:00', '11:30', '14:00', '16:30'];
   const ficha = (g, x) => '<button type="button" data-ficha="' + g + '" data-valor="' + x + '" aria-pressed="' + (R[g] === x) + '">' + x + '</button>';
-  return '<section class="cta"><p class="secao__olho">próximo passo</p><h2>' + (saudavel ? 'Quer crescer junto com a nossa equipe?' : 'Quer resolver isso junto com a nossa equipe?') + '</h2>' +
-    '<p>Numa conversa, a equipe olha esse diagnóstico com você e mostra ' + (saudavel ? 'onde investir primeiro' : 'por onde começar') + '. Escolha como prefere falar.</p>' +
-    '<div class="cta__botoes"><button type="button" class="botao" data-acao="marcar">Quero marcar uma conversa <span class="seta" aria-hidden="true">→</span></button>' +
-    '<button type="button" class="botao botao--linha" data-acao="whats">Chamar no WhatsApp</button></div>' + agoraNao +
+  return convite +
+    '<button type="button" class="botao botao--linha" data-acao="marcar">Quero marcar uma conversa <span class="seta" aria-hidden="true">→</span></button></div>' + agoraNao +
     '<div class="agenda" id="agenda" hidden><p class="agenda__rotulo">Escolha o dia</p><div class="fichas">' + dias.map(d => ficha('dia', d)).join('') + '</div>' +
     '<p class="agenda__rotulo">Escolha o horário (Brasília)</p><div class="fichas">' + horas.map(h => ficha('hora', h)).join('') + '</div>' +
     '<button type="button" class="botao" data-acao="confirmar" id="confirmar"' + (R.dia && R.hora ? '' : ' disabled') + '>Confirmar horário</button></div>' +
@@ -1590,8 +1595,7 @@ function telaRelatorio(t){
       ('<p class="mesa__nota">Conta feita com os seus números, não é promessa. Hoje: ' + k.hoje + (k.hoje === 1 ? ' venda, ' : ' vendas, ') + mil(k.hoje * c.ticket) + ' por mês. Com as etapas na meta: ' + k.naMeta + (k.naMeta === 1 ? ' venda, ' : ' vendas, ') + mil(k.naMeta * c.ticket) + '. Valor médio da venda: R$ ' + num(c.ticket, 0) + '.</p></section>');
   }
 
-  // aberto pelo "Ver meu diagnóstico" da conversa gratuita, sem o bloco de chamada: a pessoa já respondeu na conversa
-  return '<article class="relatorio">' + topo + funil + selos + quadros(k, saudavel) + fracos + mesa + (semChamada ? '' : cta(t.q === false ? 'nao' : 'qualificado', saudavel)) + '</article>';
+  return '<article class="relatorio">' + topo + funil + selos + quadros(k, saudavel) + fracos + mesa + cta(t, saudavel) + '</article>';
 }
 
 // v14 (pedido 24; #125): o relatório de quem respondeu "Não" (e o "Relatório · por estimativa" do painel "Telas"). Mostra o funil pelas
@@ -1649,7 +1653,7 @@ function telaRelatorioMetas(t){
     '<p class="mesa__nota">Sem os cinco números, nenhum valor aparece aqui: um número inventado não ajuda a decidir nada.</p></section>';
 
   return '<article class="relatorio">' + topo + funil + selos + quadrosHtml('O resumo do seu comercial, sem os números', q) + comeco + mesa +
-    (semChamada ? '' : cta(t.q === false ? 'nao' : 'qualificado', false)) + '</article>';
+    cta(t, false) + '</article>';
 }
 
 function telaErro(){
@@ -1906,8 +1910,8 @@ $('#avisoEnvio').addEventListener('click', e => {
 /* ··· Motor do protótipo ··· */
 const palco = $('#palco');
 let atual = null, porFluxo = false, primeira = true;
-// o relatório aberto pelo botão da conversa gratuita vai sem o bloco de chamada (pelo painel "Telas" e nos outros caminhos, com ele)
-let semChamada = false;
+// Depois da conversa gratuita, o relatório só oferece o WhatsApp.
+let aposConversa = false;
 let aba = 'conversa', sinal = false, empurrao = false, selosAntes = new Set(), novosSelos = [], msgSelo = '';
 const timers = [];
 const limparTimers = () => { while (timers.length) clearTimeout(timers.pop()); };
@@ -1922,7 +1926,7 @@ function mostrar(id, o){
   o = o || {};
   const t = tela(id) || TELAS[0];
   const vemDaConversa = !!(atual && tela(atual).chat);
-  atual = t.id; porFluxo = !!o.fluxo; semChamada = !!o.semChamada;
+  atual = t.id; porFluxo = !!o.fluxo; aposConversa = !!o.aposConversa;
   limparTimers();
   $('#avisoSelo').hidden = true;
   // selos novos: só quando a pessoa chega respondendo (não pelo seletor)
@@ -2147,8 +2151,7 @@ palco.addEventListener('click', e => {
       avancar(); break;
     }
     case 'ver-relatorio': mostrar(proximaDe('montando')); break;
-    // o botão da conversa gratuita: o relatório do qualificado, sem o bloco de chamada
-    case 'ver-diagnostico': mostrar('relatorio', {fluxo:true, semChamada:true}); break;
+    case 'ver-diagnostico': mostrar('relatorio', {fluxo:true, aposConversa:true}); break;
     case 'tentar': mostrar('montando', {fluxo:true}); break;
     case 'corrigir-email':
       R.contato.email = R.contato.email.split('@')[0] + '@' + b.dataset.dominio; $('#email').value = R.contato.email; validarContato(); break;
@@ -2160,14 +2163,11 @@ palco.addEventListener('click', e => {
     }
     case 'confirmar':
       nota.textContent = 'Horário reservado: ' + R.dia + ', às ' + R.hora + '. A confirmação chega no seu WhatsApp.'; nota.hidden = false; break;
-    case 'whats':
-      $('#agenda').hidden = true;
-      nota.textContent = 'Abre o nosso WhatsApp com a mensagem pronta: “Oi, fiz o diagnóstico de vendas e quero conversar.” (protótipo: sem link)'; nota.hidden = false; break;
     case 'interesse':
       R.interesse = true; b.disabled = true; nota.textContent = notaInteresse(); nota.hidden = false; break;
     case 'agora-nao': {
       const ag = $('#agenda'); if (ag) ag.hidden = true;
-      nota.textContent = 'Tudo bem. O diagnóstico fica no seu e-mail e no WhatsApp para quando quiser.'; nota.hidden = false; break;
+      nota.textContent = 'Tudo bem. Seu diagnóstico continua aqui na tela.'; nota.hidden = false; break;
     }
   }
 });
