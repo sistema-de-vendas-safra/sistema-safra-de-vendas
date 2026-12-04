@@ -1,6 +1,6 @@
 ---
 id: prototipo-funil-01-aplicar-25
-versao: 7
+versao: 8
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -29,6 +29,8 @@ desatualizado: true
 # APLICAR-25 · as etapas do quiz no banco, sem tirar o quiz do ar
 
 Roteiro para levar ao ar o pedido 25 (prompts/25-etapas-do-quiz.md): saber em que etapa do quiz as pessoas desistem, com a medição no nosso banco, os dois eventos novos no dataLayer (quiz_etapa e quiz_barreira) e a política de privacidade v11, que descreve essa medição.
+
+**Versão 8 (04/12/2026): a parte C feita; o roteiro está concluído.** Respostas do Otávio: a C1 no celular do Otávio (com utm_content celular-otavio): as 15 etapas com equipe = true e as barreiras de nome, e-mail e telefone, vazio, duas rodadas (6 linhas), porque ele tocou duas vezes; a C2 com a conferência do Claude e a recusa medicao · formato; a C3 com a leitura desde 23:13 UTC, 168 aberturas de antes da medição fora da leitura, 2 sessões da equipe e a cota 0; a C4, a variável no ambiente e nenhum segredo de rede de api.cloudflare.com. Pergunta 12: o Otávio aceita a conferência no Chromium como suficiente ("as etapas não dependem do botão, e a barreira é um número secundário"); a barreira no Safari do iPhone fica sem conferência, por decisão dele. Fica aberta só a pergunta 28 (o script de estatística da Cloudflare nas páginas). O merge do pull request #10, pelo Claude, a pedido do Otávio.
 
 **Versão 7 (04/12/2026, 20h35): a C1 sem iPhone.** O Otávio não tem iPhone: faz a C1 no celular dele, com o mesmo link (o utm_content=iphone fica só como a etiqueta da sessão). A conferência no WebKit do Playwright com o perfil de iPhone, que ele pediu no lugar, não rodou: o download do WebKit foi barrado pela rede do ambiente (403 em cdn.playwright.dev e playwright.download.prss.microsoft.com). **A barreira do contato no Safari do iPhone segue sem conferência** (pergunta 12; pendência no log.md). A C2 passa a ter a janela fixa desde 04/12/2026, 23h00 UTC (20h00 de Brasília, antes da publicação), no lugar de "os últimos 60 minutos", para a conferência do Claude não sair da lista; testada, com a C3, num banco com as migrações 001 a 006.
 
@@ -188,6 +190,8 @@ Sem mandar contato: com o Triad CRM ligado, um envio de teste com a caixa marcad
 
 # Parte C · O que você confere
 
+**Feita em 04/12/2026 (respostas do Otávio):** a C1 no celular do Otávio (com utm_content celular-otavio): as 15 etapas com equipe = true e as barreiras de nome, e-mail e telefone, vazio, duas rodadas (6 linhas), porque ele tocou duas vezes; a C2 com a conferência do Claude e a recusa medicao · formato; a C3 com a leitura desde 23:13 UTC, 168 aberturas de antes da medição fora da leitura, 2 sessões da equipe e a cota 0; a C4, a variável no ambiente e nenhum segredo de rede de api.cloudflare.com. A primeira sessão de gente de verdade já entrou na leitura (uma só: nada a concluir).
+
 ## C1 · No seu celular, como aparelho da equipe (você, 5 min)
 
 **Por quê.** O toque no botão desligado foi conferido no Chromium; no Safari do iPhone, só num iPhone (pergunta 12). **Mudou na v7:** o Otávio não tem iPhone; a C1 é no celular dele, com o mesmo link, e o `utm_content=iphone` fica só como a etiqueta da sessão. A barreira no Safari do iPhone segue sem conferência: a conferência no WebKit do Playwright, com o perfil de iPhone, não rodou (o download do WebKit foi barrado pela rede do ambiente (403 em cdn.playwright.dev e playwright.download.prss.microsoft.com)).
@@ -285,6 +289,7 @@ O garçom passa a responder 502 à página, que não espera nem avisa: o quiz se
 - dados/banco/migracoes/006-etapas-do-quiz.sql; dados/banco/conferir.sql v6; dados/banco/ler-funil-do-quiz.sql v1; dados/banco/README.md v8, "As etapas do quiz".
 - entregas/garcom/garcom.mjs v8 e README.md v8; entregas/quizzes/quiz-01/pagina/index.html v17 e README.md v17; entregas/documentos/politica-de-privacidade.md v11; base/ficha-de-fatos.md v9 (prazo-de-guarda-etapas); nucleo/ferramentas/ensaio/ensaio.mjs v18 (seção 12d); nucleo/ferramentas/prototipo/package.json (wrangler 4.171.0).
 - entregas/prototipo-funil-01/APLICAR-24.md v3 (o jeito de publicar e a volta, que este roteiro repete); log.md, entradas de 04/12/2026 (o pedido 25 e as respostas do Otávio, com a versão no ar).
+- Versão 8 (04/12/2026): a parte C feita; a pergunta 12 respondida (o Chromium basta); o roteiro concluído.
 - Versão 7 (04/12/2026, 20h35): a C1 no celular do Otávio, sem iPhone; o WebKit barrado pela rede; a C2 com a janela fixa.
 - Versão 6 (04/12/2026, 20h15): a parte B feita (d7e6f3af), com o achado do Web Analytics da Cloudflare.
 - Versão 5 (04/12/2026): a chave de publicação na variável, sem segredo de rede (pergunta 26), e o A1 feito às 19h51.
