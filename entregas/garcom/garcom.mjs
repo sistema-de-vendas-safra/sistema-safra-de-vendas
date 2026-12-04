@@ -62,6 +62,8 @@
 
 // ··· Listas fechadas (funis/funil-01/funil.md, "Origens e links"; dados/planta/planta.md) ···
 const FUNIS = ['funil-01'];
+import { drainSafraCrm } from './crm-outbox.mjs';
+
 const UTM_ACEITAS = {
   utm_source: ['stories', 'bio', 'reels', 'email', 'whatsapp', 'meta-ads'],  // meta-ads fora da reserva desde a v6 (#121)
   utm_campaign: ['funil-01']
@@ -727,6 +729,10 @@ async function arquivos(request, env) {
 }
 
 export default {
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(drainSafraCrm(env));
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const caminho = url.pathname;
