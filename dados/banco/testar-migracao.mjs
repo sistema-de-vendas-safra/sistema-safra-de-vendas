@@ -1017,8 +1017,8 @@ secao('11. Num banco com a migração 005 (o envio ao Triad CRM): a 006 não mex
       (select relacl::text || relrowsecurity from pg_class where oid = 'public.safra_crm_outbox'::regclass),
       (select string_agg(tgname::text || tgenabled::text, '|' order by tgname) from pg_trigger where tgrelid = 'public.eventos'::regclass and not tgisinternal)) as a`)).rows[0].a;
   const antes5 = await acessos005();
-  // a linha 6 do conferir.sql (service_role pode só isto): a v5 dava false com a 005 no banco ("20 de 21" no Supabase,
-  // 04/12/2026); a v6 aceita as duas funções da fila do CRM. Antes da 006, só as linhas 4, 8 e 22 avisam que ela falta
+  // a linha 6 do conferir.sql (service_role pode só isto): a v5 dava false com a 005 no banco ("20 de 21" num ensaio local da
+  // sessão do painel, numa cópia do banco, 04/12/2026); a v6 aceita as duas funções da fila do CRM. Antes da 006, só as linhas 4, 8 e 22 avisam que ela falta
   const SEIS_COM_A_005 = 'funcao leads_para_planilha, funcao safra_crm_claim, funcao safra_crm_finish';
   const linhasDoConferir = async () => { const s = await dono5(CONFERIR); return s[s.length - 1].rows; };
   const antes6 = await linhasDoConferir();
