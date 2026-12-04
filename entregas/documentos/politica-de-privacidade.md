@@ -1,9 +1,9 @@
 ---
 id: politica-de-privacidade
-versao: 9
+versao: 10
 status: pendente-aprovacao
 aprovado_por:
-  otavio: 2026-11-18
+  otavio: pendente
   junior: pendente
   euclides: pendente
 depende_de:
@@ -12,7 +12,9 @@ depende_de:
   - id: quiz-01-copy
     versao: 3
   - id: quiz-01-pagina
-    versao: 5
+    versao: 17
+  - id: banco-migracao-006
+    versao: 1
   - id: landing-page-02
     versao: 2
   - id: landing-page-01-copy
@@ -60,6 +62,8 @@ Revisão jurídica fica com a empresa que assina a política, fora do sistema (d
 
 **Versão 9 (25/11/2026, #128).** Só esta seção, "Para a equipe": entra a frase pronta sobre o limite de envios por endereço IP (garçom v7, pedido 24), que o Otávio decidiu incluir "na mesma versão em que entrarem os dados da empresa. Deixe a frase pronta." O texto para o lead não mudou, a página publicada não muda e a aprovação do Otávio da versão 8 continua valendo para ele.
 
+**Versão 10 (04/12/2026, pedido 25; respostas do Otávio na mesma data).** A medição das etapas do quiz (quiz-01-pagina v17, migração 006) entra no texto para o lead, na mesma publicação da medição, como o item 7 promete ("Se a medição mudar, esta política muda antes"). O Otávio aprovou a frase proposta desde que ela dissesse o que é medido, que nada se liga a nome, e-mail ou telefone, para que serve, por quanto tempo fica guardado e que o Google Analytics recebe as mesmas etapas de quem aceita os cookies. Mudam: o item 2 (uma frase: as telas, o tempo, os campos recusados e a escolha no aviso); o item 7 (o parágrafo "As etapas do diagnóstico", depois de "A medição que é nossa"); o item 8 (o prazo das etapas). Duas escolhas, nas perguntas da resposta do pedido 25: (1) "não se liga" está escrito como o que a gente faz ("a gente não junta esses registros com o seu nome, o seu e-mail nem o seu WhatsApp"), porque o código da visita passa a ser ligado à pessoa quando ela envia o contato (item 7, frase de antes) e as etapas têm o mesmo código; vale como regra de uso, que nenhuma leitura quebra hoje; (2) o prazo de guarda das etapas não existe na ficha de fatos e fica a definir (recomendação: 14 meses, como o Google Analytics); decidido, vira campo da ficha e o texto passa a citá-lo. aprovado_por do Otávio volta a pendente: ele confere o antes e o depois no APLICAR-25 antes de publicar. Em depende_de, quiz-01-pagina vai a 17 e entra banco-migracao-006 v1; o resto fica, e o documento continua marcado.
+
 **Frase pronta, para a versão em que entrarem os dados da empresa (#128).** Entra no item 10, "Como a gente protege os seus dados", como o segundo item da lista:
 
 > - Para barrar envios automáticos, o serviço que hospeda as nossas páginas, a Cloudflare, usa o endereço IP de quem envia o diagnóstico ou abre o quiz para contar quantos envios saem do mesmo endereço em um minuto. O nosso sistema não guarda esse endereço: ele não vai para o sistema de gestão de contatos nem para a planilha de quem faz o contato.
@@ -97,6 +101,8 @@ Esta política explica, em palavras simples, quais dados a gente pede quando voc
 - dados da sua empresa: ramo, faturamento médio por mês, número de vendedores, quem marca as conversas de venda, valor médio de uma venda, de onde vêm os leads, se usa CRM e o seu cargo;
 - os números do seu funil de vendas, como você lembrar deles, ou uma estimativa se não lembrar;
 - como o seu time trabalha: em quanto tempo o lead recebe o primeiro contato, quantas tentativas vocês fazem e se sobra lead sem contato.
+
+Enquanto você responde, a página registra também quais telas você viu e o tempo entre elas, os campos do contato que o formulário recusou, sem o que você escreveu, e a sua escolha no aviso de cookies (ver item 7).
 
 No fim, para receber o diagnóstico, você informa:
 
@@ -173,6 +179,8 @@ A gente também pode informar dados quando uma lei ou uma ordem de autoridade ex
 
 **A medição que é nossa.** O link pelo qual você chegou leva uma etiqueta de origem e de campanha, e a página cria um código de visita que é esquecido quando você fecha a aba. Esse código só passa a ser ligado a você se você terminar o diagnóstico e enviar o contato. Essa medição não usa cookie, não guarda nada no seu navegador e não depende da sua escolha no aviso.
 
+**As etapas do diagnóstico.** Com esse mesmo código, a página registra quais telas do diagnóstico você viu e o tempo entre elas, contado da abertura da página; quando o formulário do contato recusa um campo, qual foi e por quê (por exemplo, o e-mail em branco), nunca o que você escreveu; e a sua escolha no aviso de cookies. A gente não junta esses registros com o seu nome, o seu e-mail nem o seu WhatsApp: eles ficam guardados à parte, só com o código da visita, e são lidos em números somados. Servem para ver em que ponto o diagnóstico perde gente e para melhorá-lo. Ficam guardados por {{a definir: prazo de guarda das etapas do diagnóstico}}. Se você aceitar a medição no aviso de cookies, o Google Analytics recebe também essas etapas e os campos recusados, sem nada que mostre o que você respondeu, sem o que você escreveu e sem o código da visita.
+
 **O que fica guardado no seu navegador.** Antes de você escolher, nada. Depois, a nossa página guarda só a sua escolha, no armazenamento local do navegador (localStorage), com o nome `safra_cookies_v1` e o valor `aceito` ou `recusado`. Ela serve para o aviso não aparecer de novo e para a página saber se pode carregar a medição do Google e a da Meta. A mesma escolha vale para a página de apresentação e para a do diagnóstico. Se você aceitar, o Google Analytics grava no seu navegador os dois cookies descritos abaixo, e o Pixel da Meta grava os dois dele.
 
 **Se você aceitar.** A página carrega o Google Tag Manager, que carrega a medição, e duas ferramentas de medição: o Google Analytics, do Google, e o Pixel da Meta, da Meta, a empresa do Facebook e do Instagram. O consentimento de anúncio do Google fica sempre negado: a gente não anuncia no Google.
@@ -208,7 +216,7 @@ As letras da página vêm junto com ela, sem pedido a outro serviço. Se a medi�
 
 ### 8. Por quanto tempo os dados ficam guardados
 
-Os dados que você informa no diagnóstico ficam guardados por {{ficha-de-fatos#prazo-de-guarda}}. No fim do prazo, os dados que identificam você deixam de ser guardados: {{a definir: o que se apaga, o que vira anônimo e como fica registrado (#106)}}. Os dados da medição com o Google Analytics, se você aceitar, ficam guardados por {{ficha-de-fatos#prazo-de-guarda-analytics}}. Os relatórios com números somados, que não identificam ninguém, continuam depois desse prazo. Os dados que vão à Meta ficam guardados pelas regras da Meta, e os cookies do Pixel, por até 90 dias no seu navegador.
+Os dados que você informa no diagnóstico ficam guardados por {{ficha-de-fatos#prazo-de-guarda}}. No fim do prazo, os dados que identificam você deixam de ser guardados: {{a definir: o que se apaga, o que vira anônimo e como fica registrado (#106)}}. Os dados da medição com o Google Analytics, se você aceitar, ficam guardados por {{ficha-de-fatos#prazo-de-guarda-analytics}}. Os relatórios com números somados, que não identificam ninguém, continuam depois desse prazo. Os dados que vão à Meta ficam guardados pelas regras da Meta, e os cookies do Pixel, por até 90 dias no seu navegador. Os registros das etapas do diagnóstico (item 7) ficam guardados por {{a definir: prazo de guarda das etapas do diagnóstico}}.
 
 O sistema guarda só os dados listados no item 2. A qualquer momento, você pode pedir para apagar os seus dados antes do fim do prazo (item 9).
 
