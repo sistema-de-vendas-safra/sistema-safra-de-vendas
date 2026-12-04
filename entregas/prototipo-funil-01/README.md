@@ -1,14 +1,14 @@
 ---
 id: prototipo-funil-01
-versao: 23
+versao: 24
 status: rascunho
 aprovado_por:
   otavio: pendente
 depende_de:
   - id: garcom
-    versao: 7
+    versao: 8
   - id: quiz-01-pagina
-    versao: 15
+    versao: 17
   - id: landing-page-02
     versao: 8
   - id: banco-rascunho
@@ -27,6 +27,8 @@ desatualizado: true
 ---
 
 # Protótipo do funil-01 · site de teste
+
+**Versão 24 (04/12/2026, pedido 25; nada publicado).** Entra APLICAR-25.md, o roteiro para pôr no ar as etapas do quiz: a migração 006 no banco, depois o garçom v8 (a porta /api/medicao) e a página do quiz v17 juntos, num deploy só, sem tirar o quiz do ar; a conferência no ar como aparelho da equipe, sem envio de contato; o freio de mão no banco e a volta à versão anterior. O wrangler.toml não muda neste pedido: a medição usa o limitador LIMITE_EVENTO que já existe, com a chave "medicao:" mais o IP, uma contagem à parte da do inicio_quiz. Registro do que o wrangler.toml já tinha mudado sem subir esta versão: em 04/12/2026, o envio ao Triad CRM (commit b184672: a variável SAFRA_CRM_ENABLED e o envio agendado a cada minuto, `crons = ["* * * * *"]`) e a flag de compatibilidade fetch_redirect_error com SAFRA_CRM_ENABLED = "true" (commit a059b24). Essa flag não existe no workerd do wrangler do repositório (4.158.0): o wrangler dev não sobe com ela (o ensaio v18 tira a flag só da cópia temporária); a Cloudflare de agora a conhece. A publicação desses commits não está registrada aqui (APLICAR-25, "Antes de publicar", resposta 2).
 
 **Versão 23 (25/11/2026).** Só registra a publicação de 25/11/2026, 18h29 (72dc8101), pelo APLICAR-24, na tabela "Publicações".
 

@@ -1,0 +1,220 @@
+# 25 · Resposta · as etapas do quiz
+
+Feito em 04/12/2026, no Claude Code online, sobre a main do GitHub em 3337a42 (o seu commit da página v16, com o convite de WhatsApp), no branch claude/sleepy-sagan-mgaosk, com um pull request para você fazer o merge (CLAUDE.md, regra 7). **Nada publicado; o site no ar não foi aberto; nenhum pedido ao banco de verdade.** Nenhuma chave, nenhum dado pessoal, nada em fontes/. A publicação é pelo roteiro entregas/prototipo-funil-01/APLICAR-25.md, depois das suas respostas às perguntas 1 e 2 (no fim deste arquivo).
+
+## 1. O que já existia
+
+Nada que meça as telas. A tabela eventos grava a visita, o início do quiz (inicio_quiz), o fim (fim_quiz) e o clique no fim (interesse_pos_relatorio), e os tipos do SDR. O tipo **perda** é do SDR: é a venda perdida ("perdido é quem falou não", dados/planta/planta.md), sempre ligada a uma pessoa e com o estado perdido (esquema.sql); não serve para quem desiste no meio do quiz, que não tem pessoa. Por isso a medição nova tem tabelas próprias, sem pessoa, ao lado de eventos, e não mexe em nenhum tipo de evento que já existe.
+
+## 2. A lista das etapas, para ler o funil
+
+A abertura é o inicio_quiz que já existe (ordem 0). Da ordem 1 em diante, cada tela vista, uma vez por sessão. Os identificadores são fixos (mudar um quebraria a leitura de antes) e são os mesmos no banco e no dataLayer (etapa_id).
+
+| Ordem | Identificador | Tela | Observação |
+|---|---|---|---|
+| 0 | (inicio_quiz) | Abertura | O evento que já existe; conta as aberturas |
+| 1 | nome | Como quer ser chamado | |
+| 2 | ramo | Ramo | |
+| 3 | faturamento | Faturamento | |
+| 4 | vendedores | Vendedores | |
+| 5 | quem_marca | Quem marca a conversa | |
+| 6 | valor_medio | Valor médio da venda | |
+| 7 | origem | Origem dos leads | |
+| 8 | crm | CRM | |
+| 9 | cargo | Cargo | |
+| 10 | lembra | Lembra dos números? | |
+| 11 | numeros | Os cinco números | Quem respondeu "Sim" |
+| 11 | chute | O chute do comparecimento | Quem respondeu "Não"; cada pessoa vê uma das duas (pergunta 4) |
+| 12 | causa | Primeiro contato | |
+| 13 | causa2 | Tentativas | |
+| 14 | causa3 | Lead sem contato | |
+| 15 | contato | Contato (nome, e-mail, WhatsApp) | Onde ficam as barreiras |
+| 16 | montando | Montando o diagnóstico | Só depois do envio do contato |
+| 17 | conversa | Conversa gratuita com o Junior | Só quem se qualifica com alguma etapa abaixo da meta; os outros vão do 16 ao 18 |
+| 18 | relatorio | Relatório | Qualquer um dos cinco relatórios; é o fim |
+
+A tela de erro (falha no envio) não é etapa (pergunta 5). A mesma lista está no banco (tabela etapas_do_quiz, migração 006) e em dados/banco/README.md, "As etapas do quiz".
+
+**Como ler.** "Chegaram" numa etapa são as sessões que viram a tela; "pararam aqui" são as que viram a tela e nenhuma depois. A queda de uma etapa para a seguinte é onde as pessoas desistem. Hoje, 3 leads em 145 aberturas: a leitura vai mostrar se a perda está nas perguntas (1 a 14), na tela do contato (15, com as barreiras dizendo qual campo trava) ou antes da primeira pergunta (ordem 0 para 1).
+
+## 3. O que foi feito
+
+| Peça | O que mudou | Teste |
+|---|---|---|
+| **Banco** · migração 006 (dados/banco/migracoes/006-etapas-do-quiz.sql) | A lista das 19 etapas; três tabelas sem dado pessoal: **etapas_vistas** (uma linha por sessão e etapa, chave id_sessao + etapa: voltar uma tela não duplica), **barreiras_contato** (campo e motivo, até 30 por sessão) e **escolhas_cookies** (uma por sessão); a cota do dia (medicao_cota); a porta **registrar_medicao** (SECURITY DEFINER, só a chave publicável executa, confere tudo de novo); as visões **funil_do_quiz**, **aceite_dos_cookies** e **barreiras_do_contato**, e as funções *_desde, que deixam de fora as sessões da equipe; a porta 'medicao' na contagem das recusas. Só cria; nada de antes muda. conferir.sql v6 (22 de 22) e a consulta pronta dados/banco/ler-funil-do-quiz.sql | dados/banco/testar-migracao.mjs: **208 de 208** (a 006 duas vezes sobre os dados, 22 de 22, permissões, a porta, as leituras) |
+| **Garçom** v8 (entregas/garcom/) | POST **/api/medicao**: corpo de até 1 KB; um pacote `{medicao: {...}}` com tipo etapa, barreira ou cookies; só os campos de cada tipo; etapa da lista fechada e com a ordem dela; sessão no formato `sessao-` mais até 60 letras minúsculas, números e hífen; segundos inteiros; campo, motivo e escolha de listas fechadas; nenhum campo de pessoa, de resposta ou de faturamento; utm saneadas como no inicio_quiz. Limite por IP com a chave "medicao:" mais o IP, à parte do inicio_quiz. As outras portas não mudam | entregas/garcom/teste/testar-garcom.mjs: **569 de 569** (a lista lida da migração, 42 pacotes recusados, um a um, com o motivo contado, o limite à parte, o banco recusando e fora do ar) |
+| **Página do quiz** v17 | Cada tela vista vai ao garçom uma vez por sessão (o lápis de corrigir não manda de novo); cada toque no "Ver meu diagnóstico" desligado manda os campos que barraram, com o motivo, nunca o valor; a primeira escolha no aviso de cookies. Dispara e esquece: fetch com keepalive, sem esperar resposta, falha em silêncio, tudo em try/catch; nada guardado no navegador. No dataLayer, **quiz_etapa** e **quiz_barreira** (seção 5). Com o cookie svs_equipe=1, tudo o que vai ao banco leva equipe: true | nucleo/ferramentas/prints/testar-quiz-01.js: **940 de 940** (seção v17, E1 a E8: o caminho inteiro, voltar uma tela, um toque, os cookies nos dois sentidos, a equipe, o garçom pendurado, cortado e com 503 sem travar a tela, a página aberta do arquivo, o painel "Telas") |
+| **Ensaio** v18 | A 006 entra depois da 004; seção **12d**, de ponta a ponta (seção 4) | nucleo/ferramentas/ensaio/ensaio.mjs: **368 de 368** (eram 330), em 290 segundos, saída 0 |
+| **Registro** | medicao.json (eventos_do_datalayer, com os três de antes e os dois novos, e o cookie da equipe) e conexoes.md (linha do Google Tag Manager) | |
+
+## 4. O teste de ponta a ponta
+
+No ensaio (nucleo/ferramentas/ensaio/ensaio.mjs, seção 12d), com o banco, o garçom no wrangler dev e o navegador, tudo na máquina: o lead de teste **TESTE Etapas Ensaio** (etapas.ensaio@teste.invalid) entra pela landing com `utm_source=meta-ads&utm_campaign=funil-01&utm_medium=cpc&utm_content=criativo-07&utm_term=donos_de_agencia`, clica "Aceitar" no aviso do quiz, responde tudo, tenta enviar o contato sem e-mail e depois com o e-mail sem o fim do domínio (as duas tentativas barradas), corrige, envia, responde "Sim, eu quero" na conversa e abre o relatório. Junto, um aparelho da equipe (svs_equipe=1) que recusa os cookies e para no faturamento, e alguém no celular que toca no botão com tudo vazio e desiste no contato.
+
+O que saiu no console:
+
+```
+o lead de teste (TESTE Etapas Ensaio, etapas.ensaio@teste.invalid), sessão sessao-mx9fq8xo-0a38qqx1, da landing com utm_source=meta-ads&utm_campaign=funil-01&utm_medium=cpc&utm_content=criativo-07&utm_term=donos_de_agencia:
+  pushes no dataLayer, na ordem (os três avisos de antes e os dois novos), com os valores:
+    {"event":"quiz_etapa","etapa_id":"nome","etapa_ordem":1,"segundos_desde_inicio":0}
+    {"event":"quiz_iniciado"}
+    {"event":"quiz_etapa","etapa_id":"ramo","etapa_ordem":2,"segundos_desde_inicio":0}
+    {"event":"quiz_etapa","etapa_id":"faturamento","etapa_ordem":3,"segundos_desde_inicio":0}
+    {"event":"quiz_etapa","etapa_id":"vendedores","etapa_ordem":4,"segundos_desde_inicio":1}
+    {"event":"quiz_etapa","etapa_id":"quem_marca","etapa_ordem":5,"segundos_desde_inicio":1}
+    {"event":"quiz_etapa","etapa_id":"valor_medio","etapa_ordem":6,"segundos_desde_inicio":2}
+    {"event":"quiz_etapa","etapa_id":"origem","etapa_ordem":7,"segundos_desde_inicio":2}
+    {"event":"quiz_etapa","etapa_id":"crm","etapa_ordem":8,"segundos_desde_inicio":2}
+    {"event":"quiz_etapa","etapa_id":"cargo","etapa_ordem":9,"segundos_desde_inicio":2}
+    {"event":"quiz_etapa","etapa_id":"lembra","etapa_ordem":10,"segundos_desde_inicio":3}
+    {"event":"quiz_etapa","etapa_id":"numeros","etapa_ordem":11,"segundos_desde_inicio":3}
+    {"event":"quiz_etapa","etapa_id":"causa","etapa_ordem":12,"segundos_desde_inicio":3}
+    {"event":"quiz_etapa","etapa_id":"causa2","etapa_ordem":13,"segundos_desde_inicio":4}
+    {"event":"quiz_etapa","etapa_id":"causa3","etapa_ordem":14,"segundos_desde_inicio":4}
+    {"event":"quiz_etapa","etapa_id":"contato","etapa_ordem":15,"segundos_desde_inicio":4}
+    {"event":"quiz_barreira","campo":"email","motivo":"vazio"}
+    {"event":"quiz_barreira","campo":"email","motivo":"formato"}
+    {"event":"quiz_etapa","etapa_id":"montando","etapa_ordem":16,"segundos_desde_inicio":21}
+    {"event":"quiz_enviado","id_lead":"lead-1796416064658-snpf40tk"}
+    {"event":"quiz_qualificado","id_qualificado":"qualificado-1796416064658-l190v5se"}
+    {"event":"quiz_etapa","etapa_id":"conversa","etapa_ordem":17,"segundos_desde_inicio":25}
+    {"event":"quiz_etapa","etapa_id":"relatorio","etapa_ordem":18,"segundos_desde_inicio":26}
+  etapas gravadas no banco (public.etapas_vistas: ordem, etapa, segundos desde a abertura, as cinco utm, equipe):
+     1 nome           0 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+     2 ramo           0 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+     3 faturamento    0 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+     4 vendedores     1 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+     5 quem_marca     1 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+     6 valor_medio    2 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+     7 origem         2 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+     8 crm            2 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+     9 cargo          2 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+    10 lembra         3 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+    11 numeros        3 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+    12 causa          3 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+    13 causa2         4 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+    14 causa3         4 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+    15 contato        4 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+    16 montando      21 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+    17 conversa      25 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+    18 relatorio     26 s · meta-ads, funil-01, cpc, criativo-07, donos_de_agencia · equipe false
+  barreiras do contato (public.barreiras_contato): email · vazio; email · formato
+  escolha no aviso de cookies (public.escolhas_cookies): aceitou
+
+aparelho da equipe, sessão sessao-mx9fquyk-2gkg1b0t: nome (equipe true), ramo (equipe true), faturamento (equipe true); cookies recusou (equipe true); pushes {"event":"quiz_etapa","etapa_id":"nome","etapa_ordem":1,"segundos_desde_inicio":0} {"event":"quiz_etapa","etapa_id":"ramo","etapa_ordem":2,"segundos_desde_inicio":0} {"event":"quiz_etapa","etapa_id":"faturamento","etapa_ordem":3,"segundos_desde_inicio":0}
+quem desistiu no contato, sessão sessao-mx9fqw06-8jixogtj: 15 etapas (a última, contato); barreiras email:vazio, telefone:vazio; escolhas de cookies 0
+colunas da medição: barreiras_contato:id_barreira,id_sessao,campo,motivo,equipe,gravado_em | escolhas_cookies:id_sessao,escolha,equipe,gravado_em | etapas_vistas:id_sessao,etapa,ordem,segundos,utm_source,utm_campaign,utm_medium,utm_content,utm_term,equipe,gravado_em
+
+a consulta pronta (dados/banco/ler-funil-do-quiz.sql), como sai no editor SQL; do funil, só a quebra total e a do utm_term donos_de_agencia:
+    tabela | quebra | utm_term | utm_content | ordem | item | sessoes | pararam_aqui | tentativas | pct
+    0 · periodo | total | (todos) | (todos) | 1 | leitura desde 2026-12-04 20:23 UTC (pedido: 2026-12-03 12:40 UTC; primeira etapa gravada: 2026-12-04 20:23 UTC) |  |  |  | 
+    0 · periodo | total | (todos) | (todos) | 2 | aberturas do quiz de antes da medição por etapa (fora da leitura) | 0 |  |  | 
+    0 · periodo | total | (todos) | (todos) | 3 | sessões de aparelhos da equipe (fora da leitura) | 1 |  |  | 
+    0 · periodo | total | (todos) | (todos) | 4 | chamadas da medição descartadas pela cota do dia |  |  | 0 | 
+    1 · funil | total | (todos) | (todos) | 0 | abertura | 29 | 22 |  | 100.0% das aberturas
+    1 · funil | total | (todos) | (todos) | 1 | nome | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 2 | ramo | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 3 | faturamento | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 4 | vendedores | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 5 | quem_marca | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 6 | valor_medio | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 7 | origem | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 8 | crm | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 9 | cargo | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 10 | lembra | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 11 | numeros | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 12 | causa | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 13 | causa2 | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 14 | causa3 | 7 | 0 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 15 | contato | 7 | 1 |  | 24.1% das aberturas
+    1 · funil | total | (todos) | (todos) | 16 | montando | 6 | 0 |  | 20.7% das aberturas
+    1 · funil | total | (todos) | (todos) | 17 | conversa | 2 | 0 |  | 6.9% das aberturas
+    1 · funil | total | (todos) | (todos) | 18 | relatorio | 6 | 6 |  | 20.7% das aberturas
+    1 · funil | utm_term | donos_de_agencia | (todos) | 0 | abertura | 2 | 0 |  | 100.0% das aberturas
+    1 · funil | utm_term | donos_de_agencia | (todos) | 1 | nome | 2 | 0 |  | 100.0% das aberturas
+    (... as etapas 2 a 14 de donos_de_agencia, todas com 2 sessões e 0 paradas ...)
+    1 · funil | utm_term | donos_de_agencia | (todos) | 15 | contato | 2 | 1 |  | 100.0% das aberturas
+    1 · funil | utm_term | donos_de_agencia | (todos) | 16 | montando | 1 | 0 |  | 50.0% das aberturas
+    1 · funil | utm_term | donos_de_agencia | (todos) | 17 | conversa | 1 | 0 |  | 50.0% das aberturas
+    1 · funil | utm_term | donos_de_agencia | (todos) | 18 | relatorio | 1 | 1 |  | 50.0% das aberturas
+    2 · cookies | total | (todos) | (todos) | 1 | aceitou | 1 |  |  | 3.4% das aberturas
+    2 · cookies | total | (todos) | (todos) | 2 | recusou | 3 |  |  | 10.3% das aberturas
+    2 · cookies | total | (todos) | (todos) | 3 | sem escolha registrada | 25 |  |  | 86.2% das aberturas
+    2 · cookies | total | (todos) | (todos) | 4 | taxa de aceite | 1 |  |  | 25.0% de quem escolheu
+    3 · barreiras | total | (todos) | (todos) | 1 | email · formato | 1 | 0 | 1 | 14.3% de quem chegou ao contato
+    3 · barreiras | total | (todos) | (todos) | 2 | email · vazio | 2 | 1 | 2 | 28.6% de quem chegou ao contato
+    3 · barreiras | total | (todos) | (todos) | 3 | email · (todos) | 2 | 1 | 3 | 28.6% de quem chegou ao contato
+    3 · barreiras | total | (todos) | (todos) | 4 | telefone · vazio | 1 | 1 | 1 | 14.3% de quem chegou ao contato
+    3 · barreiras | total | (todos) | (todos) | 5 | telefone · (todos) | 1 | 1 | 1 | 14.3% de quem chegou ao contato
+    3 · barreiras | total | (todos) | (todos) | 6 | (todos) · (todos) | 2 | 1 | 4 | 28.6% de quem chegou ao contato
+```
+
+As 18 conferências da seção 12d passaram (o ensaio inteiro: 368 de 368). Na consulta pronta, as 29 aberturas são de todo o ensaio: 7 sessões passaram pelas etapas (as cinco pessoas da seção 6, o lead de teste e quem desistiu no contato), a da equipe ficou de fora, e as outras 22 são de outras seções, que abrem o quiz e não passam da abertura. O último teste da seção, o do limite: 60 pedidos do mesmo IP no minuto passam, o 61º leva 429 (contado em recusas, medicao/limite), e no mesmo minuto o /api/evento desse IP continua passando: a medição não gasta a vez do inicio_quiz.
+
+## 5. O Google Analytics (o adendo)
+
+- `{event: "quiz_etapa", etapa_id, etapa_ordem, segundos_desde_inicio}`, no mesmo momento em que a etapa vai ao banco, com os mesmos valores, uma vez por etapa por sessão.
+- `{event: "quiz_barreira", campo, motivo}`, a cada tentativa barrada, **um push por campo que barrou** (pergunta 10). Campos: nome, email, telefone. Motivos: vazio, curto (nome), formato (email e telefone), incompleto (telefone).
+- Valores em minúsculas, sem acento, sem espaço, até 40 caracteres (o teste confere cada um). Nunca a sessão, resposta, nome, e-mail, telefone, empresa ou faturamento. O push acontece sempre; o Tag Manager só carrega depois do "Aceitar" e decide o que sai. Nada de gtag, nenhuma tag nova, nenhuma mudança no contêiner. A marca da equipe vai só ao banco.
+- Os três avisos de antes (quiz_iniciado, quiz_enviado, quiz_qualificado) não mudaram: o teste do quiz e o ensaio conferem que saem iguais, uma vez cada.
+
+## 6. O abuso, com o limitador por IP sem funcionar (P1-9)
+
+**Quanto abre.** Sem o limite por IP, quem quiser pode mandar à /api/medicao quantos pedidos quiser, de uma máquina só. É a mesma exposição que já existe hoje na /api/evento (cada inicio_quiz falso vira uma linha em eventos, sem teto nenhum), e a medição não aumenta o risco do que já está no ar: ela não chega perto de pessoas, eventos, leads, planilha ou CRM.
+
+**Como fica segurado, sem o limitador:**
+
+1. **Nada livre entra.** Corpo de até 1 KB; só os campos de cada tipo; etapa, campo, motivo e escolha de listas fechadas; a ordem tem de ser a da lista; a sessão, no formato da página; nenhum texto livre além das três utm, saneadas como no inicio_quiz. O banco confere tudo de novo (registrar_medicao), mesmo que o garçom deixe passar. O pior que entra é uma sessão inventada com etapas da lista.
+2. **Teto por sessão.** No máximo 19 linhas de etapa (a chave não deixa repetir), 1 de cookies e 30 de barreiras por sessão.
+3. **Teto por dia: a cota.** No máximo **20.000** gravações por dia (horário de Brasília), somando os três tipos. Passou disso, o banco aceita sem gravar e conta as descartadas, que aparecem na consulta pronta ("chamadas da medição descartadas pela cota do dia"). No pior caso, cerca de 4 MB por dia, muito longe do espaço do banco. O movimento de hoje (cerca de 120 aberturas por dia, até umas 20 gravações por sessão) dá perto de 2.500 por dia: a cota tem folga de umas oito vezes (pergunta 6).
+4. **O quiz não sente.** A página não espera a medição: se a porta estiver cheia, lenta ou fora do ar, a pessoa segue igual. inicio_quiz, fim_quiz e o clique não passam pela cota.
+5. **O freio de mão.** Uma linha no SQL Editor (`revoke execute on function public.registrar_medicao(jsonb) from anon;`) para toda gravação da medição na hora, sem publicar nada (APLICAR-25, "Como voltar atrás").
+
+**O que o abuso ainda consegue:** encher a cota do dia com sessões falsas (aí a medição de verdade daquele dia para, e a consulta pronta mostra quantas foram descartadas) ou pôr sessões falsas no funil (elas entram como aberturas com etapas). As duas coisas ficam visíveis na consulta pronta, e o freio de mão resolve na hora. Quando o limitador por IP voltar a funcionar (P1-9), a medição já tem a contagem dela (60 por minuto por IP, à parte do inicio_quiz), testada no wrangler dev.
+
+## 7. A política de privacidade
+
+**Precisa de uma linha, sim.** O item 7 diz que a medição que é nossa usa a etiqueta do link e um código de visita, e termina com "Se a medição mudar, esta política muda antes." A medição muda: passa a registrar, com o mesmo código, as telas vistas, os segundos, as tentativas barradas e a escolha no aviso. Para quem envia o contato, o código liga isso à pessoa (o que a política já diz do código). O texto não foi mexido. Proposta, para você aprovar ou ajustar (no item 7, "A medição que é nossa", depois da frase que já existe):
+
+> Com o mesmo código de visita, a página do diagnóstico registra quais telas você viu e quanto tempo depois de abrir a página, quando o botão de enviar o contato foi tocado com um campo vazio ou fora do formato (só qual campo e por quê, nunca o que você escreveu) e a sua escolha no aviso de cookies. Serve para a gente saber em que ponto as pessoas param e melhorar o diagnóstico.
+
+E uma segunda, só para quando você ligar no Tag Manager o envio de quiz_etapa e quiz_barreira ao Google Analytics (no item 7, na lista do que o Google Analytics coleta):
+
+> **Os passos do diagnóstico:** cada tela que você vê, com a ordem dela e quanto tempo depois de abrir a página, e quando um campo do contato não foi aceito, com o campo e o motivo. Nunca as suas respostas, o que você escreveu nem o código da visita.
+
+A frase "Essa medição não usa cookie, não guarda nada no seu navegador e não depende da sua escolha no aviso" continua verdadeira para quem responde: a página só lê o cookie svs_equipe, que existe nos aparelhos da equipe. A política está com o Júnior e o Euclides pendentes; a mudança é de sentido, e eles voltariam a ver.
+
+## Perguntas para o Otávio
+
+1. **A política antes de publicar.** Dúvida: a política diz "Se a medição mudar, esta política muda antes", e você pediu para não mudar o texto sem aprovar. Feito: o texto não mudou; a frase proposta está na seção 7; o APLICAR-25 só publica depois da sua resposta. Recomendação: aprovar a primeira frase e publicar a política v10 junto (a segunda, só quando o Google Analytics receber os eventos). Se decidir publicar a medição antes, o roteiro segue sem o passo da política, e a política fica atrás do que o site faz até a próxima publicação.
+2. **O que está no ar.** Dúvida: os seus commits de 04/12/2026 (página v16 com o WhatsApp; o envio ao Triad CRM, com a migração 005, o envio agendado a cada minuto e SAFRA_CRM_ENABLED = "true"; a flag fetch_redirect_error) não registram publicação no repositório (log.md e o README do protótipo param na 72dc8101, de 25/11). Feito: o APLICAR-25 anota a versão do ar e, se /analise/ não disser `versao: 16`, para e pergunta, porque a publicação sai da main e ligaria junto o envio ao CRM. Recomendação: me diga se a v16 e o CRM estão no ar e com qual Version ID, que eu registro no log e no README do protótipo. Se não estiverem, decidir se sobem juntos com esta.
+3. **A flag fetch_redirect_error e o wrangler do repositório.** Dúvida: a flag do seu commit a059b24 não existe no workerd do wrangler 4.158.0 do repositório (1.20261104.1); existe no da Cloudflare de agora (1.20261202.1, conferido no pacote publicado, sem rodar). Com ela, o wrangler dev não sobe e o ensaio caía no contorno, com falhas em série que não eram do pedido 25. Feito: o ensaio tira a flag só da cópia temporária da configuração, e só quando o workerd daqui não a conhece (a saída avisa); o wrangler.toml não mudou. Recomendação: subir o wrangler do repositório para o mais novo (4.171.0) num pedido próprio, com os testes de novo. Se a publicação parar com "No such compatibility flag", nada muda no ar e eu pergunto antes de mexer.
+4. **numeros e chute contam a resposta do "lembra".** Dúvida: a tela vista diz, sozinha, se a pessoa lembra dos números (numeros) ou não (chute), e isso vai ao Google como etapa_id; o adendo pede o mesmo identificador do banco e nunca valor de resposta. Feito: duas etapas, com a mesma ordem (11), porque a tela dos cinco números obrigatórios é uma suspeita forte de desistência e só separando dá para ver. Recomendação: manter. Se preferir que nada indique a resposta no Google, as duas viram uma só (por exemplo, numeros para as duas): muda a migração, o garçom, a página e os testes, sem mexer no resto.
+5. **A tela de erro não é etapa.** Feito: a falha no envio não conta como tela (ela já some na contagem das recusas e no aviso "Tentar de novo"); quem vê a falha e desiste aparece como quem parou no contato. Recomendação: manter. Se quiser contar, entra como etapa 15 bis, com identificador próprio.
+6. **A cota de 20.000 por dia.** Feito: o teto foi escolhido com folga de umas oito vezes sobre o movimento de hoje. Recomendação: rever quando o investimento nos anúncios subir; a consulta pronta mostra se algo foi descartado. Mudar é uma linha na função (c_limite_do_dia), por migração nova.
+7. **A escolha de cookies só no aviso do quiz.** Feito: só a escolha feita no aviso da página do quiz, na sessão, é gravada. Quem escolheu na landing ou numa visita anterior não vê o aviso e aparece como "sem escolha registrada"; a taxa de aceite é de quem escolheu no quiz. Como os anúncios vão direto ao /analise/, quase todo mundo vê o aviso no quiz. Recomendação: manter. Se quiser a escolha da landing também, a landing passa a mandar, e é pedido novo.
+8. **Sessões da equipe que só abrem o quiz.** Feito: o inicio_quiz não mudou (regra do pedido), então não leva a marca da equipe; quem da equipe abre e não passa da abertura conta como uma abertura qualquer. Recomendação: aceitar; é pouco. Se incomodar, a marca entra no inicio_quiz, o que muda um evento que existe (precisa da sua autorização).
+9. **O limitador reaproveitado.** Feito: a medição usa o LIMITE_EVENTO (60 por minuto por IP) que já existe, com a chave "medicao:" mais o IP, para não gastar a vez do inicio_quiz; o wrangler.toml não mudou. Recomendação: manter. Se preferir um limitador próprio, é um bloco a mais no wrangler.toml.
+10. **Um quiz_barreira por campo.** Dúvida: o adendo mostra um campo por push; numa tentativa podem barrar até três campos. Feito: um push por campo que barrou, na mesma tentativa (e uma linha por campo no banco). Recomendação: manter; no Google, as tentativas se contam pelos pushes do mesmo instante. Se preferir um push por tentativa, os campos teriam de ir juntos num valor só.
+11. **Recarregar a página.** Feito: o "uma vez por sessão" fica na memória da aba (nada guardado no navegador, pela regra da política). Quem recarrega o quiz com o mesmo código no endereço refaz o caminho: o banco não duplica (a chave segura), mas o dataLayer recebe quiz_etapa de novo. Recomendação: aceitar; no Google, a contagem por usuário resolve. A outra saída guardaria algo no navegador, o que a política diz que não acontece.
+12. **Barreira no iPhone.** Feito: o toque no botão desligado foi conferido no Chromium (mouse e toque). No Safari do iPhone, não deu para conferir daqui. Recomendação: no passo 6 do APLICAR-25, se puder, tocar uma vez no botão desligado pelo seu iPhone, como aparelho da equipe, e ver a linha em barreiras_contato com equipe = true.
+13. **A limpeza não tira a medição dos testes.** Feito: a limpeza v2 tira pessoas e eventos de teste; as linhas da medição não têm pessoa e ficam. A conferência no ar é feita como aparelho da equipe, que a leitura do funil deixa de fora. Recomendação: manter. Se quiser apagar, uma linha por sessão de teste, só com o seu pedido.
+14. **A 005 fora do registro.** Dúvida: a migração 005 (Triad CRM) não está no log.md nem no README do banco, e não pode rodar duas vezes. Feito: nada mexido nela; o conferir.sql v6 aceita as duas funções que ela abre para a chave secreta; o APLICAR-25 avisa para não rodar a 004 nem a 005 de novo. Recomendação: registrar a 005 (quando rodou, com que resultado), que eu faço com a sua resposta.
+15. **Os três avisos de antes não estavam registrados.** Feito: quiz_iniciado, quiz_enviado e quiz_qualificado entraram no medicao.json e no conexoes.md junto dos dois novos, como estão no código. Recomendação: conferir que é isso que o Tag Manager espera.
+16. **O teste do quiz falhava desde a v16.** Feito: a única falha da v16 ("sobrou: WHATS") era do teste, que procurava o pedaço WHATS no arquivo e achou a constante nova WHATSAPP_DIAGNOSTICO; agora ele procura só a palavra inteira. Nada da página mudou por isso.
+17. **Os primeiros minutos depois de publicar.** Feito: a leitura começa na primeira etapa gravada. Quem estiver com a v16 aberta na hora da troca e abrir o quiz depois disso aparece como quem parou na abertura. Recomendação: ler o funil a partir do dia seguinte à publicação, ou trocar a data da linha desde.
+18. **Prints e Chromium nesta máquina.** Feito: os testes regravam os prints; foram restaurados e nenhum print entrou nos commits. Para o teste do quiz rodar no Linux da nuvem, um atalho para o Chromium foi criado fora do repositório (o print.js procura o do Mac). Nada disso fica no repositório.
+19. **A palavra "faturamento" no quiz_etapa.** Dúvida: o adendo diz para nunca mandar faturamento ao dataLayer, e a etapa 3 se chama faturamento (etapa_id "faturamento"). Feito: o push leva só o nome fixo da tela, que diz que a pessoa viu a pergunta, nunca a faixa escolhida; o ensaio confere que nenhum push leva R$, valor de resposta, e-mail ou sessão. Recomendação: manter, porque o nome da tela não é o faturamento de ninguém. Se preferir que a palavra nem apareça no Google Analytics, troco o id da etapa (por exemplo, "receita") no banco, no garçom e na página, numa versão nova, antes de publicar.
+
+## Commits (no branch claude/sleepy-sagan-mgaosk)
+
+| Commit | O que leva |
+|---|---|
+| 753e8af · 25.1 | Banco: a migração 006, o conferir.sql v6, a consulta pronta (ler-funil-do-quiz.sql v1), o teste da migração (208 de 208) e o README do banco v8 |
+| 46dd91f · 25.2 | Garçom v8: a porta /api/medicao e os testes dela (569 de 569) |
+| b3d2e2b · 25.3 | Quiz v17: as etapas vistas, as barreiras do contato, a escolha dos cookies, quiz_etapa e quiz_barreira no dataLayer; o teste do quiz (940 de 940) |
+| d8f0001 · 25.4 | Os eventos do dataLayer registrados em medicao.json e conexoes.md |
+| d28823d · 25.5 | Ensaio v18: a 006, a porta da medição e a seção 12d de ponta a ponta (368 de 368) |
+| 25.6 (o último do branch) | Este arquivo e o pedido 25 em prompts/, o APLICAR-25, o README do protótipo v24, o log.md e o index.md |
+
+Nada foi publicado: o site, o garçom e o banco no ar continuam como estavam. A main só muda com o seu merge do pull request (passo 1 do APLICAR-25).
