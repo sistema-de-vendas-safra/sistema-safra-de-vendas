@@ -1,4 +1,4 @@
-// Teste local do garçom v7 · não toca nenhum serviço real
+// Teste local do garçom v8 · não toca nenhum serviço real
 // Rodar da raiz do repositório:  node entregas/garcom/teste/testar-garcom.mjs
 //
 // Importa o handler de entregas/garcom/garcom.mjs e o chama nas quatro partes do Worker:
@@ -16,11 +16,13 @@
 // Leads de teste com nome começando por TESTE e e-mail @teste.invalid (decisão #102).
 // v7 (pedido 24): a proteção do fim do quiz (o bloco protecao: armadilha e tempo mínimo), o limite de pedidos por IP
 // (limitadores falsos no env) e a contagem das recusas (registrar_recusa, conferida à parte das gravações), seção 26.
+// v8 (pedido 25): a porta da medição do quiz, POST /api/medicao (a etapa vista, a barreira do contato e a escolha nos
+// cookies), seção 29. A lista das etapas é lida da migração 006, para o garçom e o banco nunca divergirem.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import garcom, { comCharset, caminhoNovo, contarRecusa } from '../garcom.mjs';
+import garcom, { comCharset, caminhoNovo, contarRecusa, conferirMedicao, sanearMedicao } from '../garcom.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = join(aqui, '..', '..', '..');
@@ -854,14 +856,178 @@ async function seguir(inicio, env = ENV_V5) {
   marcar(!!ge[0] && !['utm_medium', 'utm_content', 'utm_term'].some(k => k in ge[0].corpo.pacote.evento), 'sem as três, o pacote vai como antes (o banco grava vazio)');
 }
 
+// ════════ v8 (pedido 25): a porta da medição do quiz ════════
+let gravacaoMedicao = null;
+
+// 29. POST /api/medicao: a etapa vista, a barreira do contato e a escolha nos cookies, sem dado de pessoa
+{
+  const ultimaRecusa = () => recusasContadas.length === 1 ? recusasContadas[0].corpo : null;
+  const contada = motivo => { const c = ultimaRecusa(); return !!c && c.porta === 'medicao' && c.motivo === motivo && Object.keys(c).join() === 'porta,motivo'; };
+  const pedidoMedicao = (o = {}) => pedido({ caminho: '/api/medicao', ...o });
+  const SESSAO = 'sessao-teste-v8-0001';
+  const DURACAO_SEMANA = 7 * 24 * 3600;
+  const etapa = (extra = {}) => ({ medicao: { tipo: 'etapa', id_sessao: SESSAO, etapa: 'faturamento', ordem: 3, segundos: 41,
+    utm_source: 'meta-ads', utm_campaign: 'funil-01', utm_medium: 'cpc', utm_content: 'criativo-07', utm_term: 'donos_de_agencia', ...extra } });
+  const barreira = (extra = {}) => ({ medicao: { tipo: 'barreira', id_sessao: SESSAO, campo: 'email', motivo: 'formato', ...extra } });
+  const cookies = (extra = {}) => ({ medicao: { tipo: 'cookies', id_sessao: SESSAO, escolha: 'aceitou', ...extra } });
+
+  // a lista das etapas, lida da migração 006: o garçom aceita cada uma com a sua ordem, e só ela
+  const migracao006 = readFileSync(join(raiz, 'dados/banco/migracoes/006-etapas-do-quiz.sql'), 'utf8');
+  const blocoDaLista = migracao006.split('insert into public.etapas_do_quiz (etapa, ordem, descricao) values')[1].split('on conflict')[0];
+  const ETAPAS_DO_BANCO = [...blocoDaLista.matchAll(/\('([a-z0-9_]+)',\s*(\d+),/g)].map(x => [x[1], Number(x[2])]);
+  marcar(ETAPAS_DO_BANCO.length === 19, 'v8: a migração 006 tem as 19 etapas (' + ETAPAS_DO_BANCO.map(([e, o]) => o + ' ' + e).join(', ') + ')');
+  let todasAceitas = true, todasComOrdemErradaRecusadas = true;
+  for (const [nome, ordem] of ETAPAS_DO_BANCO) {
+    if (conferirMedicao(etapa({ etapa: nome, ordem })) !== null) todasAceitas = false;
+    if (conferirMedicao(etapa({ etapa: nome, ordem: ordem + 1 })) !== 'ordem') todasComOrdemErradaRecusadas = false;
+  }
+  marcar(todasAceitas, 'v8: cada etapa da migração 006 passa no garçom com a sua ordem');
+  marcar(todasComOrdemErradaRecusadas, 'v8: cada etapa com a ordem errada é recusada (ordem)');
+
+  // a etapa: aceita, gravada pela função nova, com a publicável e o pacote como veio
+  { const { chamadas: c } = await caso('medição: etapa aceita, sem pessoa e sem aceite', pedidoMedicao({ corpo: etapa() }), 201, 1);
+    const ch = c[0];
+    marcar(!!ch && ch.funcao === 'registrar_medicao' && ch.metodo === 'POST' && ch.cabecalhos.apikey === PUBLICAVEL && !('Authorization' in ch.cabecalhos)
+      && JSON.stringify(ch.corpo) === JSON.stringify({ pacote: etapa() }) && recusasContadas.length === 0,
+      'medição: chama registrar_medicao com a chave publicável, só no apikey, e o pacote exatamente como veio');
+    gravacaoMedicao = ch; }
+  { const { chamadas: c } = await caso('medição: etapa da equipe (equipe: true)', pedidoMedicao({ corpo: etapa({ equipe: true }) }), 201, 1);
+    marcar(!!c[0] && c[0].corpo.pacote.medicao.equipe === true, 'medição: a marca da equipe chega ao banco'); }
+  { const { chamadas: c } = await caso('medição: etapa sem as utm', pedidoMedicao({ corpo: { medicao: { tipo: 'etapa', id_sessao: SESSAO, etapa: 'nome', ordem: 1, segundos: 0 } } }), 201, 1);
+    marcar(!!c[0] && Object.keys(c[0].corpo.pacote.medicao).join() === 'tipo,id_sessao,etapa,ordem,segundos', 'medição: sem as utm, o pacote vai sem elas (o banco grava vazio)'); }
+  await caso('medição: chute (ordem 11, como numeros)', pedidoMedicao({ corpo: etapa({ etapa: 'chute', ordem: 11 }) }), 201, 1);
+  await caso('medição: relatório (ordem 18)', pedidoMedicao({ corpo: etapa({ etapa: 'relatorio', ordem: 18, segundos: DURACAO_SEMANA }) }), 201, 1);
+  await caso('medição: barreira aceita', pedidoMedicao({ corpo: barreira() }), 201, 1);
+  for (const campo of ['nome', 'email', 'telefone']) for (const motivo of ['vazio', 'curto', 'formato', 'incompleto']) {
+    if (conferirMedicao(barreira({ campo, motivo })) !== null) marcar(false, 'medição: barreira ' + campo + ' · ' + motivo + ' devia passar');
+  }
+  await caso('medição: cookies aceitou', pedidoMedicao({ corpo: cookies() }), 201, 1);
+  await caso('medição: cookies recusou, da equipe', pedidoMedicao({ corpo: cookies({ escolha: 'recusou', equipe: false }) }), 201, 1);
+
+  // as utm: nunca recusam; fora da lista ou do formato, vazias, e só os nomes no registro
+  { const antes = registros.length;
+    const { chamadas: c } = await caso('medição: utm fora da lista e do formato: grava vazias',
+      pedidoMedicao({ corpo: etapa({ utm_source: 'tiktok', utm_campaign: 7, utm_medium: ' CPC ', utm_content: 'com espaço', utm_term: null }) }), 201, 1);
+    const m = c[0] && c[0].corpo.pacote.medicao;
+    marcar(!!m && m.utm_source === '' && m.utm_campaign === '' && m.utm_medium === 'cpc' && m.utm_content === '' && m.utm_term === ''
+      && registros.slice(antes).includes('[garcom] medicao: saneado: utm_source, utm_campaign, utm_medium, utm_content, utm_term'),
+      'medição: utm saneadas como no evento (fora da lista, vazia; texto livre em minúsculas ou vazio), só os nomes no registro'); }
+  { const p = barreira(); const antes = JSON.stringify(p); sanearMedicao(p);
+    marcar(JSON.stringify(p) === antes, 'medição: a barreira e os cookies não passam pelo saneamento das utm'); }
+
+  // portaria: origem, método, tamanho (1 KB), formato
+  await caso('medição: outra origem', pedidoMedicao({ origem: 'https://outro.exemplo.invalid', corpo: etapa() }), 403, 0);
+  marcar(contada('origem'), 'medição: recusa de origem contada (medicao, origem)');
+  await caso('medição: método GET', pedidoMedicao({ metodo: 'GET', tipo: null }), 405, 0);
+  await caso('medição: corpo que não é JSON declarado (o sendBeacon de texto)', pedidoMedicao({ corpo: JSON.stringify(etapa()), tipo: 'text/plain' }), 415, 0);
+  await caso('medição: JSON quebrado', pedidoMedicao({ corpo: '{"medicao":' }), 400, 0);
+  { const p = etapa({ utm_term: 'x'.repeat(100), utm_content: 'y'.repeat(100), utm_medium: 'z'.repeat(100) });
+    marcar(JSON.stringify(p).length < 1024, 'medição: a maior etapa válida (três utm livres de 100) cabe em 1 KB (' + JSON.stringify(p).length + ' bytes)');
+    await caso('medição: a maior etapa válida passa', pedidoMedicao({ corpo: p }), 201, 1); }
+  { const p = etapa(); p.medicao.id_sessao = 'sessao-' + 'x'.repeat(1100);
+    await caso('medição: pacote grande demais (mais de 1 KB)', pedidoMedicao({ corpo: p }), 413, 0);
+    marcar(contada('tamanho'), 'medição: recusa por tamanho contada'); }
+
+  // o pacote: lista fechada, sessão no formato, campos só da lista, nunca dado de pessoa
+  const recusados = [
+    ['pacote que é lista', [etapa()], 'formato'],
+    ['outra chave além de medicao', { ...etapa(), outra: 1 }, 'formato'],
+    ['medicao que não é objeto', { medicao: 'etapa' }, 'formato'],
+    ['pacote com pessoa', { ...etapa(), pessoa: { nome: 'TESTE Ana' } }, 'dado-de-pessoa'],
+    ['nome dentro da medição', etapa({ nome: 'TESTE Ana' }), 'dado-de-pessoa'],
+    ['e-mail dentro da medição', barreira({ email: 'ana@teste.invalid' }), 'dado-de-pessoa'],
+    ['telefone dentro da medição', barreira({ telefone: '+55 (00) 90000-0001' }), 'dado-de-pessoa'],
+    ['empresa dentro da medição', etapa({ empresa: 'TESTE Empresa' }), 'dado-de-pessoa'],
+    ['valor da resposta dentro da medição', etapa({ valor: '50-a-100-mil' }), 'dado-de-pessoa'],
+    ['resposta dentro da medição', etapa({ resposta: 'x' }), 'dado-de-pessoa'],
+    ['faturamento dentro da medição', etapa({ faturamento: 'x' }), 'dado-de-pessoa'],
+    ['respostas do quiz dentro da medição', etapa({ respostas: {} }), 'dado-de-pessoa'],
+    ['tipo fora da lista (inicio_quiz)', etapa({ tipo: 'inicio_quiz' }), 'tipo'],
+    ['tipo fora da lista (perda)', etapa({ tipo: 'perda' }), 'tipo'],
+    ['sem tipo', { medicao: { id_sessao: SESSAO, etapa: 'nome', ordem: 1, segundos: 1 } }, 'tipo'],
+    ['campo que a etapa não tem (ocorrido_em)', etapa({ ocorrido_em: '2026-12-04T12:00:00Z' }), 'campo-desconhecido'],
+    ['campo da etapa na barreira (segundos)', barreira({ segundos: 3 }), 'campo-desconhecido'],
+    ['utm nos cookies', cookies({ utm_source: 'meta-ads' }), 'campo-desconhecido'],
+    ['sem sessão', { medicao: { tipo: 'cookies', escolha: 'aceitou' } }, 'sessao'],
+    ['sessão fora do formato', etapa({ id_sessao: 'abc' }), 'sessao'],
+    ['sessão com maiúsculas', etapa({ id_sessao: 'sessao-ABC' }), 'sessao'],
+    ['sessão que não é texto', cookies({ id_sessao: 7 }), 'sessao'],
+    ['equipe em texto', etapa({ equipe: 'true' }), 'equipe'],
+    ['equipe nula', cookies({ equipe: null }), 'equipe'],
+    ['etapa fora da lista (abertura)', etapa({ etapa: 'abertura', ordem: 0 }), 'etapa'],
+    ['etapa fora da lista (erro)', etapa({ etapa: 'erro', ordem: 19 }), 'etapa'],
+    ['etapa fora da lista (relatorio-nao)', etapa({ etapa: 'relatorio-nao', ordem: 18 }), 'etapa'],
+    ['etapa com hífen (quem-marca, o nome da tela)', etapa({ etapa: 'quem-marca', ordem: 5 }), 'etapa'],
+    ['etapa que é nome de propriedade (constructor)', etapa({ etapa: 'constructor', ordem: 1 }), 'etapa'],
+    ['etapa que não é texto', etapa({ etapa: 3, ordem: 3 }), 'etapa'],
+    ['ordem em texto', etapa({ ordem: '3' }), 'ordem'],
+    ['sem ordem', (() => { const p = etapa(); delete p.medicao.ordem; return p; })(), 'ordem'],
+    ['segundos negativos', etapa({ segundos: -1 }), 'segundos'],
+    ['segundos com fração', etapa({ segundos: 4.5 }), 'segundos'],
+    ['segundos em texto', etapa({ segundos: '41' }), 'segundos'],
+    ['segundos acima de uma semana', etapa({ segundos: DURACAO_SEMANA + 1 }), 'segundos'],
+    ['campo barrado fora da lista (empresa)', barreira({ campo: 'empresa' }), 'barreira'],
+    ['campo barrado fora da lista (tel)', barreira({ campo: 'tel' }), 'barreira'],
+    ['motivo da barreira fora da lista', barreira({ motivo: 'invalido' }), 'barreira'],
+    ['barreira sem motivo', (() => { const p = barreira(); delete p.medicao.motivo; return p; })(), 'barreira'],
+    ['escolha fora da lista (aceito)', cookies({ escolha: 'aceito' }), 'escolha'],
+    ['cookies sem escolha', { medicao: { tipo: 'cookies', id_sessao: SESSAO } }, 'escolha']
+  ];
+  for (const [nome, corpo, motivo] of recusados) {
+    const antes = registros.length;
+    await caso('medição recusada: ' + nome, pedidoMedicao({ corpo }), 422, 0);
+    marcar(contada(motivo) && registros.slice(antes).includes('[garcom] medicao: recusado: ' + motivo),
+      'medição recusada (' + nome + '): motivo ' + motivo + ', contado no banco só com porta e motivo');
+  }
+
+  // o limite por IP: o limitador do evento, com a chave "medicao:" e o IP (uma conta à parte da do evento)
+  const pedidosAoLimitador = [];
+  const limitador = passa => ({ async limit(o) { pedidosAoLimitador.push(o); return { success: passa }; } });
+  const comIp = (req, ip) => { const h = new Headers(req.headers); h.set('CF-Connecting-IP', ip); return new Request(req, { headers: h }); };
+  const r = await caso('medição: limite por IP estourado', comIp(pedidoMedicao({ corpo: etapa() }), '203.0.113.21'), 429, 0, { env: { ...ENV, LIMITE_EVENTO: limitador(false) } });
+  marcar(r.r.headers.get('Retry-After') === '60' && contada('limite'), 'medição: 429 com Retry-After: 60, e a recusa contada como limite');
+  marcar(pedidosAoLimitador.length === 1 && pedidosAoLimitador[0].key === 'medicao:203.0.113.21',
+    'medição: a chave do limitador é "medicao:" e o IP, separada da do evento');
+  pedidosAoLimitador.length = 0;
+  await caso('evento: o mesmo limitador, a chave continua só o IP', comIp(pedido({ corpo: ev26(), caminho: '/api/evento' }), '203.0.113.22'), 201, 1, { env: { ...ENV, LIMITE_EVENTO: limitador(true) } });
+  marcar(pedidosAoLimitador.length === 1 && pedidosAoLimitador[0].key === '203.0.113.22', 'evento: a chave do limitador não mudou (só o IP)');
+  await caso('medição: o limitador do fim do quiz não vale para ela', pedidoMedicao({ corpo: etapa() }), 201, 1, { env: { ...ENV, LIMITE_FIM_QUIZ: limitador(false) } });
+  await caso('medição: limitador em falha, a medição passa', pedidoMedicao({ corpo: etapa() }), 201, 1, { env: { ...ENV, LIMITE_EVENTO: { async limit() { throw new Error('fora'); } } } });
+  marcar(!registros.some(l => l.includes('203.0.113.')), 'medição: o IP não vai ao registro do garçom');
+
+  // o banco: recusa (400, 409) e falha, sem vazar detalhe; cada uma contada
+  respostaDoBanco = { status: 400 };
+  await caso('medição: banco recusou (400)', pedidoMedicao({ corpo: etapa() }), 422, 1);
+  marcar(contada('banco-recusou'), 'medição: recusa do banco contada: banco-recusou');
+  respostaDoBanco = { status: 409 };
+  await caso('medição: banco recusou (409)', pedidoMedicao({ corpo: etapa() }), 422, 1);
+  respostaDoBanco = { status: 500 };
+  await caso('medição: banco falhou', pedidoMedicao({ corpo: etapa() }), 502, 1);
+  marcar(contada('banco-falhou'), 'medição: falha do banco contada: banco-falhou');
+  respostaDoBanco = { falha: true };
+  await caso('medição: banco fora do ar', pedidoMedicao({ corpo: barreira() }), 502, 1);
+  respostaDoBanco = { status: 204 };
+  // a cota do dia cheia: o banco aceita e não grava (204), o garçom responde 201 como sempre
+  await caso('medição: com a cota do dia cheia, o banco responde 204 e o garçom 201', pedidoMedicao({ corpo: cookies() }), 201, 1);
+
+  // as outras portas não aceitam a medição, e a medição não aceita o evento
+  await caso('medição mandada para /api/evento', pedido({ corpo: etapa(), caminho: '/api/evento' }), 422, 0);
+  await caso('evento mandado para /api/medicao', pedidoMedicao({ corpo: ev26() }), 422, 0);
+  marcar(contada('formato'), 'evento mandado à medição: recusado por formato');
+  await caso('medição mandada para /api/fim-quiz', pedido({ corpo: etapa() }), 422, 0);
+  await caso('rota parecida (/api/medicao/)', pedido({ corpo: etapa(), caminho: '/api/medicao/' }), 404, 0);
+  await caso('rota parecida (/api/medicoes)', pedido({ corpo: etapa(), caminho: '/api/medicoes' }), 404, 0);
+}
+
 // ════════ Conferências gerais ════════
 
 marcar(semNoindex.length === 0, 'X-Robots-Tag: noindex em toda resposta' + (semNoindex.length ? ' (faltou em: ' + semNoindex.join('; ') + ')' : ''));
 marcar(comCors.length === 0, 'nenhuma resposta com cabeçalho de CORS (v4; 22.2)' + (comCors.length ? ' (veio em: ' + comCors.join('; ') + ')' : ''));
-{ const publicas = todasAsChamadas.filter(c => c.funcao === 'registrar_fim_quiz' || c.funcao === 'registrar_evento');
+{ const publicas = todasAsChamadas.filter(c => ['registrar_fim_quiz', 'registrar_evento', 'registrar_medicao'].includes(c.funcao));
   const usouSecreta = publicas.some(c => Object.values(c.cabecalhos).some(v => String(v).includes(SECRETA)));
-  const soAsTres = todasAsChamadas.every(c => ['registrar_fim_quiz', 'registrar_evento', 'leads_para_planilha'].includes(c.funcao));
-  marcar(publicas.length > 0 && !usouSecreta && soAsTres, 'as duas portas públicas nunca usaram a chave secreta, e o garçom só chamou as três funções (' + todasAsChamadas.length + ' chamadas)');
+  const soAsQuatro = todasAsChamadas.every(c => ['registrar_fim_quiz', 'registrar_evento', 'registrar_medicao', 'leads_para_planilha'].includes(c.funcao));
+  marcar(publicas.length > 0 && publicas.some(c => c.funcao === 'registrar_medicao') && !usouSecreta && soAsQuatro,
+    'as três portas públicas nunca usaram a chave secreta, e o garçom só chamou as quatro funções (' + todasAsChamadas.length + ' chamadas)');
   marcar(todasAsRecusas.every(c => c.funcao === 'registrar_recusa' && c.cabecalhos.apikey === PUBLICAVEL), 'v7: a contagem das recusas só chamou registrar_recusa, com a publicável (' + todasAsRecusas.length + ' contagens)'); }
 
 // O registro do garçom não leva dado pessoal, cursor nem segredo
@@ -886,6 +1052,10 @@ console.log('O que seria gravado na visita (fetch falso):');
 console.log('  endereço: ' + gravacaoEvento.endereco.replace(ENV.SUPABASE_URL, '{SUPABASE_URL}'));
 console.log('  método: ' + gravacaoEvento.metodo + ' · cabeçalhos: ' + Object.keys(gravacaoEvento.cabecalhos).join(', '));
 console.log('  pacote: ' + Object.keys(gravacaoEvento.corpo.pacote).join(', ') + ' · evento: ' + Object.keys(gravacaoEvento.corpo.pacote.evento).join(', '));
+console.log('O que seria gravado numa etapa vista (v8, fetch falso):');
+console.log('  endereço: ' + gravacaoMedicao.endereco.replace(ENV.SUPABASE_URL, '{SUPABASE_URL}'));
+console.log('  método: ' + gravacaoMedicao.metodo + ' · cabeçalhos: ' + Object.keys(gravacaoMedicao.cabecalhos).join(', '));
+console.log('  corpo: ' + JSON.stringify(gravacaoMedicao.corpo));
 const leitura = todasAsChamadas.find(c => c.funcao === 'leads_para_planilha');
 console.log('O que seria pedido pela porta privada (fetch falso):');
 console.log('  endereço: ' + leitura.endereco.replace(ENV.SUPABASE_URL, '{SUPABASE_URL}'));

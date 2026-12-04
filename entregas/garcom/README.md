@@ -1,6 +1,6 @@
 ---
 id: garcom
-versao: 7
+versao: 8
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -10,6 +10,8 @@ depende_de:
   - id: banco-migracao-001
     versao: 1
   - id: banco-migracao-004
+    versao: 1
+  - id: banco-migracao-006
     versao: 1
   - id: planta-do-banco
     versao: 6
@@ -28,6 +30,8 @@ desatualizado: true
 
 # Garçom · rascunho
 
+**Versão 8 (04/12/2026, pedido 25).** A porta pública nova **POST /api/medicao**, para saber em que tela do quiz as pessoas param, medida no nosso banco e sem depender do aceite dos cookies. Três tipos de pacote, todos sem dado de pessoa: **a etapa vista** (uma das 19 etapas da lista fechada, com a ordem dela, os segundos desde a abertura do quiz e as cinco utm do inicio_quiz), **a barreira do contato** (o campo barrado, nome, email ou telefone, e o motivo, vazio, curto, formato ou incompleto; nunca o valor digitado) e **a escolha no aviso de cookies** (aceitou ou recusou). Qualquer um pode levar `equipe: true`, a marca dos aparelhos da equipe. As mesmas travas das outras portas públicas (mesma origem, só POST, `application/json`, recusa contada no banco com a porta `medicao`), com corpo de **até 1 KB**, a sessão no formato do banco e só os campos da lista; nome, e-mail, telefone, empresa, faturamento, resposta ou valor dentro do pacote: 422 `dado-de-pessoa`. Etapa fora da lista, ordem que não é a dela, segundos fora de 0 a uma semana, campo, motivo ou escolha fora da lista: 422. As utm nunca recusam a medição: fora da lista ou do formato, vão vazias, como no evento. Grava pela função `registrar_medicao` da migração 006, com a chave publicável; é o banco que guarda uma linha por sessão e etapa (voltar uma tela não duplica), uma escolha por sessão, até 30 barreiras por sessão e o teto de 20.000 chamadas por dia. **O limite por IP** usa o limitador do evento (`LIMITE_EVENTO`, 60 por minuto) com a chave `medicao:` e o IP, uma conta à parte: a medição nunca gasta a vez do inicio_quiz de quem está no mesmo IP. Não muda o wrangler.toml. As outras portas não mudam (o teste delas passa igual). Teste local: **569 de 569** (eram 438). Precisa da migração 006 no banco antes; publicação pelo roteiro entregas/prototipo-funil-01/APLICAR-25.md, junto com a página do quiz v17.
+
 **Versão 7 (25/11/2026, pedido 24, item 2 e item 4).** A proteção contra robô, a mais leve que funciona e sem operador de dados novo, e a contagem das recusas. (1) **Limite de pedidos por IP** nas duas portas públicas, antes de qualquer conferência, pelos limitadores de Workers Rate Limiting da Cloudflare declarados no wrangler.toml do protótipo (v15): `LIMITE_FIM_QUIZ`, 10 fins de quiz por minuto por IP, e `LIMITE_EVENTO`, 60 eventos por minuto por IP. Passou do limite: 429 `pacote recusado`, com `Retry-After: 60`. A chave é o IP de quem pede (cabeçalho CF-Connecting-IP, que a própria Cloudflare põe); o IP fica só no limitador da Cloudflare, nunca no banco nem no registro. Os limites são folgados de propósito, porque a Cloudflare avisa que muita gente pode sair pelo mesmo IP (operadora de celular). Se o limitador faltar ou falhar, o garçom deixa passar (falha aberta): um lead de verdade nunca é barrado por defeito do limitador. (2) **No fim do quiz, a armadilha e o tempo mínimo.** O pacote ganha o bloco `protecao`, com `armadilha` (o campo que pessoa nenhuma vê nem preenche, até 200 caracteres) e `duracao_s` (os segundos entre abrir a página e mandar o contato, no relógio da página, um número inteiro de 0 a 604.800, uma semana de aba aberta). Sem o bloco: 422 `protecao-faltando`; fora do formato: `protecao-formato`; armadilha preenchida: `armadilha`; menos de 20 segundos: `rapido-demais`. O bloco sai do pacote antes de gravar: nada dele chega ao banco. O pacote de antes, sem o bloco, passa a ser recusado: a página v14 tem de ir ao ar junto (APLICAR-24). (3) **Toda recusa das portas públicas soma 1 na tabela `recusas`** do banco (migração 004), pela função `registrar_recusa`, com a chave publicável: só o dia, a porta e o motivo, nenhum dado do pacote nem o IP. Roda depois da resposta (não atrasa ninguém). Para uma enxurrada de recusas não virar uma enxurrada de gravações, o limitador `LIMITE_REGISTRO` deixa somar até 30 por minuto para cada porta e motivo; as outras ficam no registro da Cloudflare como `recusa-nao-contada`. Nenhuma recusa é silenciosa: quem é recusado vê o aviso de falha com "Tentar de novo", e a contagem fica no banco. (4) **`/api/evento` aceita `utm_medium`, `utm_content` e `utm_term`**, opcionais e saneadas como no fim do quiz (minúsculas, letras, números, hífen e sublinhado, até 100; fora disso, vazias), para a medição por criativo desde a abertura do quiz (KR 2.1). **Não entrou:** o Turnstile da Cloudflare, que seria um operador novo de dados do navegador e pediria mudar a política de privacidade antes; e a recusa do mesmo e-mail repetido, porque o banco já junta a mesma pessoa pelo e-mail e pelo telefone, e uma recusa por e-mail barraria quem refaz o quiz de verdade. Teste local: **438 de 438** (eram 386). Precisa da migração 004 no banco antes; publicação pelo roteiro entregas/prototipo-funil-01/APLICAR-24.md.
 
 **Versão 6 (18/11/2026, #121).** Meta-ads entra na lista de utm_source. A porta do fim do quiz aceita nove campos novos, todos opcionais: utm_medium, utm_content, utm_term, fbclid, fbp, fbc, id_lead, id_qualificado e qualificado. O pacote de antes, sem eles, continua passando igual, para nenhum lead falhar durante a troca. Os campos novos são saneados e nunca recusam o lead (sanearOrigemEIds): utm de texto livre fora do formato vira vazia (e vai em minúsculas); fbclid fora do formato vira vazio; fbp e fbc fora do formato saem do pacote; os três ids, se não forem coerentes, saem juntos. O registro anota só os nomes dos campos mexidos, nunca o valor. A visita, o início do quiz e o clique continuam sem esses campos (campo desconhecido na porta /api/evento). Precisa da migração 003 no banco antes (dados/banco/migracoes/003-origem-e-ids.sql); com o banco sem ela, os campos novos seriam ignorados pela função antiga, mas meta-ads seria recusada pela lista antiga do banco. Teste local: 386 de 386 (eram 360). Publicação: entregas/prototipo-funil-01/APLICAR-22.md.
@@ -44,7 +48,7 @@ A função que fica entre as páginas do protótipo e o banco (funis/funil-01/fu
 
 | Arquivo | O que é |
 |---|---|
-| garcom.mjs | O Worker: as três portas em /api/ (duas públicas e a privada), os arquivos do protótipo pelo binding de assets, as funções `conferirPacote`, `conferirEvento`, `lerCursor` e `chaveConfere` e, desde a v5, os redirecionamentos do endereço antigo e do caminho antigo do quiz (`caminhoNovo`) |
+| garcom.mjs | O Worker: as quatro portas em /api/ (três públicas e a privada), os arquivos do protótipo pelo binding de assets, as funções `conferirPacote`, `conferirEvento`, `conferirMedicao` (v8), `lerCursor` e `chaveConfere` e, desde a v5, os redirecionamentos do endereço antigo e do caminho antigo do quiz (`caminhoNovo`) |
 | teste/testar-garcom.mjs | Teste local, com um fetch falso que só registra o que seria chamado e um ASSETS falso |
 
 ## O que mudou da versão 4 para a 5
@@ -94,6 +98,7 @@ Decisões #100 e #101 (base/decisoes.md) e o banco v2 (dados/banco/README.md).
 |---|---|---|
 | POST /api/fim-quiz | A página do quiz, no navegador do lead | Porta pública: confere o pacote e grava pela função `registrar_fim_quiz` com a chave publicável |
 | POST /api/evento | A landing (visita) e a página do quiz (início do quiz e clique no fim), no navegador, a partir da etapa 34 | Porta pública (v4): confere o evento, sem pessoa e sem aceite, e grava pela função `registrar_evento` com a chave publicável |
+| POST /api/medicao | A página do quiz v17, no navegador, a cada etapa vista, a cada envio barrado no contato e na escolha do aviso de cookies | Porta pública (v8): confere a medição, sem pessoa e sem aceite, e grava pela função `registrar_medicao` com a chave publicável |
 | GET /api/planilha/leads-novos | O Apps Script da planilha do SDR (etapa 24) | Porta privada: só com a CHAVE_PLANILHA; devolve os leads novos pela função `leads_para_planilha` com a chave secreta |
 | Outra rota em /api/ | Ninguém | 404 `{"ok":false,"erro":"nao encontrado"}`, sem detalhe |
 | Página pedida pelo endereço antigo (v5) | O navegador de quem ainda tem o endereço antigo | 302 para o endereço novo, no mesmo caminho, com /quiz virando /analise e a consulta inteira |
@@ -130,6 +135,27 @@ Nova na v4. A visita (landing), o início do quiz (registrado quando o quiz abre
 7. **O clique no fim do quiz** (interesse_pos_relatorio) leva clique_fim_quiz, um valor da lista: quero-conversa, chamar-whatsapp, tenho-interesse, agora-nao. A lista ainda é **proposta** (31.15; 32.1) e é a mesma da restrição do banco. Clique sem o valor ou fora da lista, ou clique_fim_quiz em outro tipo, é recusado (422).
 8. **O clique só entra depois do fim do quiz gravado.** Quem confere é o banco: `registrar_evento` recusa o clique se a sessão não tiver o fim do quiz de uma pessoa só (32.2), e o garçom devolve 422 `pacote recusado`. O garçom não lê tabela nenhuma. A visita e o início do quiz entram sempre; o banco os liga à pessoa pelo fim do quiz da mesma sessão.
 9. **Gravação e respostas:** `POST {SUPABASE_URL}/rest/v1/rpc/registrar_evento` com `{ "pacote": ... }` e a chave publicável no apikey. Gravado: 201 `{"ok":true}`. Recusa do banco (400, 409): 422 `pacote recusado`. Chave recusada, função que ainda não existe (migração não rodada) ou banco fora: 502 `servico indisponivel`. A página não espera nem tenta de novo: se a gravação falhar, o evento se perde sem aviso ao visitante (10.10, etapa 34).
+
+## Porta pública · POST /api/medicao
+
+Nova na v8 (pedido 25). A página do quiz v17 manda um pacote a cada etapa que a pessoa vê pela primeira vez, a cada tentativa de envio que o formulário de contato barra e na escolha do aviso de cookies, sem esperar a resposta (fetch com keepalive; nada na tela depende dela). O formato é o da função `registrar_medicao` da migração 006 (dados/banco/migracoes/006-etapas-do-quiz.sql); a lista das etapas está em dados/banco/README.md, "As etapas do quiz".
+
+```
+{ "medicao": { "tipo": "etapa", "id_sessao": "sessao-exemplo-0001", "etapa": "faturamento", "ordem": 3, "segundos": 41,
+               "utm_source": "meta-ads", "utm_campaign": "funil-01", "utm_medium": "cpc",
+               "utm_content": "criativo-07", "utm_term": "donos_de_agencia" } }
+{ "medicao": { "tipo": "barreira", "id_sessao": "sessao-exemplo-0001", "campo": "email", "motivo": "formato" } }
+{ "medicao": { "tipo": "cookies", "id_sessao": "sessao-exemplo-0001", "escolha": "aceitou" } }
+```
+
+1. **As mesmas travas das outras portas públicas:** configuração completa (sem a chave publicável, 503), mesma origem (403), só POST (405), corpo declarado como `application/json` (415), JSON legível (400), registro sem dado pessoal e toda recusa contada na tabela recusas, com a porta `medicao`.
+2. **Tamanho:** no máximo 1 KB. A maior etapa válida, com as três utm de texto livre de 100 caracteres, tem perto de 600 bytes.
+3. **Sem pessoa e sem aceite.** Pacote com "pessoa", ou medição com nome, e-mail, telefone, empresa, consentimento, primeira origem, respostas, nota, faturamento, resposta ou valor, é recusado (422, `dado-de-pessoa`). Campo fora da lista do tipo também (422, `campo-desconhecido`).
+4. **Listas fechadas:** tipo (etapa, barreira, cookies); a etapa, das 19 da migração 006, com a ordem dela (numeros e chute têm a 11); o campo barrado (nome, email, telefone) e o motivo (vazio, curto, formato, incompleto); a escolha (aceitou, recusou). A sessão no formato do banco; `segundos`, número inteiro de 0 a 604.800 (uma semana); `equipe`, se vier, verdadeiro ou falso.
+5. **As utm da etapa não recusam:** utm_source e utm_campaign fora da lista vão vazias; as três de texto livre vão em minúsculas, e fora do formato, vazias. O registro anota só os nomes dos campos mexidos.
+6. **Uma linha por sessão e etapa** e uma escolha por sessão: quem garante é o banco (a chave da tabela), e a repetição é aceita sem gravar de novo. O teto do dia também fica no banco: passou de 20.000 chamadas, a função aceita e não grava, e o garçom responde 201 como sempre.
+7. **Limite por IP:** o limitador `LIMITE_EVENTO`, com a chave `medicao:` e o IP, separada da do evento. Hoje o limitador não funciona no ar (P1-9) e falha aberto; o que segura a porta enquanto isso está em dados/banco/README.md, "As etapas do quiz", "O teto".
+8. **Gravação e respostas:** `POST {SUPABASE_URL}/rest/v1/rpc/registrar_medicao` com `{ "pacote": ... }` e a chave publicável no apikey. Gravado (ou descartado pelo teto): 201. Recusa do banco (400, 409): 422. Função que ainda não existe (migração 006 não rodada), chave recusada ou banco fora: 502. A página não lê a resposta: falha silenciosa.
 
 ## Porta privada · GET /api/planilha/leads-novos
 
@@ -200,7 +226,7 @@ Só os nomes aparecem no código. Os valores dos segredos moram nas variáveis s
 | ORIGEM_PERMITIDA | Variável comum | O próprio endereço do protótipo, sem barra no fim. Desde a v5, o endereço novo: https://svsafra.gotriad.com.br (#120; até a v4, https://safra-prototipo-funil-01.sistemadevendassafra.workers.dev; conexoes.md, linha da Cloudflare). Se vier com barra no fim, o garçom ignora a barra | As duas portas públicas e, desde a v5, o destino do redirecionamento do endereço antigo |
 | ENDERECO_ANTIGO | Variável comum (v5) | O endereço antigo do protótipo, no mesmo formato da de cima: https://safra-prototipo-funil-01.sistemadevendassafra.workers.dev. Só o nome do endereço é comparado. Sem ela, nenhum pedido muda de endereço | Só o redirecionamento das páginas |
 
-Nenhum segredo novo na v4: a porta /api/evento usa a mesma chave publicável. Nenhum segredo novo na v5: a variável nova é comum e fica em [vars] do wrangler.toml. Nenhum segredo novo na v7: os três limitadores (`LIMITE_FIM_QUIZ`, `LIMITE_EVENTO` e `LIMITE_REGISTRO`) são bindings declarados no wrangler.toml, sem valor secreto, e nascem com a publicação; a contagem das recusas usa a mesma chave publicável.
+Nenhum segredo novo na v4: a porta /api/evento usa a mesma chave publicável. Nenhum segredo nem limitador novo na v8: a porta /api/medicao usa a mesma chave publicável e o `LIMITE_EVENTO`, com outra chave. Nenhum segredo novo na v5: a variável nova é comum e fica em [vars] do wrangler.toml. Nenhum segredo novo na v7: os três limitadores (`LIMITE_FIM_QUIZ`, `LIMITE_EVENTO` e `LIMITE_REGISTRO`) são bindings declarados no wrangler.toml, sem valor secreto, e nascem com a publicação; a contagem das recusas usa a mesma chave publicável.
 
 ## O que falta para funcionar
 
@@ -221,6 +247,10 @@ node entregas/garcom/teste/testar-garcom.mjs
 ```
 
 Precisa só do Node (18 ou mais novo), sem instalar nada. O teste importa o handler de garcom.mjs e troca o `fetch` por um falso, que só registra o que seria chamado e recusa qualquer endereço que não seja o de mentira; os arquivos vêm de um ASSETS falso. Os valores do ambiente são de mentira, e os endereços ficam num domínio `.invalid`, que não existe. A porta pública usa o pacote do exemplo do README do quiz-01 (entregas/quizzes/quiz-01/pagina/README.md, dados fictícios), lido do próprio README, que já o traz marcado como lead de teste (nome com TESTE na frente, e-mail @teste.invalid; #102), e casos inválidos. A porta /api/evento (v4) usa uma visita, um início do quiz e um clique de mentira, no formato da planta, com uma sessão fictícia, e repete para cada um os casos de recusa (origem, método, tamanho, formato, dado de pessoa, cada etiqueta ausente) e de aceite (utm vazia e fora da lista). A porta privada usa dois leads de mentira com a mesma marca. O teste captura o console e confere que nenhum nome, e-mail, telefone, id_pessoa, cursor ou chave de teste aparece no registro do garçom, que nenhuma resposta vaza detalhe interno, que toda resposta leva noindex e nenhuma leva cabeçalho de CORS (v4), e que HTML, CSS e JavaScript sem charset saem com charset utf-8, com o corpo intacto (v3). O caminho do Workers para a comparação de tempo constante (`crypto.subtle.timingSafeEqual`) é conferido com um timingSafeEqual de mentira, feito com o do próprio Node. O endereço antigo e o caminho novo (v5) usam dois endereços de mentira, o novo (o da `ORIGEM_PERMITIDA` do teste) e o antigo (`ENDERECO_ANTIGO`), e conferem: no antigo, cada página leva ao novo por 302, no mesmo caminho, com /quiz virando /analise, a consulta inteira (com parâmetro repetido, vazio, acento codificado e "+"), sem corpo e com noindex; a comparação do nome sem diferenciar maiúsculas e sem a porta; a porta privada respondendo no antigo e no novo; as duas portas públicas sem redirecionamento em nenhum dos dois, com a origem nova aceita e a antiga recusada; no novo, /quiz e /quiz/ levando a /analise/ com a consulta, e os caminhos parecidos (/quizzes/, /quiz-01/, /QUIZ/) seguindo para os arquivos; sem a variável do endereço antigo (ou com ela vazia, ilegível ou igual ao novo), nada mudando de endereço; e, seguindo o `Location`, um salto só até a página, sem laço.
+
+### Resultado do teste (04/12/2026, v8)
+
+`Tudo certo: 569 de 569 conferências passaram` (eram 438 na v7). As 131 novas são as da seção 29, a porta /api/medicao: a lista das 19 etapas lida da própria migração 006 (cada uma passa com a sua ordem e é recusada com a ordem errada); a etapa, a barreira e os cookies aceitos, com a chamada a `registrar_medicao` só com a chave publicável e o pacote como veio; a marca da equipe; as utm saneadas sem recusar; a maior etapa válida cabendo em 1 KB e o pacote de mais de 1 KB recusado; 42 pacotes recusados, cada um com o seu motivo contado no banco (dado de pessoa, valor de resposta, tipo, campo, sessão, equipe, etapa, ordem, segundos, barreira e escolha fora da lista); o limitador com a chave `medicao:` e o IP, sem mudar a chave do evento; a recusa e a falha do banco; e a medição mandada às outras portas, e o evento mandado a ela, recusados. O que iria ao banco numa etapa sai no fim da saída do teste.
 
 ### Resultado do teste (14/11/2026, v5)
 

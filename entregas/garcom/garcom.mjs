@@ -1,5 +1,5 @@
 // Garçom do funil-01 · Cloudflare Worker, sem dependências externas
-// id: garcom · versao 7 · rascunho · otavio: pendente
+// id: garcom · versao 8 · rascunho · otavio: pendente
 // Ver entregas/garcom/README.md. RASCUNHO: a v2 foi publicada no protótipo em 09/11/2026, só com
 // leads de teste, e a v4, no mesmo dia, às 19h16 (README do protótipo, "Publicações"). A v5
 // (decisão #120) foi ao ar pelo roteiro APLICAR-21, em 15/11/2026. A v6 (decisão #121) só vai ao ar
@@ -19,6 +19,14 @@
 // aceita utm_medium, utm_content e utm_term, opcionais e saneadas como no fim do quiz (migração 004).
 // Nenhuma recusa nova é silenciosa: a página mostra o aviso de falha com "Tentar de novo", e a
 // contagem fica no banco. Só vai ao ar pelo roteiro APLICAR-24, depois da migração 004.
+// v8 (pedido 25, 04/12/2026): a porta pública nova POST /api/medicao, para medir em que etapa do quiz as pessoas
+// param. Três tipos, todos sem dado de pessoa: a etapa vista (lista fechada de 19 etapas, com a ordem, os segundos
+// desde a abertura e as utm do inicio_quiz), a barreira do formulário de contato (o campo e o motivo, nunca o valor)
+// e a escolha no aviso de cookies. Corpo de até 1 KB, sessão no formato, campos só da lista; grava pela função
+// registrar_medicao (migração 006), que segura uma linha por sessão e etapa e o teto do dia. O limite por IP usa o
+// limitador do evento (LIMITE_EVENTO) com a chave "medicao:" e o IP, uma conta separada da do evento: a medição
+// nunca gasta a vez do inicio_quiz. As outras portas não mudam. Só vai ao ar pelo roteiro APLICAR-25, depois da
+// migração 006.
 //
 // Um Worker só para o protótipo (decisão #101): safra-prototipo-funil-01 serve as páginas e o
 // garçom no mesmo endereço. As rotas /api/ são atendidas antes dos arquivos.
@@ -32,6 +40,10 @@
 //                                    mesmas travas, e grava pela função registrar_evento
 //                                    (dados/banco/migracoes/001-v3.sql) com a chave publicável
 //                                    (18.4, 18.5, 10.6, 10.8)
+//   POST /api/medicao                porta pública, v8: a etapa do quiz vista, a barreira do contato e a escolha
+//                                    no aviso de cookies, sem dado de pessoa; as mesmas travas, e grava pela
+//                                    função registrar_medicao (dados/banco/migracoes/006-etapas-do-quiz.sql)
+//                                    com a chave publicável (pedido 25)
 //   GET  /api/planilha/leads-novos   porta privada: só com o cabeçalho X-Chave-Planilha certo;
 //                                    devolve os leads novos da planilha do SDR pela função
 //                                    leads_para_planilha, com a chave secreta (papel service_role; #100)
@@ -77,10 +89,23 @@ const TIPOS_EVENTO = ['visita', 'inicio_quiz', 'interesse_pos_relatorio'];
 // O que a pessoa clicou no fim do quiz: a mesma lista da restrição eventos_clique_lista do banco.
 // PROPOSTA (31.15; 32.1): se a lista mudar, muda aqui e numa migração nova, juntos.
 const CLIQUES_FIM_QUIZ = ['quero-conversa', 'chamar-whatsapp', 'tenho-interesse', 'agora-nao'];
+// v8 (pedido 25): a medição do quiz. As etapas e a ordem de cada uma são as da tabela etapas_do_quiz da migração 006
+// (dados/banco/README.md, "As etapas do quiz"); numeros e chute têm a mesma ordem, porque cada pessoa vê uma das duas.
+// Se a lista mudar, muda aqui, na página do quiz e numa migração nova, juntos.
+const ETAPAS_DO_QUIZ = {
+  nome: 1, ramo: 2, faturamento: 3, vendedores: 4, quem_marca: 5, valor_medio: 6, origem: 7, crm: 8, cargo: 9,
+  lembra: 10, numeros: 11, chute: 11, causa: 12, causa2: 13, causa3: 14, contato: 15, montando: 16, conversa: 17,
+  relatorio: 18
+};
+const TIPOS_MEDICAO = ['etapa', 'barreira', 'cookies'];
+const CAMPOS_BARRADOS = ['nome', 'email', 'telefone'];
+const MOTIVOS_DA_BARREIRA = ['vazio', 'curto', 'formato', 'incompleto'];
+const ESCOLHAS_COOKIES = ['aceitou', 'recusou'];
 
 // ··· Limites ···
 const TAMANHO_MAXIMO = 16 * 1024;  // bytes; o pacote do exemplo tem perto de 2 KB
 const TAMANHO_MAXIMO_EVENTO = 2 * 1024;  // bytes; o pacote de um evento tem perto de 300 (33.2)
+const TAMANHO_MAXIMO_MEDICAO = 1024;     // bytes; o pacote de uma etapa tem perto de 250 (v8)
 const ESPERA_DO_BANCO_MS = 8000;
 const LIMITE_PLANILHA = 200;       // o mesmo teto de leads_para_planilha
 const CHAVE_PLANILHA_MINIMO = 32;  // segredo mais curto que isto no cofre não abre a porta (22.4)
@@ -93,6 +118,7 @@ const ARMADILHA_MAXIMO = 200;
 // ··· Rotas ···
 const ROTA_FIM_QUIZ = '/api/fim-quiz';
 const ROTA_EVENTO = '/api/evento';   // a planta não dá o nome da rota (33.1)
+const ROTA_MEDICAO = '/api/medicao'; // v8 (pedido 25)
 const ROTA_PLANILHA = '/api/planilha/leads-novos';
 
 // ··· Endereço e caminho novos (v5; decisão #120) ···
@@ -141,6 +167,14 @@ const CAMPOS_EVENTO_SEM_PESSOA = [
 ];
 // Campos que levam dado de pessoa: nunca entram por /api/evento
 const CAMPOS_COM_DADO_DE_PESSOA = [...CAMPOS_PESSOA, 'respostas', 'lead_score_nota', 'lead_score_faixa'];
+// v8: campos aceitos em cada tipo da medição (os mesmos que registrar_medicao aceita) e os que nunca entram nela
+const CAMPOS_MEDICAO = {
+  etapa: ['tipo', 'id_sessao', 'etapa', 'ordem', 'segundos', 'equipe',
+    'utm_source', 'utm_campaign', 'utm_medium', 'utm_content', 'utm_term'],
+  barreira: ['tipo', 'id_sessao', 'campo', 'motivo', 'equipe'],
+  cookies: ['tipo', 'id_sessao', 'escolha', 'equipe']
+};
+const CAMPOS_FORA_DA_MEDICAO = [...CAMPOS_COM_DADO_DE_PESSOA, 'resposta', 'valor', 'faturamento'];
 // Parâmetros aceitos na porta privada: nada além disto
 const PARAMETROS_PLANILHA = ['depois_de_gravado_em', 'depois_de_id_pessoa', 'limite'];
 
@@ -292,6 +326,49 @@ export function conferirEvento(pacote) {
   // Se a sessão tem o fim do quiz de uma pessoa só, quem confere é o banco: o garçom não lê
   // tabela nenhuma. Sem isso, o clique volta recusado (registrar_evento; 32.2).
   return null;
+}
+
+// v8 (pedido 25): pacote de /api/medicao: { "medicao": { ... } }, sem pessoa e sem aceite. Três tipos:
+//   etapa     { tipo, id_sessao, etapa, ordem, segundos, utm_source, utm_campaign, utm_medium, utm_content, utm_term, equipe? }
+//   barreira  { tipo, id_sessao, campo, motivo, equipe? }
+//   cookies   { tipo, id_sessao, escolha, equipe? }
+// A etapa só da lista fechada, com a ordem dela; os segundos, inteiros, de 0 a uma semana; o campo, o motivo e a
+// escolha, das listas; equipe, se vier, verdadeiro ou falso. Devolve o motivo da recusa (só para o registro e a
+// contagem, nunca para quem enviou) ou null. As utm não recusam: sanearMedicao cuida delas.
+export function conferirMedicao(pacote) {
+  if (!ehObjeto(pacote)) return 'formato';
+  if (tem(pacote, 'pessoa')) return 'dado-de-pessoa';
+  if (!soCampos(pacote, ['medicao'])) return 'formato';
+  const m = pacote.medicao;
+  if (!ehObjeto(m)) return 'formato';
+  if (Object.keys(m).some(k => CAMPOS_FORA_DA_MEDICAO.includes(k))) return 'dado-de-pessoa';
+  if (!TIPOS_MEDICAO.includes(m.tipo)) return 'tipo';
+  if (!soCampos(m, CAMPOS_MEDICAO[m.tipo])) return 'campo-desconhecido';
+  if (!ehTexto(m.id_sessao) || !/^sessao-[a-z0-9-]{1,60}$/.test(m.id_sessao)) return 'sessao';
+  if (tem(m, 'equipe') && typeof m.equipe !== 'boolean') return 'equipe';
+  if (m.tipo === 'etapa') {
+    if (!ehTexto(m.etapa) || !tem(ETAPAS_DO_QUIZ, m.etapa)) return 'etapa';
+    if (m.ordem !== ETAPAS_DO_QUIZ[m.etapa]) return 'ordem';
+    if (!ehInteiro(m.segundos, 0, DURACAO_MAXIMA_S)) return 'segundos';
+  } else if (m.tipo === 'barreira') {
+    if (!CAMPOS_BARRADOS.includes(m.campo) || !MOTIVOS_DA_BARREIRA.includes(m.motivo)) return 'barreira';
+  } else if (!ESCOLHAS_COOKIES.includes(m.escolha)) {
+    return 'escolha';
+  }
+  return null;
+}
+// v8: as utm da etapa, saneadas sem nunca recusar a medição. utm_source e utm_campaign fora da lista (ou que não
+// sejam texto) viram vazias, como no evento; as três de texto livre, como no evento. Ausente continua ausente (o banco
+// grava vazio). Chamar só depois de conferirMedicao. Devolve os nomes dos campos mexidos (nunca o valor).
+export function sanearMedicao(pacote) {
+  const m = pacote.medicao, mexidos = [];
+  if (m.tipo !== 'etapa') return mexidos;
+  for (const k of ['utm_source', 'utm_campaign']) {
+    if (!tem(m, k) || m[k] === '' || (ehTexto(m[k]) && UTM_ACEITAS[k].includes(m[k]))) continue;
+    m[k] = '';
+    mexidos.push(k);
+  }
+  return sanearUtmLivres(m, mexidos);
 }
 
 // Pacote de /api/fim-quiz. Devolve o motivo da recusa (só para o registro interno, nunca para
@@ -452,8 +529,8 @@ async function lerCorpoLimitado(request, maximo) {
   return bytes;
 }
 
-// ··· As duas portas públicas: as mesmas travas, cada uma com o seu pacote e a sua função ···
-//   nome      prefixo do registro ('fim-quiz' ou 'evento')
+// ··· As portas públicas: as mesmas travas, cada uma com o seu pacote e a sua função ···
+//   nome      prefixo do registro ('fim-quiz', 'evento' ou, desde a v8, 'medicao')
 //   maximo    tamanho máximo do corpo, em bytes
 //   conferir  conferência do pacote (devolve o motivo ou null)
 //   utm       campos de utm que, fora da lista, são gravados vazios (5.5)
@@ -461,6 +538,7 @@ async function lerCorpoLimitado(request, maximo) {
 //   sanear    saneia os campos opcionais e devolve os nomes mexidos (o fim do quiz desde a v6; o evento desde a v7)
 //   protecao  (só o fim do quiz, v7) a armadilha e o tempo mínimo; o bloco sai do pacote antes de gravar
 //   limite    (v7) o nome do limitador da Cloudflare desta porta (wrangler.toml, [[ratelimits]])
+//   chave     (v8, só a medição) o começo da chave do limitador, antes do IP: uma conta separada no mesmo limitador
 const PORTA_FIM_QUIZ = {
   nome: 'fim-quiz', maximo: TAMANHO_MAXIMO, conferir: p => conferirPacote(p),
   utm: UTM_DO_PACOTE, funcao: 'registrar_fim_quiz', sanear: p => sanearOrigemEIds(p),
@@ -470,17 +548,24 @@ const PORTA_EVENTO = {
   nome: 'evento', maximo: TAMANHO_MAXIMO_EVENTO, conferir: p => conferirEvento(p),
   utm: UTM_DO_EVENTO, funcao: 'registrar_evento', sanear: p => sanearEvento(p), limite: 'LIMITE_EVENTO'
 };
+// v8 (pedido 25): as utm da medição são saneadas em sanearMedicao (utm: [] aqui, porque são opcionais). O limitador é
+// o do evento, com a chave "medicao:" e o IP: 60 por minuto por IP só para a medição, sem gastar a vez do inicio_quiz.
+const PORTA_MEDICAO = {
+  nome: 'medicao', maximo: TAMANHO_MAXIMO_MEDICAO, conferir: p => conferirMedicao(p),
+  utm: [], funcao: 'registrar_medicao', sanear: p => sanearMedicao(p), limite: 'LIMITE_EVENTO', chave: 'medicao:'
+};
 
 // v7 (pedido 24): o limite de pedidos por IP, pelo limitador da Cloudflare (Workers Rate Limiting, GA desde 19/09/2025;
 // documentação lida em 25/11/2026). A chave é o IP de quem pede (cabeçalho CF-Connecting-IP), que fica só no limitador
 // da Cloudflare, por um minuto, e não vai a registro nem ao banco. O limite vale por local da Cloudflare e é aproximado.
 // Folgado de propósito: no celular, muita gente sai pelo mesmo IP da operadora. Sem o limitador (o contorno Node do
 // ensaio, os testes) ou com ele em falha, ninguém é limitado: na dúvida, o lead passa.
-async function dentroDoLimite(limitador, request) {
+// v8: a medição põe "medicao:" antes do IP, para contar à parte no mesmo limitador do evento.
+async function dentroDoLimite(limitador, request, prefixo = '') {
   if (!limitador || typeof limitador.limit !== 'function') return true;
   const ip = request.headers.get('CF-Connecting-IP') || 'sem-ip';
   try {
-    const r = await limitador.limit({ key: ip });
+    const r = await limitador.limit({ key: prefixo + ip });
     return !r || r.success !== false;
   } catch {
     return true;
@@ -533,7 +618,7 @@ async function portaPublica(request, env, porta, ctx) {
   }
 
   // v7 (pedido 24): o limite de pedidos por IP, antes de tudo (é o que segura uma enxurrada)
-  if (!(await dentroDoLimite(env[porta.limite], request))) {
+  if (!(await dentroDoLimite(env[porta.limite], request, porta.chave))) {
     const r = await recusa(429, RECUSADO, 'limite');
     r.headers.set('Retry-After', '60');
     return r;
@@ -740,6 +825,7 @@ export default {
     if (caminho === '/api' || caminho.startsWith('/api/')) {
       if (caminho === ROTA_FIM_QUIZ) return portaPublica(request, env, PORTA_FIM_QUIZ, ctx);
       if (caminho === ROTA_EVENTO) return portaPublica(request, env, PORTA_EVENTO, ctx);
+      if (caminho === ROTA_MEDICAO) return portaPublica(request, env, PORTA_MEDICAO, ctx);
       if (caminho === ROTA_PLANILHA) return portaPlanilha(request, env, url);
       registrar('api: rota-desconhecida');
       return responder(404, NAO_ENCONTRADO);
