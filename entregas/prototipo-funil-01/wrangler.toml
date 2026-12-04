@@ -26,6 +26,7 @@
 name = "safra-prototipo-funil-01"
 main = "../garcom/garcom.mjs"
 compatibility_date = "2026-11-04"
+compatibility_flags = ["fetch_redirect_error"]
 # O endereço do workers.dev continua ligado, e isto tem de ficar escrito: com uma rota no arquivo, o wrangler
 # entende workers_dev como false quando a linha falta (documentação da Cloudflare, lida em 14/11/2026; README.md).
 workers_dev = true
@@ -52,7 +53,7 @@ run_worker_first = true
 
 # Variáveis comuns: não são segredo (conexoes.md).
 [vars]
-SAFRA_CRM_ENABLED = "false"
+SAFRA_CRM_ENABLED = "true"
 SUPABASE_URL = "https://bvrvdlhpralmzizobsvu.supabase.co"
 # O endereço novo (v14; #120): só ele passa na porta pública do garçom (mesma origem)
 ORIGEM_PERMITIDA = "https://svsafra.gotriad.com.br"
