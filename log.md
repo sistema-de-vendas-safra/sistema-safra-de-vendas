@@ -2,6 +2,10 @@
 
 Toda alteração na base sobe a versão e ganha uma linha aqui, com o motivo. Entradas mais novas no topo.
 
+## 2026-12-03 · WhatsApp no fim do diagnóstico
+
+Junior pediu que “a última etapa do funil seja pedir pro Lead chamar no WhatsApp”. A página do quiz v16 põe o convite no fim de todos os relatórios, com mensagem fixa e abertura em outra aba.
+
 ## 2026-11-27 · fechamento: o que foi feito e onde estamos
 
 Pedido do Otávio (27/11/2026, 13h39, na conversa com o Claude na nuvem): "Por hoje, encerramos. Salve tudo o que fizemos e onde estamos." Nenhum documento mudou; nada publicado; nenhuma chave, nenhum dado pessoal, nada em fontes/. Antes desta entrada, a main do Mac estava limpa e igual à origin/main, no 24.13 (e0e88fb, 25/11/2026, 19h49): tudo o que foi feito já estava commitado e no GitHub.

@@ -1,6 +1,6 @@
 ---
 id: quiz-01-pagina
-versao: 15
+versao: 16
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -33,6 +33,8 @@ desatualizado: true
 ---
 
 # Quiz-01 · página
+
+**Versão 16 (03/12/2026, pedido do Junior).** Todo diagnóstico termina com o convite para chamar a equipe da Safra no WhatsApp. Depois da conversa gratuita, o WhatsApp é a única opção de contato no relatório. O link abre em outra aba, com uma mensagem fixa. O registro do clique segue o aceite original e só acontece depois de o quiz ser gravado. As respostas, o cálculo e a versao_entrega 2 continuam iguais.
 
 **Versão 15 (25/11/2026, #130; respostas do Otávio ao pedido 24).** "Botão \"Telas\": esconder no ar." O painel "Telas" (o botão no canto, com a lista das telas) continua na entrega, para revisão, mas some na página que vai ao ar: a montagem (entregas/prototipo-funil-01/montar-site.mjs, v22) põe na página do site a linha `<meta name="safra-revisao" content="desligada">`, e a página, quando a encontra, esconde o painel (fica fora da tela e fora do Tab) e não abre mais a tela que vier no fim do endereço: /analise/#relatorio, #conversa ou #contato abrem na abertura, e recarregar no meio do quiz também volta à abertura. Aberta direto do arquivo ou servida sem a meta (como no teste), tudo fica como antes, com o painel e o endereço abrindo a tela, para revisão. Nenhum texto mudou; versao_entrega continua 2. Os textos da v14 (o relatório de quem não lembra e "Sempre gratuita") foram aprovados pelo Otávio (copy v7), e o nome da Análise, que a página já tirava da ficha de fatos, ficou decidido (#127). O cabeçalho do HTML acompanha as versões novas da base (decisoes 16, ficha-de-fatos 8, lacunas 9), da copy (7), do briefing (5) e da landing-page-02 (8). Teste do quiz: **871 conferências, todas certas** (eram 851): a seção nova "no ar (#130)", nas três larguras, com a meta posta do mesmo jeito que a montagem (conferida contra a linha de montar-site.mjs): o painel escondido e fora do Tab; #relatorio, #relatorio-chute, #conversa e #contato abrindo na abertura; a rodada inteira, do botão da abertura ao relatório pela conversa, com o fim do quiz gravado; e recarregar no relatório voltando à abertura sem reenviar nada; e, sem a meta, o painel e o #relatorio como antes. Os prints não mudam: o painel não aparece em nenhum deles.
 
