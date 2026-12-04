@@ -1,6 +1,6 @@
 ---
 id: prototipo-funil-01-aplicar-25
-versao: 6
+versao: 7
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -29,6 +29,8 @@ desatualizado: true
 # APLICAR-25 · as etapas do quiz no banco, sem tirar o quiz do ar
 
 Roteiro para levar ao ar o pedido 25 (prompts/25-etapas-do-quiz.md): saber em que etapa do quiz as pessoas desistem, com a medição no nosso banco, os dois eventos novos no dataLayer (quiz_etapa e quiz_barreira) e a política de privacidade v11, que descreve essa medição.
+
+**Versão 7 (04/12/2026, 20h35): a C1 sem iPhone.** O Otávio não tem iPhone: faz a C1 no celular dele, com o mesmo link (o utm_content=iphone fica só como a etiqueta da sessão). A conferência no WebKit do Playwright com o perfil de iPhone, que ele pediu no lugar, não rodou: o download do WebKit foi barrado pela rede do ambiente (403 em cdn.playwright.dev e playwright.download.prss.microsoft.com). **A barreira do contato no Safari do iPhone segue sem conferência** (pergunta 12; pendência no log.md). A C2 passa a ter a janela fixa desde 04/12/2026, 23h00 UTC (20h00 de Brasília, antes da publicação), no lugar de "os últimos 60 minutos", para a conferência do Claude não sair da lista; testada, com a C3, num banco com as migrações 001 a 006.
 
 **Versão 6 (04/12/2026, 20h15): a parte B feita.** No ar desde 20h12 a **d7e6f3af-99db-4f00-b7fa-1e89e39d96e0** (o garçom v8, o quiz v17 e a política v11), publicada do commit 9856366 do pull request #10, numa sessão nova, com a chave da variável conferida antes (B1 item 3). Conferida no ar como aparelho da equipe, sem envio de contato (B3, "Feita"). Achado: o script de estatística da própria Cloudflare (static.cloudflareinsights.com), desligado pelo Otávio em 18/11/2026 (APLICAR-21, 4.5), vem de novo nas três páginas, antes de qualquer escolha no aviso de cookies; não é da publicação e voltar à c0d8e464 não o tira (pergunta 28 da resposta do pedido 25). Falta a parte C, do Otávio, e o merge do pull request #10 depois da C1.
 
@@ -186,13 +188,13 @@ Sem mandar contato: com o Triad CRM ligado, um envio de teste com a caixa marcad
 
 # Parte C · O que você confere
 
-## C1 · No seu iPhone, como aparelho da equipe (você, 5 min)
+## C1 · No seu celular, como aparelho da equipe (você, 5 min)
 
-**Por quê.** O toque no botão desligado foi conferido no Chromium; no Safari do iPhone, só você confere (pergunta 12).
+**Por quê.** O toque no botão desligado foi conferido no Chromium; no Safari do iPhone, só num iPhone (pergunta 12). **Mudou na v7:** o Otávio não tem iPhone; a C1 é no celular dele, com o mesmo link, e o `utm_content=iphone` fica só como a etiqueta da sessão. A barreira no Safari do iPhone segue sem conferência: a conferência no WebKit do Playwright, com o perfil de iPhone, não rodou (o download do WebKit foi barrado pela rede do ambiente (403 em cdn.playwright.dev e playwright.download.prss.microsoft.com)).
 
 **Faça:**
 
-1. No iPhone, no Safari, abra **https://svsafra.gotriad.com.br/analise/?equipe=1&utm_source=meta-ads&utm_campaign=funil-01&utm_medium=conferencia&utm_content=iphone&utm_term=conferencia**. O `utm_content=iphone` serve só para achar a sua sessão no banco.
+1. No seu celular, abra **https://svsafra.gotriad.com.br/analise/?equipe=1&utm_source=meta-ads&utm_campaign=funil-01&utm_medium=conferencia&utm_content=iphone&utm_term=conferencia**. O `utm_content=iphone` serve só para achar a sua sessão no banco.
 2. No aviso de cookies, toque **Aceitar**: a marca da equipe (o cookie svs_equipe=1) é gravada pelo Tag Manager, que só carrega depois do Aceitar. Faça isso antes de começar o quiz.
 3. Responda até a tela do contato. Apague o nome, deixe o e-mail e o WhatsApp vazios e toque **uma vez** no "Ver meu diagnóstico" apagado.
 4. **Não preencha nem envie o contato.** Feche a aba.
@@ -201,7 +203,7 @@ Sem mandar contato: com o Triad CRM ligado, um envio de teste com a caixa marcad
 - as linhas **etapa** com `utm_content` **iphone** (ordem 1 a 15, de nome a contato; a 11 é numeros ou chute, conforme a sua resposta), todas com **equipe = true**;
 - três linhas **barreira** com **iphone** e equipe = true: nome · vazio, email · vazio e telefone · vazio, na hora do toque.
 
-**Se der errado:** sem nenhuma linha iphone, o envio não chegou: diga ao Claude a hora. Com as etapas e sem a barreira, o toque no iPhone não foi contado, e a pergunta 12 volta para o Claude. Com equipe = false, a marca não foi gravada (o Aceitar veio depois do começo, ou o Tag Manager não grava a marca com ?equipe=1): a sessão entra na leitura do funil como uma pessoa qualquer, e é só uma.
+**Se der errado:** sem nenhuma linha iphone, o envio não chegou: diga ao Claude a hora. Com as etapas e sem a barreira, o toque no seu celular não foi contado: diga ao Claude qual celular e qual navegador. Com equipe = false, a marca não foi gravada (o Aceitar veio depois do começo, ou o Tag Manager não grava a marca com ?equipe=1): a sessão entra na leitura do funil como uma pessoa qualquer, e é só uma.
 
 ## C2 · As linhas no banco (você, só leitura, 2 min)
 
@@ -210,11 +212,11 @@ Sem mandar contato: com o Triad CRM ligado, um envio de teste com a caixa marcad
 ```
 select 'etapa' as tipo, v.ordem::text as ordem, v.etapa as item, v.segundos::text as segundos,
        v.utm_medium || ' · ' || v.utm_content || ' · ' || v.utm_term as utm, v.equipe, v.gravado_em
-  from public.etapas_vistas v where v.gravado_em > now() - interval '60 minutes'
+  from public.etapas_vistas v where v.gravado_em > timestamptz '2026-12-04 23:00:00+00'
 union all
 select 'barreira', '', b.campo || ' · ' || b.motivo, '',
        coalesce((select x.utm_content from public.etapas_vistas x where x.id_sessao = b.id_sessao limit 1), ''), b.equipe, b.gravado_em
-  from public.barreiras_contato b where b.gravado_em > now() - interval '60 minutes'
+  from public.barreiras_contato b where b.gravado_em > timestamptz '2026-12-04 23:00:00+00'
 union all
 select 'recusa', '', r.porta || ' · ' || r.motivo, r.quantas::text, '', null, r.ultima_em
   from public.recusas r where r.porta = 'medicao'
@@ -224,7 +226,7 @@ order by gravado_em;
 **Deu certo se:**
 - as 15 etapas da conferência do Claude (B3), com conferencia · aplicar-25 · conferencia e **equipe = true** (a 11 é numeros: no banco, numeros e chute continuam separadas; só o dataLayer manda valores);
 - as três barreiras da conferência do Claude, com aplicar-25 e equipe = true;
-- as linhas do seu iPhone (C1);
+- as linhas do seu celular (C1, com iphone);
 - a recusa medicao · formato com 1 na coluna segundos (nessa linha, ela mostra quantas recusas houve no dia), a do pedido fora do formato da B3.
 
 Se pessoas de verdade estiverem no quiz, aparecem também linhas delas, com equipe = false: é a medição funcionando.
@@ -233,7 +235,7 @@ Se pessoas de verdade estiverem no quiz, aparecem também linhas delas, com equi
 
 **Faça:** **New query**, cole o arquivo inteiro `dados/banco/ler-funil-do-quiz.sql` e **Run**.
 
-**Deu certo se:** sai a tabela com as quatro partes (0 · periodo, 1 · funil, 2 · cookies, 3 · barreiras). Na parte 0, "leitura desde" mostra a hora da primeira etapa gravada (o que veio antes fica de fora, contado em "aberturas do quiz de antes da medição por etapa") e "sessões de aparelhos da equipe" conta pelo menos 2, a do Claude e a do seu iPhone. Logo depois da publicação, o funil tem poucas sessões: os números de verdade aparecem com as horas.
+**Deu certo se:** sai a tabela com as quatro partes (0 · periodo, 1 · funil, 2 · cookies, 3 · barreiras). Na parte 0, "leitura desde" mostra a hora da primeira etapa gravada (o que veio antes fica de fora, contado em "aberturas do quiz de antes da medição por etapa") e "sessões de aparelhos da equipe" conta pelo menos 2, a do Claude e a do seu celular. Logo depois da publicação, o funil tem poucas sessões: os números de verdade aparecem com as horas.
 
 ## C4 · A chave de publicação (você, 2 min)
 
@@ -283,6 +285,7 @@ O garçom passa a responder 502 à página, que não espera nem avisa: o quiz se
 - dados/banco/migracoes/006-etapas-do-quiz.sql; dados/banco/conferir.sql v6; dados/banco/ler-funil-do-quiz.sql v1; dados/banco/README.md v8, "As etapas do quiz".
 - entregas/garcom/garcom.mjs v8 e README.md v8; entregas/quizzes/quiz-01/pagina/index.html v17 e README.md v17; entregas/documentos/politica-de-privacidade.md v11; base/ficha-de-fatos.md v9 (prazo-de-guarda-etapas); nucleo/ferramentas/ensaio/ensaio.mjs v18 (seção 12d); nucleo/ferramentas/prototipo/package.json (wrangler 4.171.0).
 - entregas/prototipo-funil-01/APLICAR-24.md v3 (o jeito de publicar e a volta, que este roteiro repete); log.md, entradas de 04/12/2026 (o pedido 25 e as respostas do Otávio, com a versão no ar).
+- Versão 7 (04/12/2026, 20h35): a C1 no celular do Otávio, sem iPhone; o WebKit barrado pela rede; a C2 com a janela fixa.
 - Versão 6 (04/12/2026, 20h15): a parte B feita (d7e6f3af), com o achado do Web Analytics da Cloudflare.
 - Versão 5 (04/12/2026): a chave de publicação na variável, sem segredo de rede (pergunta 26), e o A1 feito às 19h51.
 - Versão 4 (04/12/2026, 19h27): a parte B parada no envio dos arquivos, com a chave no segredo de rede; a C4 em espera.
