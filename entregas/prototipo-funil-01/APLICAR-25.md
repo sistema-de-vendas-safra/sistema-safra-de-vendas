@@ -1,6 +1,6 @@
 ---
 id: prototipo-funil-01-aplicar-25
-versao: 4
+versao: 5
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -29,6 +29,8 @@ desatualizado: true
 # APLICAR-25 · as etapas do quiz no banco, sem tirar o quiz do ar
 
 Roteiro para levar ao ar o pedido 25 (prompts/25-etapas-do-quiz.md): saber em que etapa do quiz as pessoas desistem, com a medição no nosso banco, os dois eventos novos no dataLayer (quiz_etapa e quiz_barreira) e a política de privacidade v11, que descreve essa medição.
+
+**Versão 5 (04/12/2026, resposta do Otávio à pergunta 26: opção a).** A chave de publicação mora na variável CLOUDFLARE_API_TOKEN do ambiente, e não no segredo de rede, porque o segredo de rede troca a chave temporária do envio dos arquivos. O Otávio pôs a chave na variável; ela fica até 28/02/2027, quando a chave vence. Às 19h43, o segredo de rede de api.cloudflare.com ("Cloudflare API token (Workers)") ainda estava salvo no ambiente, e a rede ainda trocava a chave: a publicação espera ele sair (B1 item 3). B1 item 3, B2, a C4 e a volta seguem isso.
 
 **Versão 4 (04/12/2026, 19h27): a parte B parou no envio dos arquivos.** A primeira tentativa, do commit 1ef680d, deu 401 no envio de /analise/ e /politica-de-privacidade/: com a chave num segredo de rede, a rede troca também a chave temporária que a Cloudflare dá ao wrangler para o envio (o mesmo de 18/11/2026). Nada mudou no ar: a c0d8e464 continua. B1, item 3, passa a pedir a chave num lugar de onde o envio funcione (abaixo); a C4 fica em espera, porque depende dessa escolha. Pergunta 26 da resposta do pedido 25.
 
@@ -140,7 +142,7 @@ Se quiser ver a linha 6 passar antes de rodar a 006, rode o conferir.sql v6 ante
 
 1. A0 respondida e A1 com 22 de 22, ditas por você no chat.
 2. O que sobe é a main (com o código testado do pedido 25) mais a política v11 e a ficha v9: `git diff` entre a main e o commit publicado, nas pastas de código (entregas/garcom, entregas/quizzes/quiz-01/pagina, entregas/prototipo-funil-01, entregas/documentos/politica-de-privacidade.md, base/ficha-de-fatos.md, dados/banco, nucleo/ferramentas), não mostra nada além da política e da ficha. O commit publicado fica num pull request para o seu merge.
-3. A chave, num lugar de onde o envio dos arquivos funcione. **O segredo de rede de api.cloudflare.com serve para ler, mas não para publicar arquivos** (401 no envio, 04/12/2026 e 18/11/2026). Funciona: a chave na variável CLOUDFLARE_API_TOKEN do ambiente, sem segredo de rede de api.cloudflare.com ao mesmo tempo (como nas publicações de 12 a 18/11/2026), ou a publicação pelo computador do Otávio, com a chave no terminal dele (como no APLICAR-24). A escolha é do Otávio (pergunta 26 do pedido 25).
+3. A chave na variável **CLOUDFLARE_API_TOKEN** do ambiente e **nenhum segredo de rede de api.cloudflare.com** em Network secrets (resposta à pergunta 26, opção a). **O segredo de rede não serve para publicar arquivos:** ele troca também a chave temporária do envio (401 no envio, 04/12/2026 e 18/11/2026). O Claude confere, sem mostrar o valor: (a) que a rede não troca mais a chave: uma chave falsa mandada a api.cloudflare.com é recusada pela Cloudflare; (b) que a chave da variável é aceita. Variável nova só chega a uma sessão nova: se (b) falhar, a publicação continua numa sessão nova, por este roteiro.
 4. `wrangler whoami`: a conta do Safra (o e-mail e o ID da conta não vão para arquivo, log nem resposta).
 5. `wrangler deployments list --config entregas/prototipo-funil-01/wrangler.toml`: a versão no ar ainda é a **c0d8e464-aec6-4248-8539-da9d86a58b87**. Se for outra, o Claude **para e pergunta**: alguém publicou depois de 04/12/2026, 05h03 UTC.
 
@@ -155,7 +157,7 @@ Se quiser ver a linha 6 passar antes de rodar a 006, rode o conferir.sql v6 ante
 
 **Deu certo se:** a saída mostra o Current Version ID novo, os três limitadores de sempre (LIMITE_FIM_QUIZ, LIMITE_EVENTO, LIMITE_REGISTRO), SAFRA_CRM_ENABLED como antes e os dois endereços.
 
-**Se der errado:** qualquer erro antes do fim: nada mudou no ar, porque a troca só acontece quando o deploy termina. O Claude para e traz a mensagem. Um 401 ou "Authentication" é a chave: o segredo de rede precisa ser trocado nas configurações do ambiente.
+**Se der errado:** qualquer erro antes do fim: nada mudou no ar, porque a troca só acontece quando o deploy termina. O Claude para e traz a mensagem. Um 401 ou "Authentication" é a chave: conferir a variável CLOUDFLARE_API_TOKEN e que não voltou segredo de rede de api.cloudflare.com.
 
 ## B3 · A conferência do Claude no ar (o Claude, 10 min)
 
@@ -222,17 +224,17 @@ Se pessoas de verdade estiverem no quiz, aparecem também linhas delas, com equi
 
 **Deu certo se:** sai a tabela com as quatro partes (0 · periodo, 1 · funil, 2 · cookies, 3 · barreiras). Na parte 0, "leitura desde" mostra a hora da primeira etapa gravada (o que veio antes fica de fora, contado em "aberturas do quiz de antes da medição por etapa") e "sessões de aparelhos da equipe" conta pelo menos 2, a do Claude e a do seu iPhone. Logo depois da publicação, o funil tem poucas sessões: os números de verdade aparecem com as horas.
 
-## C4 · A variável da chave recusada (você, 2 min)
+## C4 · A chave de publicação (você, 2 min)
 
-**Em espera desde a v4:** depende de onde a chave fica na hora de publicar (B1, item 3). **Mudou na v3, pela sua resposta 24.** O segredo de rede novo, salvo pelo formulário seguro, **fica**: ele vale só para os Workers do Safra e vence em 28/02/2027, então a próxima publicação não precisa de chave nova. Sai só a variável com a chave que a Cloudflare recusou.
+**Mudou na v5, pela sua resposta à pergunta 26.** A chave de publicação mora na variável **CLOUDFLARE_API_TOKEN** do ambiente, e não no segredo de rede, porque o segredo de rede troca a chave temporária do envio dos arquivos. Você pôs a chave na variável; o segredo de rede de api.cloudflare.com sai antes da publicação (B1 item 3). A variável fica até 28/02/2027, quando a chave vence (só vale para os Workers do Safra).
 
 **Faça:**
 
-1. Nas configurações do ambiente **sistema-de-vendas-safra** do Claude Code, em **Environment variables**, apague a variável **CLOUDFLARE_API_TOKEN**: ela guarda em texto aberto uma chave que a Cloudflare recusou em 04/12/2026 ("Invalid access token"), e variável de ambiente não é lugar de chave.
-2. **Não apague** o segredo de **api.cloudflare.com** em Network secrets.
-3. Se quiser, no painel da Cloudflare (**My Profile → API Tokens**), confira se a chave antiga, a recusada, ainda aparece; se aparecer, **Delete**. A chave nova (a que vence em 28/02/2027) fica.
+1. Nas configurações do ambiente, a variável fica. Em Network secrets, nenhum segredo de api.cloudflare.com (o "Cloudflare API token (Workers)" sai na B1, item 3): com os dois, a publicação dá 401 no envio dos arquivos.
+2. Se quiser, no painel da Cloudflare (**My Profile → API Tokens**), confira se a chave antiga, a recusada em 04/12/2026 ("Invalid access token"), ainda aparece; se aparecer, **Delete**. A chave nova (a que vence em 28/02/2027) fica.
+3. Antes de 28/02/2027, uma chave nova com o mesmo alcance, no lugar da que vence (pendência no log.md).
 
-**Deu certo se:** a variável some das configurações e o segredo de api.cloudflare.com continua lá.
+**Deu certo se:** a variável continua nas configurações e não há segredo de rede de api.cloudflare.com.
 
 ---
 
@@ -254,11 +256,11 @@ revoke execute on function public.registrar_medicao(jsonb) from anon;
 
 O garçom passa a responder 502 à página, que não espera nem avisa: o quiz segue igual, e nada mais é gravado nas tabelas da medição (as recusas aparecem como medicao · banco-falhou na tabela recusas). Para religar: `grant execute on function public.registrar_medicao(jsonb) to anon;`.
 
-**A versão anterior inteira (o Claude, 2 min).** `wrangler rollback c0d8e464-aec6-4248-8539-da9d86a58b87 --config entregas/prototipo-funil-01/wrangler.toml`, com a chave do segredo de rede (que fica no ambiente até 28/02/2027). O site e o garçom voltam juntos: a página v16, o garçom de antes, a política v9 (sem a medição das etapas) e o envio agendado ao Triad CRM como estava. **O banco fica com a 006:** nada de antes a usa, e ela fica parada. Não rode a 004 nem a 005 de novo.
+**A versão anterior inteira (o Claude, 2 min).** `wrangler rollback c0d8e464-aec6-4248-8539-da9d86a58b87 --config entregas/prototipo-funil-01/wrangler.toml`, com a chave da variável CLOUDFLARE_API_TOKEN (que fica no ambiente até 28/02/2027). O site e o garçom voltam juntos: a página v16, o garçom de antes, a política v9 (sem a medição das etapas) e o envio agendado ao Triad CRM como estava. **O banco fica com a 006:** nada de antes a usa, e ela fica parada. Não rode a 004 nem a 005 de novo.
 
 **Deu certo se:** /analise/ volta a dizer `versao: 16` e `wrangler deployments list` mostra a c0d8e464 com 100% do tráfego.
 
-**Se der errado:** um 401 é a chave: o segredo de rede precisa voltar às configurações do ambiente. Se falhar por outro motivo, o Claude não tenta outro caminho e avisa você com a mensagem.
+**Se der errado:** um 401 é a chave: conferir a variável CLOUDFLARE_API_TOKEN nas configurações do ambiente. Se falhar por outro motivo, o Claude não tenta outro caminho e avisa você com a mensagem.
 
 **Desfazer a 006 no banco** não é preciso para voltar o site, e apagaria a medição já gravada: só com pedido seu, e o Claude escreve o arquivo à parte.
 
@@ -270,5 +272,7 @@ O garçom passa a responder 502 à página, que não espera nem avisa: o quiz se
 - dados/banco/migracoes/006-etapas-do-quiz.sql; dados/banco/conferir.sql v6; dados/banco/ler-funil-do-quiz.sql v1; dados/banco/README.md v8, "As etapas do quiz".
 - entregas/garcom/garcom.mjs v8 e README.md v8; entregas/quizzes/quiz-01/pagina/index.html v17 e README.md v17; entregas/documentos/politica-de-privacidade.md v11; base/ficha-de-fatos.md v9 (prazo-de-guarda-etapas); nucleo/ferramentas/ensaio/ensaio.mjs v18 (seção 12d); nucleo/ferramentas/prototipo/package.json (wrangler 4.171.0).
 - entregas/prototipo-funil-01/APLICAR-24.md v3 (o jeito de publicar e a volta, que este roteiro repete); log.md, entradas de 04/12/2026 (o pedido 25 e as respostas do Otávio, com a versão no ar).
+- Versão 4 (04/12/2026, 19h27): a parte B parada no envio dos arquivos, com a chave no segredo de rede; a C4 em espera.
+- Versão 3 (04/12/2026): as respostas ao v2 (A0, A1, perguntas 21 a 24), com a C4 mantendo o segredo de rede.
 - Versão 2 (04/12/2026): as três partes, antes das respostas a A0, A1 e às perguntas 21 a 24; com o texto proposto da política (v10) e a C4 tirando também o segredo de rede.
 - Versão 1 (04/12/2026): o mesmo roteiro em sete passos, com o merge e os testes pelo Otávio, a chave lida no Terminal do Mac e duas respostas pendentes; substituída por esta depois das respostas.
