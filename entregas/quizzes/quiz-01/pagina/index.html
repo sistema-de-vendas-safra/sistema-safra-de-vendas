@@ -45,7 +45,7 @@ Cabecalho (v13; pedido do Otavio, 25/11/2026): na abertura, o logo do Safra sai 
 Pedido 24 (v14; #124 e #125, 25/11/2026). (1) Relatorio: quem respondeu "Nao" (nao lembra os numeros) ve o funil pelas metas do metodo (FUNIL_METAS, de ficha-de-fatos#metas-por-etapa), dito como metas e nao como numeros dela, com a estimativa dela do comparecimento ao lado (telaRelatorioMetas); o exemplo CENARIOS.chute saiu. Sem empresa, o topo diz "sua empresa", tambem pelo painel "Telas"; "Empresa Exemplo" saiu da pagina. (2) Protecao: o formulario de contato ganha um campo escondido (armadilha, id "site", fora da tela e fora da ordem do Tab) e o pacote do fim leva protecao (armadilha e duracao_s, os segundos desde a abertura da pagina, medidos no navegador); o garcom confere e tira esse bloco antes do banco. Nada fica guardado no navegador. (3) Gratuidade: o fato curto da abertura e "Sempre gratuita" (ficha-de-fatos#analise-gratuidade, #124). (4) O aviso de inicio do quiz (/api/evento) leva tambem utm_medium, utm_content e utm_term, lidos e saneados como no fim. versao_entrega continua 2.
 Respostas do Otavio ao pedido 24 (v15; #126 a #131, 25/11/2026). O painel "Telas" fica escondido no ar (#130): com a meta safra-revisao = desligada, que a montagem do site poe, o painel some e o endereco com #tela nao abre tela nenhuma (comeca sempre na abertura); sem a meta (o arquivo e os testes), tudo como antes. O comentario das pecas da landing-page-02 deixa de citar o logo do Safra (#129; o codigo do logo ja tinha saido na v13). Nada mais mudou; versao_entrega continua 2.
 A partir da v16 (pedido do Junior, 03/12/2026), todo relatório termina com o convite para chamar a equipe no WhatsApp. O link abre em outra aba, com mensagem fixa. Depois da conversa gratuita, só aparece o WhatsApp. Aceite, cálculo e versao_entrega continuam iguais.
-Etapas do quiz (v17; pedido 25 e o adendo do Google Analytics, 04/12/2026): para saber em que tela as pessoas param, medido no nosso banco, com ou sem o aceite dos cookies. A página manda ao garcom v8 (POST /api/medicao) cada etapa vista pela primeira vez na sessão (19 etapas, de nome a relatorio, com a ordem, os segundos desde a abertura e as cinco utm do inicio_quiz), cada campo que barra uma tentativa de envio no contato (o campo e o motivo, nunca o valor) e a primeira escolha no aviso de cookies. No mesmo momento, a etapa e a barreira vão ao dataLayer (quiz_etapa e quiz_barreira), sem sessão, resposta nem dado da pessoa; o Tag Manager decide o que sai. Com o cookie svs_equipe=1, os avisos ao banco levam equipe: true. Dispara e esquece (fetch com keepalive, falha silenciosa); nada fica guardado no navegador. Fluxo, perguntas, pontuação, relatório, aceite, os eventos de antes e os avisos de antes ao dataLayer continuam iguais; versao_entrega continua 2.
+Etapas do quiz (v17; pedido 25 e o adendo do Google Analytics, 04/12/2026): para saber em que tela as pessoas param, medido no nosso banco, com ou sem o aceite dos cookies. A página manda ao garcom v8 (POST /api/medicao) cada etapa vista pela primeira vez na sessão (19 etapas, de nome a relatorio, com a ordem, os segundos desde a abertura e as cinco utm do inicio_quiz), cada campo que barra uma tentativa de envio no contato (o campo e o motivo, nunca o valor) e a primeira escolha no aviso de cookies. No mesmo momento, a etapa e a barreira vão ao dataLayer (quiz_etapa e quiz_barreira), sem sessão, resposta nem dado da pessoa; o Tag Manager decide o que sai. Antes de publicar (resposta do Otávio, 04/12/2026: nenhuma resposta ao Google, nem indireta), numeros e chute vão ao dataLayer como uma etapa só, valores (ordem 11), e a conversa (17) não vai; no banco, nada muda. Com o cookie svs_equipe=1, os avisos ao banco levam equipe: true. Dispara e esquece (fetch com keepalive, falha silenciosa); nada fica guardado no navegador. Fluxo, perguntas, pontuação, relatório, aceite, os eventos de antes e os avisos de antes ao dataLayer continuam iguais; versao_entrega continua 2.
 -->
 <title>Análise Estratégica do Sistema de Vendas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1913,7 +1913,7 @@ $('#avisoEnvio').addEventListener('click', e => {
    sem dado de pessoa: a etapa vista (uma vez por etapa por sessão: voltar uma tela não manda de novo), cada campo que barra uma
    tentativa de envio no contato (o campo e o motivo, nunca o valor) e a primeira escolha no aviso de cookies. A etapa e a
    barreira vão também ao dataLayer, no mesmo momento (quiz_etapa e quiz_barreira; adendo do Google Analytics ao pedido 25), sem
-   sessão, resposta nem dado da pessoa, com ou sem aceite: quem decide o que sai é o Tag Manager, que só carrega depois do
+   sessão, resposta nem dado da pessoa, nem indireta (ETAPA_NO_DATALAYER: numeros e chute viram valores; a conversa não vai), com ou sem aceite: quem decide o que sai é o Tag Manager, que só carrega depois do
    "Aceitar". A página não espera a resposta, não avisa e não tenta de novo (fetch com keepalive; falha silenciosa), e tudo fica
    dentro de try/catch: nada disto trava nem atrasa a tela. Aparelho da equipe (o cookie svs_equipe=1, que o Tag Manager grava):
    os avisos ao banco levam equipe: true, e a leitura do funil deixa a sessão de fora. Nada fica guardado no navegador: a marca
@@ -1930,9 +1930,13 @@ const ETAPAS_DA_MEDICAO = {
   relatorio:['relatorio', 18], 'relatorio-nao':['relatorio', 18], 'relatorio-chute':['relatorio', 18],
   'relatorio-saudavel':['relatorio', 18], 'relatorio-saudavel-nao':['relatorio', 18]
 };
+// O que vai ao dataLayer como etapa_id (resposta do Otávio ao pedido 25, 04/12/2026: nenhuma resposta ao Google, nem indireta):
+// numeros e chute dizem a resposta do "lembra" e viram uma só, valores, com a mesma ordem 11; a conversa (17) só aparece para quem
+// se qualifica com alguma etapa do funil abaixo da meta, e por isso não vai. No banco, nada muda: as duas separadas, e a conversa.
+const ETAPA_NO_DATALAYER = { numeros:'valores', chute:'valores', conversa:'' };
 const SEGUNDOS_MAXIMOS = 7 * 24 * 3600;   // o teto do garçom e do banco: uma semana de aba aberta
 const BARREIRAS_MAXIMAS = 30;             // o teto do banco por sessão: daí em diante, nada vai ao banco
-const etapasMedidas = new Set();
+const etapasMedidas = new Set(), etapasAvisadas = new Set();
 let escolhaMedida = false, barreirasMedidas = 0, ultimaTentativa = -1e9;
 function daEquipe(){
   try { return /(?:^|;\s*)svs_equipe=1(?:;|$)/.test(document.cookie); } catch (e) { return false; }
@@ -1954,7 +1958,8 @@ function medirEtapa(id){
     const segundos = Math.min(Math.max(Math.floor((performance.now() - PROTECAO.abertaEm) / 1000), 0), SEGUNDOS_MAXIMOS);
     medir({tipo:'etapa', id_sessao:ID_SESSAO, etapa:e[0], ordem:e[1], segundos:segundos, utm_source:ORIGEM.utm_source,
       utm_campaign:ORIGEM.utm_campaign, utm_medium:ORIGEM.utm_medium, utm_content:ORIGEM.utm_content, utm_term:ORIGEM.utm_term});
-    avisarGtm('quiz_etapa', {etapa_id:e[0], etapa_ordem:e[1], segundos_desde_inicio:segundos});
+    const g = e[0] in ETAPA_NO_DATALAYER ? ETAPA_NO_DATALAYER[e[0]] : e[0];
+    if (g && !etapasAvisadas.has(g)) { etapasAvisadas.add(g); avisarGtm('quiz_etapa', {etapa_id:g, etapa_ordem:e[1], segundos_desde_inicio:segundos}); }
   } catch (x) {}
 }
 // Os campos que barram o envio e o motivo de cada um, pelas mesmas regras de validarContato (o botão só acende com nome,

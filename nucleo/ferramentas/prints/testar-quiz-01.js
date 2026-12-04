@@ -77,6 +77,8 @@
 // voltar uma tela não repete a etapa; no toque, uma barreira por toque; a escolha no aviso de cookies, uma vez por sessão; o cookie
 // svs_equipe=1 põe equipe: true só no que vai ao banco; com o /api/medicao pendurado, fora do ar ou com 503, a rodada segue igual;
 // aberta do arquivo, nada vai ao banco e o dataLayer recebe do mesmo jeito; o #relatorio e o painel "Telas" não contam como etapa.
+// Antes de publicar (resposta do Otávio, 04/12/2026): no dataLayer, numeros e chute viram valores (ordem 11) e a conversa não vai;
+// no banco, nada muda (E1 e E9).
 // A conferência "nenhum texto da oferta antiga" procura o nome WHATS inteiro (a constante da oferta antiga), e não mais qualquer
 // texto que comece com WHATS: a v16 trouxe WHATSAPP_DIAGNOSTICO, o convite novo, e a conferência falhava por isso desde a v16.
 const { chromium } = require('playwright-core');
@@ -1335,6 +1337,10 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       lembra: 10, numeros: 11, chute: 11, causa: 12, causa2: 13, causa3: 14, contato: 15, montando: 16, conversa: 17, relatorio: 18 };
     const CAMINHO_EXEMPLO = ['nome', 'ramo', 'faturamento', 'vendedores', 'quem_marca', 'valor_medio', 'origem', 'crm', 'cargo', 'lembra',
       'numeros', 'causa', 'causa2', 'causa3', 'contato', 'montando', 'conversa', 'relatorio'];
+    // no dataLayer (resposta do Otávio, 04/12/2026: nenhuma resposta ao Google, nem indireta): numeros e chute são uma etapa só,
+    // valores, com a ordem 11; a conversa não vai. No banco, nada muda
+    const NO_DATALAYER = { numeros: 'valores', chute: 'valores', conversa: '' };
+    const noDataLayer = id => (id in NO_DATALAYER ? NO_DATALAYER[id] : id);
     const SESSAO_V17 = 'sessao-landing-teste-v17';
     const UTM_V17 = '&utm_medium=cpc&utm_content=criativo-07&utm_term=donos_de_agencia';
     const etapasDe = t => t.medicoes.filter(m => m.pacote && m.pacote.medicao && m.pacote.medicao.tipo === 'etapa').map(m => m.pacote.medicao);
@@ -1388,11 +1394,17 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       const tudoQueSaiu = JSON.stringify(t.medicoes.map(m => m.pacote)) + JSON.stringify(dl);
       conferir(!/joana|teste|0090000|00800000000|TESTE|R\$|500 mil|Agência|mil/i.test(tudoQueSaiu.replace(/sessao-landing-teste-v17/g, '')),
         rotulo + ' · nada do que a pessoa digitou ou respondeu sai na medição nem no dataLayer');
-      // o dataLayer: um quiz_etapa por etapa, com os mesmos valores do banco, e um quiz_barreira por campo barrado
+      // o dataLayer: um quiz_etapa por etapa, com os mesmos valores do banco (numeros como valores; a conversa fora), e um
+      // quiz_barreira por campo barrado
       const qe = dl.filter(x => x.event === 'quiz_etapa'), qb = dl.filter(x => x.event === 'quiz_barreira');
-      conferir(qe.length === etapas.length && qe.every((x, i) => Object.keys(x).join() === 'event,etapa_id,etapa_ordem,segundos_desde_inicio'
-        && x.etapa_id === etapas[i].etapa && x.etapa_ordem === etapas[i].ordem && x.segundos_desde_inicio === etapas[i].segundos),
-        rotulo + ' · quiz_etapa: um por etapa, com o mesmo identificador, a mesma ordem e os mesmos segundos que foram ao banco (' + qe.length + ')');
+      const esperadas = etapas.filter(e => noDataLayer(e.etapa)).map(e => ({ id: noDataLayer(e.etapa), ordem: e.ordem, segundos: e.segundos }));
+      conferir(qe.length === esperadas.length && qe.every((x, i) => Object.keys(x).join() === 'event,etapa_id,etapa_ordem,segundos_desde_inicio'
+        && x.etapa_id === esperadas[i].id && x.etapa_ordem === esperadas[i].ordem && x.segundos_desde_inicio === esperadas[i].segundos),
+        rotulo + ' · quiz_etapa: um por etapa, com a mesma ordem e os mesmos segundos que foram ao banco (' + qe.length + ')');
+      conferir(etapas.some(e => e.etapa === 'numeros') && etapas.some(e => e.etapa === 'conversa')
+        && qe.filter(x => x.etapa_id === 'valores').length === 1 && qe.find(x => x.etapa_id === 'valores').etapa_ordem === 11
+        && !qe.some(x => ['numeros', 'chute', 'conversa'].includes(x.etapa_id)),
+        rotulo + ' · no banco, numeros e a conversa; no dataLayer, valores (ordem 11) no lugar de numeros, e a conversa não vai (' + qe.map(x => x.etapa_id).join(', ') + ')');
       conferir(qb.length === 7 && qb.every((x, i) => Object.keys(x).join() === 'event,campo,motivo' && x.campo === barreiras[i].campo && x.motivo === barreiras[i].motivo),
         rotulo + ' · quiz_barreira: um por campo barrado, com o campo e o motivo, nada mais (' + qb.map(x => x.campo + ':' + x.motivo).join(', ') + ')');
       conferir(qe.concat(qb).every(x => Object.entries(x).every(([k, v]) => k === 'event' || VALOR_GA(v))) && !JSON.stringify(dl).includes(SESSAO_V17),
@@ -1498,6 +1510,20 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       const qe = (await camada(t.page)).filter(x => x.event === 'quiz_etapa');
       conferir(t.medicoes.length === 0 && !t.pedidos.some(u => u.includes('/api/')) && qe.map(x => x.etapa_id).join() === 'nome,ramo',
         'arquivo (v17): nenhum pedido ao /api/medicao, e o quiz_etapa vai ao dataLayer do mesmo jeito (' + qe.map(x => x.etapa_id).join(', ') + ')');
+      await t.ctx.close();
+    }
+
+    // E9. Quem não lembra dos números (chute): no banco, a etapa chute; no dataLayer, a mesma valores, com a ordem 11
+    {
+      const rotulo = 'etapas (v17), quem não lembra';
+      const t = await abrir(browser, 1440, PAGINA, [201], 201, { semRevisao: true });
+      await ateContato(t.page, NAO_LEMBRA, 1440, false);
+      await espera(500);
+      const etapas = etapasDe(t), qe = (await camada(t.page)).filter(x => x.event === 'quiz_etapa');
+      const doBanco = etapas.find(e => e.ordem === 11), noGa = qe.find(x => x.etapa_ordem === 11);
+      conferir(!!doBanco && doBanco.etapa === 'chute' && !!noGa && noGa.etapa_id === 'valores' && noGa.segundos_desde_inicio === doBanco.segundos
+        && !qe.some(x => ['numeros', 'chute'].includes(x.etapa_id)) && qe.length === etapas.length,
+        rotulo + ': no banco, chute; no dataLayer, valores com a ordem 11 e os mesmos segundos, como para quem lembra (' + qe.map(x => x.etapa_id).join(', ') + ')');
       await t.ctx.close();
     }
 

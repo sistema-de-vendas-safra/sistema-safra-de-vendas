@@ -25,7 +25,7 @@
     },
     "quiz_etapa": {
       "desde": "quiz-01-pagina v17 (pedido 25)",
-      "quando": "no mesmo momento em que a etapa vai ao banco (/api/medicao), uma vez por etapa por sessao; voltar uma tela nao repete",
+      "quando": "no mesmo momento em que a etapa vai ao banco (/api/medicao), uma vez por etapa por sessao; voltar uma tela nao repete. Nenhuma resposta ao Google, nem indireta (Otavio, 04/12/2026): numeros e chute, que dizem a resposta do lembra, vao como uma etapa so, valores, com a ordem 11; a conversa (17), que so aparece para quem se qualifica com alguma etapa abaixo da meta, nao vai. No banco, nada muda",
       "parametros": [
         "etapa_id",
         "etapa_ordem",
@@ -43,17 +43,15 @@
           "crm",
           "cargo",
           "lembra",
-          "numeros",
-          "chute",
+          "valores",
           "causa",
           "causa2",
           "causa3",
           "contato",
           "montando",
-          "conversa",
           "relatorio"
         ],
-        "etapa_ordem": "numero de 1 a 18, a ordem da etapa (numeros e chute tem a 11); lista em dados/banco/README.md, As etapas do quiz",
+        "etapa_ordem": "numero de 1 a 18, a ordem da etapa (valores tem a 11; a 17 nao aparece); lista em dados/banco/README.md, As etapas do quiz",
         "segundos_desde_inicio": "numero inteiro, os segundos desde a abertura do quiz"
       }
     },

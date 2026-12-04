@@ -2523,10 +2523,15 @@ async function principal() {
     conferir(JSON.stringify(barreirasA.map(b => b.campo + ':' + b.motivo)) === JSON.stringify(['email:vazio', 'email:formato']) && cookiesA.length === 1 && cookiesA[0].escolha === 'aceitou',
       'etapas · as duas barreiras do e-mail (vazio, formato), sem o que foi digitado, e a escolha aceitou, uma vez');
     const qe = pushesA.filter(p => p.event === 'quiz_etapa'), qb = pushesA.filter(p => p.event === 'quiz_barreira');
-    const doBanco = Object.fromEntries(etapasA.map(l => [l.etapa, l]));
-    conferir(JSON.stringify(qe.map(p => p.etapa_id)) === JSON.stringify(CAMINHO)
+    // no dataLayer (resposta do Otávio, 04/12/2026: nenhuma resposta ao Google, nem indireta): numeros e chute como valores
+    // (ordem 11); a conversa não vai. No banco, nada muda
+    const NO_DATALAYER = { numeros: 'valores', chute: 'valores', conversa: '' };
+    const noDataLayer = id => (id in NO_DATALAYER ? NO_DATALAYER[id] : id);
+    const doBanco = Object.fromEntries(etapasA.filter(l => noDataLayer(l.etapa)).map(l => [noDataLayer(l.etapa), l]));
+    conferir(JSON.stringify(qe.map(p => p.etapa_id)) === JSON.stringify(CAMINHO.map(noDataLayer).filter(Boolean))
+      && etapasA.some(l => l.etapa === 'numeros') && etapasA.some(l => l.etapa === 'conversa')
       && qe.every(p => Object.keys(p).join() === 'event,etapa_id,etapa_ordem,segundos_desde_inicio' && !!doBanco[p.etapa_id] && p.etapa_ordem === doBanco[p.etapa_id].ordem && p.segundos_desde_inicio === doBanco[p.etapa_id].segundos),
-      'dataLayer · um quiz_etapa por etapa, na ordem em que foram vistas, com os mesmos valores gravados no banco (' + qe.length + ')');
+      'dataLayer · um quiz_etapa por etapa, na ordem em que foram vistas, com a ordem e os segundos gravados no banco; numeros vai como valores (ordem 11), e a conversa, que está no banco, não vai (' + qe.length + ')');
     conferir(qb.length === 2 && qb.every((p, i) => Object.keys(p).join() === 'event,campo,motivo' && !!barreirasA[i] && p.campo === barreirasA[i].campo && p.motivo === barreirasA[i].motivo),
       'dataLayer · um quiz_barreira por campo barrado, só com o campo e o motivo (' + qb.map(p => p.campo + ':' + p.motivo).join(', ') + ')');
     const textoPushes = JSON.stringify([...qe, ...qb]);
