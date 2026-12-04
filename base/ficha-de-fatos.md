@@ -1,9 +1,9 @@
 ---
 id: ficha-de-fatos
-versao: 8
+versao: 9
 status: decidido
 aprovado_por:
-  otavio: 2026-11-25
+  otavio: 2026-12-04
 depende_de: []
 desatualizado: false
 ---
@@ -453,6 +453,11 @@ Aqui moram os fatos do Safra: preço, vagas, prazos, número de entregas, bônus
 - **Valor:** até 14 meses, contados da última visita da pessoa.
 - **Fonte:** decisão do Otávio, 18/11/2026, na conversa com o Claude ("14 meses"; log.md, entrada de 18/11/2026). Na conta padrão do Google Analytics, a retenção dos dados de usuários e de eventos só pode ser 2 ou 14 meses (support.google.com/analytics/answer/7667196); ela não vale para os relatórios padrão agregados.
 - **Status:** decidido (otavio: 2026-11-18). Entra na política de privacidade (item 8). Vale na propriedade "Sistema de Vendas Safra · funil-01" (conexoes.md), em Administrador, Retenção de dados.
+
+### prazo-de-guarda-etapas
+- **Valor:** 14 meses.
+- **Fonte:** decisão do Otávio, 04/12/2026, nas respostas ao APLICAR-25 v2 ("prazo de 14 meses"; pergunta 22 da resposta do pedido 25: o mesmo prazo do Google Analytics; log.md, entrada de 04/12/2026).
+- **Status:** decidido (otavio: 2026-12-04). É o prazo dos registros das etapas do diagnóstico no banco (migração 006: etapas_vistas, barreiras_contato e escolhas_cookies, sem dado pessoal). Entra na política de privacidade (itens 7 e 8). O apagamento das linhas mais velhas que o prazo entra no caminho de apagamento (#106).
 
 ### reels-ferramenta
 - **Valor:** ManyChat, a ferramenta que manda o link a quem comenta nos reels.
