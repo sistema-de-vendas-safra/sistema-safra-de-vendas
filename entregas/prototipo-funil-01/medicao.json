@@ -1,5 +1,83 @@
 {
   "_comentario": "Medicao com o Google no site do prototipo do funil-01 (decisao #116; prompts/17-medicao-google.md, parte 17.2). Lugar unico do codigo do conteiner do Google Tag Manager (nao e segredo: aparece no codigo de qualquer pagina que usa o Tag Manager) e do nome da chave em que o navegador guarda so a escolha do aviso de cookies (valor aceito ou recusado; politica-de-privacidade v3, item 7). Lido por medicao.mjs, que a montagem (montar-site.mjs) e o teste do quiz (nucleo/ferramentas/prints/testar-quiz-01.js) usam. Mudar o codigo e mudar aqui e montar o site de novo.",
   "codigo_gtm": "GTM-T6L4QTB8",
-  "chave_do_navegador": "safra_cookies_v1"
+  "chave_do_navegador": "safra_cookies_v1",
+  "eventos_do_datalayer": {
+    "_comentario": "Os avisos que a pagina do quiz-01 poe no dataLayer (avisarGtm, em entregas/quizzes/quiz-01/pagina/index.html), sempre, com ou sem aceite: o Tag Manager so le o dataLayer depois do Aceitar, e e ele quem decide o que sai. Nenhum leva valor de resposta, nome, e-mail, telefone, empresa, faturamento ou id_sessao. So registro: o codigo nao le esta parte. A configuracao das tags no conteiner e feita pelo Otavio, no painel do Tag Manager.",
+    "quiz_iniciado": {
+      "desde": "quiz-01-pagina v10",
+      "quando": "na primeira resposta, uma vez por sessao",
+      "parametros": []
+    },
+    "quiz_enviado": {
+      "desde": "quiz-01-pagina v10",
+      "quando": "depois do 201 do garcom no fim do quiz",
+      "parametros": [
+        "id_lead"
+      ]
+    },
+    "quiz_qualificado": {
+      "desde": "quiz-01-pagina v10",
+      "quando": "logo depois do quiz_enviado, so se qualificado",
+      "parametros": [
+        "id_qualificado"
+      ]
+    },
+    "quiz_etapa": {
+      "desde": "quiz-01-pagina v17 (pedido 25)",
+      "quando": "no mesmo momento em que a etapa vai ao banco (/api/medicao), uma vez por etapa por sessao; voltar uma tela nao repete",
+      "parametros": [
+        "etapa_id",
+        "etapa_ordem",
+        "segundos_desde_inicio"
+      ],
+      "valores": {
+        "etapa_id": [
+          "nome",
+          "ramo",
+          "faturamento",
+          "vendedores",
+          "quem_marca",
+          "valor_medio",
+          "origem",
+          "crm",
+          "cargo",
+          "lembra",
+          "numeros",
+          "chute",
+          "causa",
+          "causa2",
+          "causa3",
+          "contato",
+          "montando",
+          "conversa",
+          "relatorio"
+        ],
+        "etapa_ordem": "numero de 1 a 18, a ordem da etapa (numeros e chute tem a 11); lista em dados/banco/README.md, As etapas do quiz",
+        "segundos_desde_inicio": "numero inteiro, os segundos desde a abertura do quiz"
+      }
+    },
+    "quiz_barreira": {
+      "desde": "quiz-01-pagina v17 (pedido 25)",
+      "quando": "a cada campo que barra uma tentativa de envio no contato, um aviso por campo",
+      "parametros": [
+        "campo",
+        "motivo"
+      ],
+      "valores": {
+        "campo": [
+          "nome",
+          "email",
+          "telefone"
+        ],
+        "motivo": [
+          "vazio",
+          "curto",
+          "formato",
+          "incompleto"
+        ]
+      }
+    }
+  },
+  "cookie_da_equipe": "svs_equipe=1, gravado pelo Tag Manager nos aparelhos da equipe. Com ele, a pagina do quiz (v17) manda equipe: true em tudo o que vai ao banco por /api/medicao, e a leitura do funil deixa essas sessoes de fora. Nada disso vai ao dataLayer."
 }
