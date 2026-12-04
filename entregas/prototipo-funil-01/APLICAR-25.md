@@ -1,6 +1,6 @@
 ---
 id: prototipo-funil-01-aplicar-25
-versao: 3
+versao: 4
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -29,6 +29,8 @@ desatualizado: true
 # APLICAR-25 · as etapas do quiz no banco, sem tirar o quiz do ar
 
 Roteiro para levar ao ar o pedido 25 (prompts/25-etapas-do-quiz.md): saber em que etapa do quiz as pessoas desistem, com a medição no nosso banco, os dois eventos novos no dataLayer (quiz_etapa e quiz_barreira) e a política de privacidade v11, que descreve essa medição.
+
+**Versão 4 (04/12/2026, 19h27): a parte B parou no envio dos arquivos.** A primeira tentativa, do commit 1ef680d, deu 401 no envio de /analise/ e /politica-de-privacidade/: com a chave num segredo de rede, a rede troca também a chave temporária que a Cloudflare dá ao wrangler para o envio (o mesmo de 18/11/2026). Nada mudou no ar: a c0d8e464 continua. B1, item 3, passa a pedir a chave num lugar de onde o envio funcione (abaixo); a C4 fica em espera, porque depende dessa escolha. Pergunta 26 da resposta do pedido 25.
 
 **Versão 3 (04/12/2026, respostas do Otávio ao APLICAR-25 v2).** A0 respondida: "texto ok, com um ajuste, e prazo de 14 meses" (a frase do meio do parágrafo trocada pela dele; o prazo vira campo da ficha de fatos, ficha-de-fatos v9, e a política sobe para a v11). A1 feita: 22 de 22. A C4 muda: o segredo de rede novo **fica** (vale só para os Workers do Safra e vence em 28/02/2027); sai só a variável CLOUDFLARE_API_TOKEN, a da chave recusada. "Pode publicar (parte B)": a publicação sai do branch do pull request com a política v11 e a ficha v9, que só difere da main nesses dois documentos e nos registros; a main fica igual ao que está no ar com o merge do Otávio (CLAUDE.md, regra 7).
 
@@ -138,7 +140,7 @@ Se quiser ver a linha 6 passar antes de rodar a 006, rode o conferir.sql v6 ante
 
 1. A0 respondida e A1 com 22 de 22, ditas por você no chat.
 2. O que sobe é a main (com o código testado do pedido 25) mais a política v11 e a ficha v9: `git diff` entre a main e o commit publicado, nas pastas de código (entregas/garcom, entregas/quizzes/quiz-01/pagina, entregas/prototipo-funil-01, entregas/documentos/politica-de-privacidade.md, base/ficha-de-fatos.md, dados/banco, nucleo/ferramentas), não mostra nada além da política e da ficha. O commit publicado fica num pull request para o seu merge.
-3. A chave: o segredo de rede do ambiente para api.cloudflare.com (salvo pelo formulário seguro em 04/12/2026). O wrangler roda com `CLOUDFLARE_API_TOKEN=proxy-injected`, um marcador: a rede troca pela chave de verdade, que o Claude nunca vê.
+3. A chave, num lugar de onde o envio dos arquivos funcione. **O segredo de rede de api.cloudflare.com serve para ler, mas não para publicar arquivos** (401 no envio, 04/12/2026 e 18/11/2026). Funciona: a chave na variável CLOUDFLARE_API_TOKEN do ambiente, sem segredo de rede de api.cloudflare.com ao mesmo tempo (como nas publicações de 12 a 18/11/2026), ou a publicação pelo computador do Otávio, com a chave no terminal dele (como no APLICAR-24). A escolha é do Otávio (pergunta 26 do pedido 25).
 4. `wrangler whoami`: a conta do Safra (o e-mail e o ID da conta não vão para arquivo, log nem resposta).
 5. `wrangler deployments list --config entregas/prototipo-funil-01/wrangler.toml`: a versão no ar ainda é a **c0d8e464-aec6-4248-8539-da9d86a58b87**. Se for outra, o Claude **para e pergunta**: alguém publicou depois de 04/12/2026, 05h03 UTC.
 
@@ -222,7 +224,7 @@ Se pessoas de verdade estiverem no quiz, aparecem também linhas delas, com equi
 
 ## C4 · A variável da chave recusada (você, 2 min)
 
-**Mudou na v3, pela sua resposta 24.** O segredo de rede novo, salvo pelo formulário seguro, **fica**: ele vale só para os Workers do Safra e vence em 28/02/2027, então a próxima publicação não precisa de chave nova. Sai só a variável com a chave que a Cloudflare recusou.
+**Em espera desde a v4:** depende de onde a chave fica na hora de publicar (B1, item 3). **Mudou na v3, pela sua resposta 24.** O segredo de rede novo, salvo pelo formulário seguro, **fica**: ele vale só para os Workers do Safra e vence em 28/02/2027, então a próxima publicação não precisa de chave nova. Sai só a variável com a chave que a Cloudflare recusou.
 
 **Faça:**
 
