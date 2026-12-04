@@ -724,10 +724,10 @@ async function principal() {
     let config = original, trocou = 0;
     for (const [de, para] of trocas) if (de.test(config)) { config = config.replace(de, para); trocou++; }
     // v18: desde 04/12/2026 (commit a059b24), o wrangler.toml liga a flag de compatibilidade fetch_redirect_error, que o workerd do
-    // wrangler do repositório (4.158.0, com o workerd 1.20261104.1) não conhece: com ela, o wrangler dev para com "No such
-    // compatibility flag" e o ensaio caía no contorno. A flag existe no workerd 1.20261202.1, o da Cloudflare de agora, e só muda o
-    // fetch que encontra um redirecionamento (o envio ao Triad CRM); o garçom não segue redirecionamento nas portas que o ensaio usa.
-    // Ela sai só da cópia temporária, e só quando o workerd daqui não a conhece; a saída diz quando isso acontece.
+    // wrangler 4.158.0 (1.20261104.1) não conhecia: com ela, o wrangler dev parava com "No such compatibility flag". Desde o
+    // commit 25.8, o wrangler do repositório é o 4.171.0 (workerd 1.20261201.1), que conhece a flag: o ensaio roda com ela.
+    // Com um node_modules antigo (sem npm install depois da 25.8), a flag sai só da cópia temporária, e a saída avisa; ela só
+    // muda o fetch que encontra um redirecionamento (o envio ao Triad CRM), que o garçom não faz nas portas que o ensaio usa.
     let flagTirada = false;
     try {
       const binario = createRequire(createRequire(WRANGLER_PACOTE).resolve('miniflare'))('workerd').default;
