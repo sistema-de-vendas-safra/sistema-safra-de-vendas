@@ -1,6 +1,6 @@
 ---
 id: prototipo-funil-01-aplicar-25
-versao: 5
+versao: 6
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -29,6 +29,8 @@ desatualizado: true
 # APLICAR-25 · as etapas do quiz no banco, sem tirar o quiz do ar
 
 Roteiro para levar ao ar o pedido 25 (prompts/25-etapas-do-quiz.md): saber em que etapa do quiz as pessoas desistem, com a medição no nosso banco, os dois eventos novos no dataLayer (quiz_etapa e quiz_barreira) e a política de privacidade v11, que descreve essa medição.
+
+**Versão 6 (04/12/2026, 20h15): a parte B feita.** No ar desde 20h12 a **d7e6f3af-99db-4f00-b7fa-1e89e39d96e0** (o garçom v8, o quiz v17 e a política v11), publicada do commit 9856366 do pull request #10, numa sessão nova, com a chave da variável conferida antes (B1 item 3). Conferida no ar como aparelho da equipe, sem envio de contato (B3, "Feita"). Achado: o script de estatística da própria Cloudflare (static.cloudflareinsights.com), desligado pelo Otávio em 18/11/2026 (APLICAR-21, 4.5), vem de novo nas três páginas, antes de qualquer escolha no aviso de cookies; não é da publicação e voltar à c0d8e464 não o tira (pergunta 28 da resposta do pedido 25). Falta a parte C, do Otávio, e o merge do pull request #10 depois da C1.
 
 **Versão 5 (04/12/2026, resposta do Otávio à pergunta 26: opção a).** A chave de publicação mora na variável CLOUDFLARE_API_TOKEN do ambiente, e não no segredo de rede, porque o segredo de rede troca a chave temporária do envio dos arquivos. O Otávio pôs a chave na variável; ela fica até 28/02/2027, quando a chave vence. Às 19h43, o segredo de rede de api.cloudflare.com ("Cloudflare API token (Workers)") ainda estava salvo no ambiente, e a rede ainda trocava a chave: a publicação espera ele sair (B1 item 3). B1 item 3, B2, a C4 e a volta seguem isso. **O A1 não foi feita:** o Otávio não rodou a 006 nem o conferir.sql (04/12/2026, "Não publique"); o Claude mandou os dois arquivos inteiros no chat, e a parte B só começa depois do "A1 ok, 22 de 22".
 
@@ -171,6 +173,15 @@ Sem mandar contato: com o Triad CRM ligado, um envio de teste com a caixa marcad
 
 **Se algo der errado:** o Claude volta à c0d8e464 ("Como voltar atrás") e avisa você.
 
+**Feita em 04/12/2026, 20h10 a 20h15 (Brasília), numa sessão nova:**
+
+- **B1.** A0 e A1 feitas (22 de 22, 19h51). Entre a main e o commit 9856366, nas pastas de código, só a política, a ficha e este roteiro (que não vai ao site). Nenhum segredo de rede: uma chave falsa mandada a api.cloudflare.com foi recusada pela Cloudflare (1000, "Invalid API Token"); a chave da variável foi aceita (ativa, vence em 28/02/2027, 23h59 de Brasília); nenhum valor mostrado. whoami: "User API Token", lido da variável, na conta do Safra (e-mail e ID não registrados). No ar, a c0d8e464 com 100%.
+- **B2.** Montagem "Tudo certo" (depois de instalar as fontes e o wrangler 4.171.0 pelos package-lock, que não vêm numa sessão nova); nenhum "[a definir]" das etapas na política montada (os que sobram são os mesmos da política no ar). `wrangler deploy` às 20h12: 2 arquivos enviados (/analise/ e /politica-de-privacidade/), 333 já no ar; os três limitadores, SAFRA_CRM_ENABLED "true", o envio agendado e os dois endereços; **Current Version ID d7e6f3af-99db-4f00-b7fa-1e89e39d96e0**, com 100% do tráfego. O wrangler avisou de novo que a versão no ar tinha vindo pela API.
+- **B3, item 1.** /analise/ diz `versao: 17`; a política no ar mostra "As etapas do diagnóstico" e "14 meses" nos itens 7 e 8.
+- **B3, itens 2 e 3** (20h13, Chromium sem tela em 375, cookie svs_equipe=1, sem escolha no aviso, só o endereço do Safra liberado): da abertura ao contato lembrando dos números, o nome apagado, um toque no "Ver meu diagnóstico" desligado; a tela ficou no contato e **nenhum fim de quiz saiu** (o envio do contato estava também barrado no navegador). No dataLayer, **15 quiz_etapa** (nome 1 a contato 15, com **valores** na ordem 11) e **3 quiz_barreira** (nome, email e telefone, vazio), só com event, etapa_id, etapa_ordem e segundos_desde_inicio, ou event, campo e motivo; mais o quiz_iniciado de antes. **18 respostas 201** da /api/medicao (as 15 etapas e as 3 barreiras), e o inicio_quiz de sempre (201). A página no ar põe equipe: true em cada envio quando o cookie svs_equipe=1 está no navegador (lido no código no ar); a marca no banco se confere na C2.
+- **B3, item 4** (20h14): `{}` à /api/medicao com a origem do site: **422**, "pacote recusado".
+- **Achado:** o navegador pediu static.cloudflareinsights.com (barrado pela conferência). A Cloudflare injeta o script dela nas três páginas (/, /analise/ e /politica-de-privacidade/) quando o pedido vem de navegador (com Accept: text/html); sem esse cabeçalho, não injeta. Não está em nenhum arquivo montado, e a landing nem foi reenviada: é configuração do domínio, e a volta à c0d8e464 não muda nada. Pergunta 28 da resposta do pedido 25.
+
 ---
 
 # Parte C · O que você confere
@@ -272,6 +283,8 @@ O garçom passa a responder 502 à página, que não espera nem avisa: o quiz se
 - dados/banco/migracoes/006-etapas-do-quiz.sql; dados/banco/conferir.sql v6; dados/banco/ler-funil-do-quiz.sql v1; dados/banco/README.md v8, "As etapas do quiz".
 - entregas/garcom/garcom.mjs v8 e README.md v8; entregas/quizzes/quiz-01/pagina/index.html v17 e README.md v17; entregas/documentos/politica-de-privacidade.md v11; base/ficha-de-fatos.md v9 (prazo-de-guarda-etapas); nucleo/ferramentas/ensaio/ensaio.mjs v18 (seção 12d); nucleo/ferramentas/prototipo/package.json (wrangler 4.171.0).
 - entregas/prototipo-funil-01/APLICAR-24.md v3 (o jeito de publicar e a volta, que este roteiro repete); log.md, entradas de 04/12/2026 (o pedido 25 e as respostas do Otávio, com a versão no ar).
+- Versão 6 (04/12/2026, 20h15): a parte B feita (d7e6f3af), com o achado do Web Analytics da Cloudflare.
+- Versão 5 (04/12/2026): a chave de publicação na variável, sem segredo de rede (pergunta 26), e o A1 feito às 19h51.
 - Versão 4 (04/12/2026, 19h27): a parte B parada no envio dos arquivos, com a chave no segredo de rede; a C4 em espera.
 - Versão 3 (04/12/2026): as respostas ao v2 (A0, A1, perguntas 21 a 24), com a C4 mantendo o segredo de rede.
 - Versão 2 (04/12/2026): as três partes, antes das respostas a A0, A1 e às perguntas 21 a 24; com o texto proposto da política (v10) e a C4 tirando também o segredo de rede.
