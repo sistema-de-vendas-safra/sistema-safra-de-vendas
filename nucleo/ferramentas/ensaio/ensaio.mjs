@@ -427,7 +427,7 @@ async function principal() {
   const MIGRACAO_003 = readFileSync(join(RAIZ, 'dados/banco/migracoes/003-origem-e-ids.sql'), 'utf8');
   const MIGRACAO_004 = readFileSync(join(RAIZ, 'dados/banco/migracoes/004-utm-na-abertura-e-recusas.sql'), 'utf8');
   const MIGRACAO_006 = readFileSync(join(RAIZ, 'dados/banco/migracoes/006-etapas-do-quiz.sql'), 'utf8');
-  const MIGRACAO_007 = readFileSync(join(RAIZ, 'dados/banco/migracoes/007-planilha-pelo-qualificado.sql'), 'utf8');
+  const MIGRACAO_007 = readFileSync(join(RAIZ, 'dados/banco/migracoes/007-planilha-com-todos-os-leads.sql'), 'utf8');
   const CONFERIR = readFileSync(join(RAIZ, 'dados/banco/conferir.sql'), 'utf8');
   const CATALOGO = readFileSync(join(RAIZ, 'dados/banco/catalogo-prototipo.sql'), 'utf8');
 
@@ -613,7 +613,7 @@ async function principal() {
   for (const vez of ['primeira', 'segunda']) {
     let erro = null;
     try { await comoDono(MIGRACAO_007); } catch (e) { erro = e; }
-    conferir(!erro, 'migracoes/007-planilha-pelo-qualificado.sql aplicada pelo dono, ' + vez + ' vez, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
+    conferir(!erro, 'migracoes/007-planilha-com-todos-os-leads.sql aplicada pelo dono, ' + vez + ' vez, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
     const depois = await fotografia();
     conferir(JSON.stringify(depois) === JSON.stringify(antesDaMigracao),
       'migração 007, ' + vez + ' vez: os dados de antes não mudaram (' + depois.pessoas + ' pessoas e ' + depois.eventos + ' eventos, cada linha igual)');
