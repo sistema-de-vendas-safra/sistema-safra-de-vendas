@@ -1,6 +1,6 @@
 ---
 id: planilha-sdr-funil-01
-versao: 5
+versao: 6
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -13,14 +13,20 @@ depende_de:
     versao: 5
   - id: banco-migracao-002
     versao: 1
+  - id: banco-migracao-003
+    versao: 1
+  - id: banco-migracao-007
+    versao: 1
   - id: regra-seguranca
     versao: 3
   - id: decisoes
-    versao: 11
+    versao: 17
 desatualizado: true
 ---
 
 # Planilha do SDR do funil-01 · Apps Script
+
+**Versão 6 (04/12/2026, pedido 26, decisão do Otávio #132).** Entra na fila quem o fim do quiz marcou como qualificado (o campo `qualificado`, que a página grava desde a v10 pela regra do fim, CRITERIO_DO_FIM), e não mais só as faixas a e b do lead score. Com a página v18, qualificado é quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor; entram também a faixa c e o eliminatório só pelo valor médio, com as respostas a confirmar preenchidas (o SDR confirma por telefone antes de marcar, como na faixa b; lead-score v4, "Faixas"). Fim de quiz sem o campo (gravado antes de 18/11/2026) segue a regra de antes: só as faixas a e b. Quem fica fora não entra em nenhuma das duas abas, e o cursor segue; o registro continua chamando a contagem de "fora da faixa". Precisa da migração 007 no banco (dados/banco/migracoes/007-planilha-pelo-qualificado.sql), que passa a mandar esses leads; **os dois vão ao ar antes da página do quiz v18** (entregas/prototipo-funil-01/APLICAR-26.md). Colunas, abas, gatilho, propriedades e o aviso no topo não mudam. Teste: **71 de 71**.
 
 **Versão 5 (18/11/2026).** Pedido do Otávio, depois da publicação do APLICAR-22: o aviso do topo deste README e do Codigo.gs passa a dizer a exceção da regra 4 (#114), no lugar de "só dados de teste até a decisão". Correção de forma: o código não mudou, e colar de novo no Apps Script é opcional.
 
@@ -89,11 +95,11 @@ O código que faz a planilha do SDR pedir ao garçom, a cada 5 minutos, os leads
 | data_volta | Como veio (AAAA-MM-DD) ou vazio |
 | consentimento_whatsapp e consentimento_email | sim ou não (o banco escreve "nao", sem acento) |
 | entrou_em | No horário de Brasília, como AAAA-MM-DD HH:MM:SS (o banco manda em UTC) |
-| respostas_a_confirmar | Na faixa b, "valor-medio: ...; vendedores: ..."; na faixa a, vazio (21.8) |
+| respostas_a_confirmar | Nas faixas b, c e eliminatorio (v6), "valor-medio: ...; vendedores: ..."; na faixa a, vazio (21.8) |
 | lead_score_nota e tentativas_feitas | Número |
 | Todas | Valor que começa por = + - @ (ou tabulação, retorno ou apóstrofo) vai como texto, com um apóstrofo na frente que não aparece na célula: ninguém injeta fórmula pelo nome ou pela empresa do quiz. O telefone, que começa com +, também vai como texto |
 
-Lead que viesse em faixa fora de a e b (o banco não manda) não entra, em nenhuma das duas abas, e o cursor segue.
+Quem entra (v6): o lead com `qualificado` verdadeiro; com `qualificado` falso, não entra; sem o campo (fim de quiz de antes de 18/11/2026), entra só nas faixas a e b. Quem não entra não vai a nenhuma das duas abas, e o cursor segue. Até a v5, entrava só quem vinha nas faixas a e b.
 
 ## A aba respostas
 
@@ -104,7 +110,7 @@ A segunda aba (v3; funis/funil-01/planilha-sdr.md v3, "Aba respostas"). Uma linh
 | 1 | id_pessoa | (do banco) | Como na fila |
 | 2 | nome | (do banco) | Como na fila, em texto simples |
 | 3 | entrou_em | (do banco) | Como na fila: horário de Brasília, AAAA-MM-DD HH:MM:SS |
-| 4 | lead_score_faixa | (do banco) | a ou b |
+| 4 | lead_score_faixa | (do banco) | a, b, c ou eliminatorio (v6; até a v5, a ou b) |
 | 5 | lead_score_nota | (do banco) | Número |
 | 6 | ramo | ramo | Texto |
 | 7 | faturamento | faturamento | Texto |
@@ -162,6 +168,16 @@ Para o teste de amanhã, só com leads de mentira. Leva uns 10 minutos. Antes, o
 7. **Autorizar.** Na primeira vez, o Google pede autorização: Revisar permissões, escolha a conta do Safra. Como o script não é verificado pelo Google, aparece "O Google não verificou este app": clique em Avançado e em "Acessar planilha-sdr-funil-01 (não seguro)" (é o seu próprio script). Confira que a lista tem só as três permissões de "Permissões", acima, e clique em Permitir.
    *Deu certo se:* o Registro de execução, embaixo, termina com `[planilha] instalar: aba criada; respostas criada; gatilho criado` e "Execução concluída".
 8. **Fazer o quiz com um lead de mentira** (TESTE no nome, e-mail @teste.invalid) e esperar até uns 6 minutos (1 minuto de margem do banco, 21.6, mais os 5 do gatilho). Para não esperar o gatilho, escolha `buscarLeadsNovos` e clique em Executar.
+
+## Atualizar da versão 4 ou 5 para a 6
+
+Pelo roteiro entregas/prototipo-funil-01/APLICAR-26.md, parte A, **depois da migração 007 e antes da página do quiz v18**:
+
+1. No Apps Script da planilha (Extensões, Apps Script), apague o código do arquivo, cole o Codigo.gs novo inteiro e salve. O manifesto (appsscript.json) não mudou.
+2. **Não rode `instalar`.** As abas, as colunas, o gatilho e as propriedades não mudam, e o cursor tem de ficar onde está (`instalar` numa planilha que já tem as abas não apaga nada, mas não é preciso).
+3. Para conferir sem esperar o gatilho, escolha `buscarLeadsNovos` e clique em Executar.
+
+*Deu certo se:* `buscarLeadsNovos` termina com "Execução concluída", e o registro (Execuções) mostra a linha `[planilha] busca: ...` sem erro. Enquanto a página do quiz v17 estiver no ar, nada muda na fila: o qualificado dela é exatamente a faixa a ou b.
 
 ## Atualizar da versão 2
 
@@ -236,6 +252,10 @@ node entregas/planilha-sdr-funil-01/teste/testar-planilha.mjs
 Precisa só do Node (18 ou mais novo; conferido no 26), sem instalar nada. O teste carrega Codigo.gs num contexto separado do Node (módulo `vm`) com o Google de mentira de teste/falsos.mjs e um garçom de mentira no formato da porta privada. Só leads de mentira (TESTE..., @teste.invalid), endereço do garçom em `.invalid` e uma chave de mentira montada em tempo de execução. O último caso de busca fala por HTTP com um servidorzinho em 127.0.0.1, que só existe durante o teste; nada sai para a rede. Ao fim, confere que nenhum nome, e-mail, telefone, id_pessoa, cursor, endereço ou chave apareceu no registro nem nas mensagens de erro.
 
 O Google de mentira imita o que importa aqui: célula com apóstrofo na frente vira texto (e o apóstrofo some), "=" na frente vira fórmula, escrever fora do tamanho da aba dá erro, a trava pode estar com outra execução, gatilhos só com 1, 5, 10, 15 ou 30 minutos. O que só o Google de verdade confirma está na pergunta 24.13.
+
+### Resultado do teste (04/12/2026, versão 6)
+
+**71 de 71.** Entra o caso "v6 (#132): o qualificado decide; sem o campo, as faixas a e b; o cursor avança sobre quem fica fora": sete leads de mentira, dos quais entram, na ordem, a faixa a qualificada, a faixa c qualificada, o eliminatório só pelo valor médio (qualificado) e a faixa b sem o campo; ficam fora o eliminatório não qualificado, a faixa a com `qualificado` falso (defesa: o quiz não grava essa combinação) e a faixa c sem o campo; o cursor para no último. O caso da v4 deixou de usar a faixa a com `qualificado` falso (combinação que o quiz nunca grava) e passou a usar `qualificado` vazio.
 
 ### Resultado do teste (15/11/2026, versão 3)
 

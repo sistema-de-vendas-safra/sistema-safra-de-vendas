@@ -3,7 +3,7 @@
 <!--
 ---
 id: quiz-01-pagina
-versao: 17
+versao: 18
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -15,19 +15,19 @@ depende_de:
   - id: quiz-01-briefing
     versao: 5
   - id: lead-score
-    versao: 3
+    versao: 4
   - id: ficha-de-fatos
-    versao: 8
+    versao: 10
   - id: planta-do-banco
     versao: 6
   - id: funil-01
     versao: 5
   - id: lacunas
-    versao: 9
+    versao: 10
   - id: garcom
     versao: 8
   - id: decisoes
-    versao: 16
+    versao: 17
   - id: landing-page-02
     versao: 8
   - id: politica-de-privacidade
@@ -46,6 +46,7 @@ Pedido 24 (v14; #124 e #125, 25/11/2026). (1) Relatorio: quem respondeu "Nao" (n
 Respostas do Otavio ao pedido 24 (v15; #126 a #131, 25/11/2026). O painel "Telas" fica escondido no ar (#130): com a meta safra-revisao = desligada, que a montagem do site poe, o painel some e o endereco com #tela nao abre tela nenhuma (comeca sempre na abertura); sem a meta (o arquivo e os testes), tudo como antes. O comentario das pecas da landing-page-02 deixa de citar o logo do Safra (#129; o codigo do logo ja tinha saido na v13). Nada mais mudou; versao_entrega continua 2.
 A partir da v16 (pedido do Junior, 03/12/2026), todo relatório termina com o convite para chamar a equipe no WhatsApp. O link abre em outra aba, com mensagem fixa. Depois da conversa gratuita, só aparece o WhatsApp. Aceite, cálculo e versao_entrega continuam iguais.
 Etapas do quiz (v17; pedido 25 e o adendo do Google Analytics, 04/12/2026): para saber em que tela as pessoas param, medido no nosso banco, com ou sem o aceite dos cookies. A página manda ao garcom v8 (POST /api/medicao) cada etapa vista pela primeira vez na sessão (19 etapas, de nome a relatorio, com a ordem, os segundos desde a abertura e as cinco utm do inicio_quiz), cada campo que barra uma tentativa de envio no contato (o campo e o motivo, nunca o valor) e a primeira escolha no aviso de cookies. No mesmo momento, a etapa e a barreira vão ao dataLayer (quiz_etapa e quiz_barreira), sem sessão, resposta nem dado da pessoa; o Tag Manager decide o que sai. Antes de publicar (resposta do Otávio, 04/12/2026: nenhuma resposta ao Google, nem indireta), numeros e chute vão ao dataLayer como uma etapa só, valores (ordem 11), e a conversa (17) não vai; no banco, nada muda. Com o cookie svs_equipe=1, os avisos ao banco levam equipe: true. Dispara e esquece (fetch com keepalive, falha silenciosa); nada fica guardado no navegador. Fluxo, perguntas, pontuação, relatório, aceite, os eventos de antes e os avisos de antes ao dataLayer continuam iguais; versao_entrega continua 2.
+Critério do fim (v18; pedido 26, decisão do Otávio #132, 04/12/2026): qualificado é quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor (CRITERIO_DO_FIM = 'junior'); o lead score continua calculado e no pacote, só não decide. Passam a ser qualificados também a faixa c e o eliminatório só pelo valor médio. Seguem sozinhos o qualificado e o id_qualificado do pacote, o quiz_qualificado do dataLayer e a tela do fim (a conversa gratuita). A nota do "Tenho interesse" fica fixa na frase de antes (pergunta 2). Perguntas, pontuação, relatório, textos das telas, aceite e versao_entrega continuam iguais.
 -->
 <title>Análise Estratégica do Sistema de Vendas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -779,11 +780,12 @@ const LEAD_SCORE = {
 };
 
 /* ··· Critério que decide o final do quiz ···
-   Em conflito (conflito-16; ficha-de-fatos#criterio-de-qualificacao), bloqueado para entrega. Nenhum lado foi escolhido.
-   Até a reunião, vale o mais restritivo dos dois cortes (14.2; lead-score v3; leitura da pergunta 31.13): 'mais-restritivo' só
-   qualifica quem passa nos dois, o do Júnior ('junior': fatura a partir de R$ 50 mil e tem vendedor) e o do lead score
-   ('lead-score': faixas a e b). Os dois critérios continuam aparecendo lado a lado no console (pergunta 13.6). */
-const CRITERIO_DO_FIM = 'mais-restritivo';
+   Decidido pelo Otávio em 04/12/2026 (#132; ficha-de-fatos#criterio-de-qualificacao; conflito-16): qualificado é quem fatura a
+   partir de R$ 50 mil por mês e tem pelo menos um vendedor, o corte do Júnior ('junior'). O lead score sai do critério: continua
+   calculado e mandado no pacote, só não decide. Até a v17 valia o mais restritivo dos dois cortes (14.2): 'mais-restritivo' só
+   qualificava quem passava no do Júnior e no do lead score ('lead-score': faixas a e b). Os dois critérios continuam aparecendo
+   lado a lado no console (pergunta 13.6). */
+const CRITERIO_DO_FIM = 'junior';
 
 /* ··· Etiquetas do pacote (dados/planta/planta.md, versao 4, "Etiquetas obrigatórias em todo evento") ···
    versao_entrega 2: esta versão da página muda o fim do quiz (14.2) e o aceite (13.4), então é uma versão nova da entrega
@@ -1681,9 +1683,10 @@ const textoConsentimento = () => [CONSENTIMENTO.texto, 'Tudo explicado na polít
 const qualificadoPeloLeadScore = () => ['a', 'b'].indexOf(calcularLeadScore().faixa) > -1;
 const qualificadoFim = () => CRITERIO_DO_FIM === 'lead-score' ? qualificadoPeloLeadScore()
   : CRITERIO_DO_FIM === 'mais-restritivo' ? qualificado() && qualificadoPeloLeadScore() : qualificado();
-// Nota do "Tenho interesse" (M27): uma por lado do conflito-16. Com o corte mais restritivo, a do lado do lead score,
-// que não promete ligação a quem fica fora da fila (13.7; pergunta 31.14)
-const notaInteresse = () => CRITERIO_DO_FIM === 'junior' ? 'Anotado. Alguém da nossa equipe vai chamar você no WhatsApp.' : 'Anotado. Seu interesse fica registrado com o seu diagnóstico.';
+// Nota do "Tenho interesse" (M27): a de sempre, sem prometer ligação, porque quem toca nela não é qualificado e não entra na
+// fila do SDR (13.7; pergunta 31.14). Até a v17 ela mudava com o critério; na v18 fica fixa, para a troca do critério (#132)
+// não mudar texto de tela (pedido 26, pergunta 2)
+const notaInteresse = () => 'Anotado. Seu interesse fica registrado com o seu diagnóstico.';
 
 /* ··· Lead score: a conta (regra em LEAD_SCORE, no topo) ···
    Usa só o que a pessoa respondeu (R), nunca os exemplos do protótipo (EX). */

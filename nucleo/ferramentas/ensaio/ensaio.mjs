@@ -1,5 +1,5 @@
 // Ensaio geral do protótipo do funil-01, ponta a ponta, sem serviço real (etapa 25)
-// id: ensaio-prototipo-funil-01 · versao 18 · rascunho · otavio: pendente (ver README.md desta pasta)
+// id: ensaio-prototipo-funil-01 · versao 19 · rascunho · otavio: pendente (ver README.md desta pasta)
 //
 // Um comando só, de dentro desta pasta:   npm run ensaio
 // ou da raiz do repositório:              node nucleo/ferramentas/ensaio/ensaio.mjs
@@ -76,6 +76,13 @@
 //  escolhas_cookies, também; um aparelho da equipe (cookie svs_equipe=1) recusa e para no faturamento; alguém para no contato
 //  depois de um toque com tudo vazio; a consulta pronta (dados/banco/ler-funil-do-quiz.sql) roda inteira e bate com a contagem
 //  direta, sem a equipe; e, no wrangler dev, o limite de 60 por minuto da medição, à parte do limite do inicio_quiz.
+//  (v19; pedido 26, decisão do Otávio #132, 04/12/2026) O novo critério de lead qualificado: fatura a partir de R$ 50 mil e tem
+//  pelo menos um vendedor (quiz-01-pagina v18, CRITERIO_DO_FIM = 'junior'). A migração 007 entra depois da 006 (duas vezes, os dados
+//  de antes iguais; conferir.sql v7, 23 de 23), e a planilha é o Codigo.gs v6, que lê o qualificado. Os dois leads de teste do
+//  pedido: a TESTE Carla Ensaio (faixa c, nota 24, que até a v17 ia para o relatório de não qualificado) agora vai para a conversa
+//  gratuita, com qualificado = true, id_qualificado e quiz_qualificado, e entra na planilha com as respostas a confirmar; o TESTE
+//  Paulo Ensaio (faturamento "Menos de R$ 50 mil") continua não qualificado: relatório de não qualificado, qualificado = false,
+//  sem quiz_qualificado e fora da planilha.
 //
 // Só valores de mentira, gerados em tempo de execução. Só 127.0.0.1. Dados de pessoa de teste,
 // marcados (#102): nome começando por TESTE, e-mail @teste.invalid. Nada é gravado no repositório:
@@ -179,8 +186,9 @@ const EXEMPLO = {
   numeros: ['200', '100', '50', '40', '2'], causa: 'Em até 1 hora', causa2: '1 ou 2', causa3: 'Alguns'
 };
 const ELIMINATORIO = Object.assign({}, EXEMPLO, { faturamento: 'Menos de R$ 50 mil' });
-// O corte mais restritivo (14.2; quiz-01-pagina v3): faixa c que passa no corte do Júnior. Até a v2 ia para o
-// plano; agora vai para o relatório de quem não se qualifica. Nota 24 (a conta está em testar-quiz-01.js, FAIXA_C).
+// Faixa c que passa no corte do Júnior (fatura de R$ 50 mil a R$ 150 mil, 1 vendedor). Nota 24 (a conta está em testar-quiz-01.js,
+// FAIXA_C). Até a v2 da página ia para o plano; da v3 à v17, pelo corte mais restritivo (14.2), para o relatório de quem não se
+// qualifica; desde a v18 (#132), é qualificada e vai para a conversa gratuita.
 const FAIXA_C = Object.assign({}, EXEMPLO, {
   faturamento: 'R$ 50 mil a R$ 150 mil', ticket: '6000', vendedores: '1', crm: 'Não. Fica no WhatsApp e na cabeça de cada um',
   cargo: 'Vendedor(a)', numeros: ['30', '15', '5', '4', '1']
@@ -419,6 +427,7 @@ async function principal() {
   const MIGRACAO_003 = readFileSync(join(RAIZ, 'dados/banco/migracoes/003-origem-e-ids.sql'), 'utf8');
   const MIGRACAO_004 = readFileSync(join(RAIZ, 'dados/banco/migracoes/004-utm-na-abertura-e-recusas.sql'), 'utf8');
   const MIGRACAO_006 = readFileSync(join(RAIZ, 'dados/banco/migracoes/006-etapas-do-quiz.sql'), 'utf8');
+  const MIGRACAO_007 = readFileSync(join(RAIZ, 'dados/banco/migracoes/007-planilha-pelo-qualificado.sql'), 'utf8');
   const CONFERIR = readFileSync(join(RAIZ, 'dados/banco/conferir.sql'), 'utf8');
   const CATALOGO = readFileSync(join(RAIZ, 'dados/banco/catalogo-prototipo.sql'), 'utf8');
 
@@ -435,7 +444,7 @@ async function principal() {
       if (!l.ok) conferir(false, rotulo + ' · conferir.sql ' + l.n + ' (' + l.conferencia + '): encontrado ' + l.encontrado);
     }
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.ok === true && final.encontrado === '22 de 22',
+    conferir(final && final.ok === true && final.encontrado === '23 de 23',
       rotulo + ' · conferir.sql: linha "tudo certo" = ' + (final && final.ok) + ' (' + (final && final.encontrado) + ')');
   }
   {
@@ -443,7 +452,7 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.ok === false && final.encontrado === '11 de 22' && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22]),
+    conferir(final && final.ok === false && final.encontrado === '11 de 23' && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]),
       'antes das migrações · conferir.sql avisa que faltam as migrações: false nas linhas ' + falsas.join(', ') + ' (' + (final && final.encontrado) + ')');
   }
 
@@ -516,8 +525,8 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '16 de 22' && JSON.stringify(falsas) === '[4,8,19,20,21,22]',
-      'depois da 001 e antes da 002 · conferir.sql v6 avisa nas linhas 19 a 22 e, pelas portas registrar_recusa e registrar_medicao que só a 004 e a 006 criam, nas 4 e 8 (' + (final && final.encontrado) + ')');
+    conferir(final && final.encontrado === '16 de 23' && JSON.stringify(falsas) === '[4,8,19,20,21,22,23]',
+      'depois da 001 e antes da 002 · conferir.sql v7 avisa nas linhas 19 a 23 e, pelas portas registrar_recusa e registrar_medicao que só a 004 e a 006 criam, nas 4 e 8 (' + (final && final.encontrado) + ')');
   }
   // v12: a migração 002 (as respostas completas na função da planilha) duas vezes, sobre os mesmos dados
   let esquemaDa002 = null;
@@ -550,8 +559,8 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '18 de 22' && JSON.stringify(falsas) === '[4,8,21,22]',
-      'depois da 003 e antes da 004 · conferir.sql v6 avisa nas linhas 4, 8, 21 e 22 (' + (final && final.encontrado) + ')');
+    conferir(final && final.encontrado === '18 de 23' && JSON.stringify(falsas) === '[4,8,21,22,23]',
+      'depois da 003 e antes da 004 · conferir.sql v7 avisa nas linhas 4, 8, 21, 22 e 23 (' + (final && final.encontrado) + ')');
   }
   // v16 (pedido 24): a migração 004 (as utm de texto livre na abertura e a contagem das recusas) duas vezes, sobre os mesmos dados
   let esquemaDa004 = null;
@@ -572,8 +581,8 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '19 de 22' && JSON.stringify(falsas) === '[4,8,22]',
-      'depois da 004 e antes da 006 · conferir.sql v6 avisa nas linhas 4, 8 e 22 (' + (final && final.encontrado) + ')');
+    conferir(final && final.encontrado === '19 de 23' && JSON.stringify(falsas) === '[4,8,22,23]',
+      'depois da 004 e antes da 006 · conferir.sql v7 avisa nas linhas 4, 8, 22 e 23 (' + (final && final.encontrado) + ')');
   }
   // v18 (pedido 25): a migração 006 (as etapas do quiz, as barreiras do contato e a escolha dos cookies) duas vezes, sobre os mesmos dados
   let esquemaDa006 = null;
@@ -591,6 +600,27 @@ async function principal() {
   conferir(await contar(`select (select count(*) from public.etapas_vistas) + (select count(*) from public.barreiras_contato) + (select count(*) from public.escolhas_cookies) + (select count(*) from public.medicao_cota) as n`) === 0
     && await contar(`select count(*) as n from public.etapas_do_quiz`) === 19,
     'migração 006: as tabelas da medição nascem vazias, e a lista das etapas tem 19 linhas (numeros e chute na mesma ordem)');
+  {
+    // v19: entre a 006 e a 007, o conferir.sql v7 avisa só na linha 23 (falta a 007, com a planilha pelo qualificado)
+    const linhas = await linhasDoConferir();
+    const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
+    const final = linhas.find(l => l.n === 99);
+    conferir(final && final.encontrado === '22 de 23' && JSON.stringify(falsas) === '[23]',
+      'depois da 006 e antes da 007 · conferir.sql v7 avisa só na linha 23 (' + (final && final.encontrado) + ')');
+  }
+  // v19 (pedido 26): a migração 007 (quem entra na planilha: o qualificado do fim do quiz) duas vezes, sobre os mesmos dados
+  let esquemaDa007 = null;
+  for (const vez of ['primeira', 'segunda']) {
+    let erro = null;
+    try { await comoDono(MIGRACAO_007); } catch (e) { erro = e; }
+    conferir(!erro, 'migracoes/007-planilha-pelo-qualificado.sql aplicada pelo dono, ' + vez + ' vez, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
+    const depois = await fotografia();
+    conferir(JSON.stringify(depois) === JSON.stringify(antesDaMigracao),
+      'migração 007, ' + vez + ' vez: os dados de antes não mudaram (' + depois.pessoas + ' pessoas e ' + depois.eventos + ' eventos, cada linha igual)');
+    const h = await esquemaAtual();
+    if (vez === 'primeira') esquemaDa007 = h;
+    else conferir(h === esquemaDa007, 'migração 007, segunda vez: restrições, colunas, funções e permissões iguais às da primeira');
+  }
   fotografiaDeAntesInicial = await fotografiaDeAntes(naFila, db);
   await rodarConferir('depois das migrações');
 
@@ -1174,11 +1204,14 @@ async function principal() {
   conferir(q2.fim === 201 && !q2.aviso && q2.telaFinal === '#relatorio-nao', 'eliminatório: POST /api/fim-quiz gravado (' + q2.fim + '), tela do relatório de não qualificado, sem aviso de falha');
   conferir(q2.clique === 201, 'eliminatório: o clique "Tenho interesse" foi gravado (POST /api/evento, ' + q2.clique + ')');
 
-  // Lead 3: o corte mais restritivo (14.2): faixa c que passa no corte do Júnior vai para o relatório de quem não se qualifica
+  // Lead 3 (v19; #132): a faixa c que passa no corte do Júnior é qualificada e vai para a conversa gratuita (até a v17 do quiz, pelo
+  // corte mais restritivo, ia para o relatório de quem não se qualifica)
   // v13 (#121): a Carla e a Bia chegam por um anúncio (meta-ads), com utm de texto livre e fbclid
-  const q3 = await fazerQuiz({ landing: '/', busca: '?utm_source=meta-ads&utm_campaign=funil-01&utm_content=teste&fbclid=teste', respostas: FAIXA_C, pessoa: PESSOA_CORTE, largura: 1440, telaFinal: 'relatorio-nao', clique: 'interesse' });
-  conferir(q3.fim === 201 && q3.telaFinal === '#relatorio-nao' && q3.clique === 201,
-    'corte mais restritivo: quem passa no corte do Júnior e fica na faixa c vai para o relatório de não qualificado (antes, plano); fim do quiz e clique gravados (' + q3.telaFinal + ')');
+  const q3 = await fazerQuiz({ landing: '/', busca: '?utm_source=meta-ads&utm_campaign=funil-01&utm_content=teste&fbclid=teste', respostas: FAIXA_C, pessoa: PESSOA_CORTE, largura: 1440, telaFinal: 'conversa', conversa: 'Sim, eu quero' });
+  conferir(q3.fim === 201 && !q3.aviso && q3.telaFinal === '#conversa' && q3.clique === 201,
+    'faixa c qualificada (v19; #132): quem passa no corte do Júnior e fica na faixa c vai para a conversa gratuita (até a v17, relatório de não qualificado); fim do quiz e o clique quero-conversa gravados (' + q3.telaFinal + ')');
+  conferir(q3.botaoConversa === 'Ver meu diagnóstico →' && q3.relatorio && q3.relatorio.titulo && q3.relatorio.whatsapp === q1.relatorio.whatsapp && q3.relatorio.outrosBotoes === 0,
+    'faixa c qualificada: "Ver meu diagnóstico" abre o relatório do qualificado, com o WhatsApp da Safra e nenhum outro botão');
 
   // Lead 4: faixa b com o funil todo na meta (relatório saudável), clique "Quero marcar uma conversa"
   const q4 = await fazerQuiz({ landing: '/', busca: '?utm_source=meta-ads&utm_campaign=funil-01&utm_medium=CPC&utm_content=teste&fbclid=IwAR_Teste-1', respostas: FAIXA_B, pessoa: PESSOA_B, largura: 375, telaFinal: 'relatorio-saudavel', clique: 'marcar' });
@@ -1270,8 +1303,10 @@ async function principal() {
     'banco · o clique do eliminatório: interesse_pos_relatorio, tenho-interesse, ligado à pessoa pela sessão (18.4; 32.2)');
   const [pc] = await linhaPessoa(PESSOA_CORTE.email);
   const ec = pc ? await eventosDe(pc.id_pessoa) : [];
-  conferir(ec.length === 2 && ec[0].lead_score_faixa === 'c' && ec[1].clique_fim_quiz === 'tenho-interesse',
-    'banco · o corte mais restritivo: faixa c' + (ec[0] ? ' (nota ' + ec[0].lead_score_nota + ')' : '') + ' e o clique tenho-interesse');
+  conferir(ec.length === 2 && ec[0].lead_score_faixa === 'c' && ec[0].lead_score_nota === 24 && ec[0].qualificado === true && ec[1].clique_fim_quiz === 'quero-conversa',
+    'banco · a faixa c qualificada (v19): faixa c' + (ec[0] ? ' (nota ' + ec[0].lead_score_nota + ', qualificado ' + ec[0].qualificado + ')' : '') + ', o lead score gravado como antes, e o clique quero-conversa');
+  conferir(ee[0] && ee[0].qualificado === false && ee[0].id_qualificado === null,
+    'banco · o eliminatório pelo faturamento (v19): continua não qualificado, qualificado = false e sem id_qualificado');
   const [pb] = await linhaPessoa(PESSOA_B.email);
   const eb = pb ? await eventosDe(pb.id_pessoa) : [];
   const numerosB = eb[0] && eb[0].respostas && eb[0].respostas.numeros;
@@ -1285,8 +1320,8 @@ async function principal() {
     conferir(q4.endereco.searchParams.get('fbclid') === 'IwAR_Teste-1' && q4.endereco.searchParams.get('utm_medium') === 'CPC' && q4.endereco.searchParams.get('utm_source') === 'meta-ads',
       'landing: o fbclid vai para /analise/ junto com as utm, como veio (landing-page-02 v6)');
     conferir(ec[0] && ec[0].utm_source === 'meta-ads' && ec[0].utm_campaign === 'funil-01' && ec[0].utm_content === 'teste' && ec[0].utm_medium === '' && ec[0].fbclid === 'teste' &&
-        ID_LEAD.test(ec[0].id_lead || '') && ec[0].qualificado === false && ec[0].id_qualificado === null && ec[0].fbp === null && pc.primeira_utm_source === 'meta-ads',
-      'banco · não qualificado vindo do anúncio: meta-ads, utm_content teste, fbclid teste, id_lead no formato, qualificado = false, sem id_qualificado, fbp vazio (#121)');
+        ID_LEAD.test(ec[0].id_lead || '') && ec[0].qualificado === true && ID_Q.test(ec[0].id_qualificado || '') && ec[0].fbp === null && pc.primeira_utm_source === 'meta-ads',
+      'banco · a faixa c qualificada vinda do anúncio: meta-ads, utm_content teste, fbclid teste, id_lead e id_qualificado no formato, qualificado = true, fbp vazio (#121; v19)');
     conferir(eb[0] && eb[0].utm_source === 'meta-ads' && eb[0].utm_medium === 'cpc' && eb[0].utm_content === 'teste' && eb[0].fbclid === 'IwAR_Teste-1' &&
         ID_LEAD.test(eb[0].id_lead || '') && eb[0].qualificado === true && ID_Q.test(eb[0].id_qualificado || ''),
       'banco · qualificado vindo do anúncio: meta-ads, utm_medium em minúsculas, fbclid com as maiúsculas, id_lead e id_qualificado no formato, qualificado = true (#121)');
@@ -1299,8 +1334,9 @@ async function principal() {
       'banco · início do quiz (v16): utm_medium "cpc" (de CPC) e utm_content "teste" na faixa b, utm_content "teste" no corte, as três vazias no lead A; utm_term vazia em todos, como veio (' +
       [ini4, ini3, iniA].map(e => e ? [e.utm_medium, e.utm_content, e.utm_term].map(v => v || '·').join('/') : 'sem início').join('; ') + ')');
     const nomes = (c) => (c || []).map(x => x.event).join(',');
-    conferir(nomes(q3.camada) === 'quiz_iniciado,quiz_enviado' && q3.camada[1].id_lead === (ec[0] && ec[0].id_lead),
-      'dataLayer · não qualificado: quiz_iniciado e quiz_enviado com o mesmo id_lead do banco, sem quiz_qualificado (' + nomes(q3.camada) + ')');
+    conferir(nomes(q3.camada) === 'quiz_iniciado,quiz_enviado,quiz_qualificado' && q3.camada[1].id_lead === (ec[0] && ec[0].id_lead) &&
+        q3.camada[2].id_qualificado === (ec[0] && ec[0].id_qualificado),
+      'dataLayer · a faixa c qualificada (v19): quiz_iniciado, quiz_enviado e quiz_qualificado, com os mesmos ids do banco (' + nomes(q3.camada) + ')');
     conferir(nomes(q4.camada) === 'quiz_iniciado,quiz_enviado,quiz_qualificado' && q4.camada[1].id_lead === (eb[0] && eb[0].id_lead) &&
         q4.camada[2].id_qualificado === (eb[0] && eb[0].id_qualificado),
       'dataLayer · qualificado: quiz_iniciado, quiz_enviado e quiz_qualificado, com os mesmos ids do banco (' + nomes(q4.camada) + ')');
@@ -1352,7 +1388,7 @@ async function principal() {
   }
   const idDe = async (email) => ((await linhaPessoa(email))[0] || VAZIO).id_pessoa;
   const idsDeAntes = [await idDe(ANTES.imitaOtavio.email), await idDe(ANTES.ana.email), await idDe(ANTES.duplo.email)];
-  const idsNovos = [pa.id_pessoa, (pb || VAZIO).id_pessoa];
+  const idsNovos = [pa.id_pessoa, (pc || VAZIO).id_pessoa, (pb || VAZIO).id_pessoa];
   const planilha = abrirPlanilha(CHAVE_PLANILHA);
   let p = await planilha.pedir('instalar');
   conferir(p.ok && p.resultado.aba === 'criada' && p.resultado.aba_respostas === 'criada', 'instalar() numa planilha sem as abas (como depois de renomear as antigas): abas fila e respostas criadas, cabeçalhos e gatilho' + (p.ok ? '' : ' (' + p.erro + ')'));
@@ -1410,8 +1446,8 @@ async function principal() {
 
   p = await planilha.pedir('buscar');
   est = (await planilha.pedir('estado')).resultado;
-  conferir(p.ok && p.resultado.situacao === 'ok' && p.resultado.acrescentadas === 2 && p.resultado.fora_da_faixa === 0 && JSON.stringify(est.linhas.map(l => l[0])) === JSON.stringify([...idsDeAntes, ...idsNovos]),
-    'segunda busca: 2 linhas novas, o lead A e a faixa b, na ordem de chegada (o eliminatório e a faixa c nem vêm do banco)' + (p.ok ? ' (' + p.resultado.acrescentadas + ')' : ''));
+  conferir(p.ok && p.resultado.situacao === 'ok' && p.resultado.acrescentadas === 3 && p.resultado.fora_da_faixa === 0 && JSON.stringify(est.linhas.map(l => l[0])) === JSON.stringify([...idsDeAntes, ...idsNovos]),
+    'segunda busca: 3 linhas novas, o lead A, a faixa c qualificada (v19) e a faixa b, na ordem de chegada (o eliminatório nem vem do banco)' + (p.ok ? ' (' + p.resultado.acrescentadas + ')' : ''));
   const linhaDe = (id) => est.linhas.find(l => l[0] === id) || [];
   const col = (linha, n) => linha[COLUNAS_PLANILHA.indexOf(n)];
   const la = linhaDe(pa.id_pessoa), lb = linhaDe((pb || VAZIO).id_pessoa), lo = linhaDe(idsDeAntes[0]);
@@ -1426,6 +1462,11 @@ async function principal() {
   conferir(col(lb, 'lead_score_faixa') === 'b' && col(lb, 'lead_score_nota') === 68 && resB.includes('leads-por-mes: 200') && resB.includes('crm: ' + FAIXA_B.crm) && resB.includes('vendedores: 2 ou 3'),
     'linha da faixa b: nota 68, respostas a confirmar com as respostas novas leads-por-mes e crm (15.4; ' + resB + ')');
   conferir(col(lb, 'clique_fim_quiz') === 'quero-conversa', 'linha da faixa b: clique_fim_quiz quero-conversa (18.4)');
+  // v19 (#132; Codigo.gs v6, migração 007): a faixa c qualificada na fila, com as respostas a confirmar, como a faixa b
+  const lc = linhaDe((pc || VAZIO).id_pessoa), resC = String(col(lc, 'respostas_a_confirmar') || '');
+  conferir(col(lc, 'nome') === PESSOA_CORTE.nome && col(lc, 'lead_score_faixa') === 'c' && col(lc, 'lead_score_nota') === 24 && col(lc, 'estagio') === 'captado' &&
+      resC.includes('vendedores: 1') && resC.includes('valor-medio: ') && resC.includes('crm: ' + FAIXA_C.crm) && col(lc, 'clique_fim_quiz') === 'quero-conversa',
+    'v19 · linha da faixa c qualificada: faixa c, nota 24, captado, respostas a confirmar (o SDR confirma por telefone; ' + resC + ') e o clique quero-conversa');
   // v12: a aba respostas, com as mesmas pessoas da fila, na mesma ordem, e as respostas completas do quiz
   conferir(JSON.stringify(est.linhas_respostas.map(l => l[0])) === JSON.stringify(est.linhas.map(l => l[0])),
     'v12 · aba respostas: as mesmas ' + est.linhas_respostas.length + ' pessoas da fila, na mesma ordem, sem repetir');
@@ -1444,18 +1485,18 @@ async function principal() {
     'v12 · aba respostas, a linha que imita a do Otávio: só o faturamento, a única resposta gravada de antes; o resto vazio');
   conferir(col(lo, 'lead_score_faixa') === 'a' && col(lo, 'lead_score_nota') === 86 && col(lo, 'consentimento_whatsapp') === 'sim' && col(lo, 'clique_fim_quiz') === '',
     'linha que imita a do Otávio: faixa a, nota 86, consentimento sim, sem clique (dado de antes da migração)');
-  const fora_da_planilha = [pe, pc].filter(Boolean).map(x => x.id_pessoa);
-  conferir(fora_da_planilha.length === 2 && est.linhas.every(l => !fora_da_planilha.includes(l[0]) && l[3] !== PESSOA_DESMARCADA.email && l[3] !== ANTES.bruno.email),
-    'o eliminatório, a faixa c do corte, a desmarcada e o eliminatório de antes não estão na planilha');
+  const fora_da_planilha = [pe].filter(Boolean).map(x => x.id_pessoa);
+  conferir(fora_da_planilha.length === 1 && est.linhas.every(l => !fora_da_planilha.includes(l[0]) && l[3] !== PESSOA_DESMARCADA.email && l[3] !== ANTES.bruno.email),
+    'o eliminatório pelo faturamento (não qualificado), a desmarcada e o eliminatório de antes não estão na planilha');
   p = await planilha.pedir('buscar');
   est = (await planilha.pedir('estado')).resultado;
-  conferir(p.ok && p.resultado.acrescentadas === 0 && p.resultado.respostas_acrescentadas === 0 && est.linhas.length === 5 && est.linhas_respostas.length === 5,
-    'rodar de novo: 0 linhas novas, as duas abas continuam com 5 leads (não duplica)');
+  conferir(p.ok && p.resultado.acrescentadas === 0 && p.resultado.respostas_acrescentadas === 0 && est.linhas.length === 6 && est.linhas_respostas.length === 6,
+    'rodar de novo: 0 linhas novas, as duas abas continuam com 6 leads (não duplica)');
   await planilha.pedir('esquecer-cursor');
   p = await planilha.pedir('buscar');
   est = (await planilha.pedir('estado')).resultado;
-  conferir(p.ok && p.resultado.acrescentadas === 0 && p.resultado.repetidas === 5 && est.linhas.length === 5 && est.linhas_respostas.length === 5 && est.tem_cursor,
-    'cursor perdido: pede desde o início, acha os 5 leads repetidos nas duas abas e não duplica; cursor salvo de novo');
+  conferir(p.ok && p.resultado.acrescentadas === 0 && p.resultado.repetidas === 6 && est.linhas.length === 6 && est.linhas_respostas.length === 6 && est.tem_cursor,
+    'cursor perdido: pede desde o início, acha os 6 leads repetidos nas duas abas e não duplica; cursor salvo de novo');
   conferir(est.registros.length > 0 && est.registros.every(t => !DADO_PESSOAL.test(t) && !SEGREDOS.some(s => t.includes(s)) && !t.includes(pa.id_pessoa)),
     'registro da planilha (' + est.registros.length + ' linhas) sem dado pessoal, sem id_pessoa e sem chave');
   await planilha.sair();
@@ -1497,8 +1538,8 @@ async function principal() {
   conferir(x.status === 401, 'garçom · porta privada com a chave publicável no lugar: 401 (' + x.status + ')');
   x = await planilhaGet(CHAVE_PLANILHA);
   corpo = await x.json();
-  conferir(x.status === 200 && corpo.leads.length === 5 && corpo.leads.some(l => l.id_pessoa === pa.id_pessoa) && !!corpo.cursor_seguinte && /Z$/.test(corpo.cursor_seguinte.depois_de_gravado_em) && corpo.pode_ter_mais === false,
-    'garçom · porta privada com a chave certa: 200, 5 leads, cursor_seguinte com fuso em Z');
+  conferir(x.status === 200 && corpo.leads.length === 6 && corpo.leads.some(l => l.id_pessoa === pa.id_pessoa) && corpo.leads.some(l => l.id_pessoa === (pc || VAZIO).id_pessoa) && !!corpo.cursor_seguinte && /Z$/.test(corpo.cursor_seguinte.depois_de_gravado_em) && corpo.pode_ter_mais === false,
+    'garçom · porta privada com a chave certa: 200, 6 leads (desde a v19, com a faixa c qualificada), cursor_seguinte com fuso em Z');
 
   const antes = chamadasAoBanco().length;
   const pessoasAntes = await contar(`select count(*) as n from public.pessoas`);
@@ -2227,14 +2268,14 @@ async function principal() {
     {
       const TELAS = ['abertura', 'nome', 'ramo', 'faturamento', 'vendedores', 'quem-marca', 'valor-medio', 'origem', 'crm', 'cargo', 'lembra', 'numeros', 'causa', 'causa2', 'causa3', 'contato'];
       // v11: o lead A termina na conversa gratuita e segue, pelo botão dela, para o relatório (uma tela a mais)
-      const pessoas = [['o lead A', q1, ['conversa', 'relatorio']], ['o eliminatório', q2, ['relatorio-nao']], ['a faixa c do corte', q3, ['relatorio-nao']], ['a faixa b', q4, ['relatorio-saudavel']], ['a caixa desmarcada', q5, ['relatorio-saudavel']]];
+      const pessoas = [['o lead A', q1, ['conversa', 'relatorio']], ['o eliminatório', q2, ['relatorio-nao']], ['a faixa c qualificada', q3, ['conversa', 'relatorio']], ['a faixa b', q4, ['relatorio-saudavel']], ['a caixa desmarcada', q5, ['relatorio-saudavel']]];
       const erradas = pessoas.filter(([, q, fim]) => q.telas.map(t => t[0]).join() !== [...TELAS, ...fim].join() || !q.telas.every(t => t[1] === '/analise/') || q.endereco.pathname !== '/analise/')
         .map(([nome, q]) => nome + ': ' + (q.telas.length ? q.telas.length + ' telas, a última ' + q.telas[q.telas.length - 1].join(' em ') : 'não entrou no quiz'));
       const desfechos = [...new Set(pessoas.map(([, q]) => q.telaFinal))].sort();
       const telasVistas = pessoas.reduce((t, [, q]) => t + q.telas.length, 0);
       conferir(erradas.length === 0 && desfechos.join() === '#conversa,#relatorio-nao,#relatorio-saudavel' && telasVistas === pessoas.reduce((t, [, , fim]) => t + TELAS.length + fim.length, 0),
-        'quiz em /analise/ · do começo ao fim nos três desfechos: a conversa gratuita com o Junior e o relatório que o botão dela abre (o lead A), o relatório de quem não se qualifica (o eliminatório e a faixa c do corte) e o relatório do funil saudável ' +
-        '(a faixa b e a caixa desmarcada); nas cinco pessoas, as ' + (TELAS.length + 1) + ' telas na ordem, da abertura ao fim (no lead A, ' + (TELAS.length + 2) + '), e em todas o caminho da página é /analise/ (' + telasVistas + ' telas; desfechos: ' + desfechos.join(', ') + ')' +
+        'quiz em /analise/ · do começo ao fim nos três desfechos: a conversa gratuita com o Junior e o relatório que o botão dela abre (o lead A e, desde a v19, a faixa c qualificada), o relatório de quem não se qualifica (o eliminatório) e o relatório do funil saudável ' +
+        '(a faixa b e a caixa desmarcada); nas cinco pessoas, as ' + (TELAS.length + 1) + ' telas na ordem, da abertura ao fim (no lead A e na faixa c, ' + (TELAS.length + 2) + '), e em todas o caminho da página é /analise/ (' + telasVistas + ' telas; desfechos: ' + desfechos.join(', ') + ')' +
         (erradas.length ? ', mas: ' + erradas.join(' | ') : ''));
     }
 

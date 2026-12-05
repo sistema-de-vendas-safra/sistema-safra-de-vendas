@@ -1,4 +1,4 @@
-// Teste do quiz-01 (entregas/quizzes/quiz-01/pagina/index.html, v17), sem rede de verdade.
+// Teste do quiz-01 (entregas/quizzes/quiz-01/pagina/index.html, v18), sem rede de verdade.
 // Uso: node nucleo/ferramentas/prints/testar-quiz-01.js
 // A página é servida por um servidorzinho em 127.0.0.1, só durante o teste, em /analise/ (como no site
 // do protótipo, desde a decisão #120; antes, em /quiz/), com as fontes em /analise/fontes/ tiradas de nucleo/ferramentas/fontes/ (como faz o montador).
@@ -7,8 +7,10 @@
 // garçom v4 (conferirPacote e conferirEvento, importadas de entregas/garcom/garcom.mjs).
 // 1. Exemplo de base/lead-score.md, caixa marcada (o padrão): início do quiz ao abrir, total 96, faixa a.
 // 2. Eliminatório com a sessão vinda da landing: faixa e nota, e o clique em "Tenho interesse" depois do fim gravado.
-// 3. Corte mais restritivo (14.2): faixa c, que passa no corte do Júnior, vai para o relatório de não qualificado;
-//    com /api/evento fora do ar, a pessoa segue sem aviso (10.10).
+// 3. Corte do Júnior (v18; #132, pedido 26): faixa c, que passa no corte do Júnior, é qualificada e vai para a conversa gratuita
+//    (até a v17, pelo corte mais restritivo da 14.2, ia para o relatório de não qualificado); a nota e a faixa do lead score
+//    continuam no pacote; com /api/evento fora do ar, a pessoa segue sem aviso (10.10). E (v18) o eliminatório só pelo valor
+//    médio (venda abaixo de R$ 5 mil, com faturamento e vendedor) também qualifica.
 // 4. Caixa desmarcada (13.4): o diagnóstico aparece e nada é enviado, nem o fim do quiz nem o clique.
 // 5. Envio que falha: aviso visível, diagnóstico na tela, "Tentar de novo" reenvia o mesmo pacote;
 //    no eliminatório, o clique feito durante a falha só sai depois de o reenvio gravar (32.2).
@@ -164,6 +166,8 @@ const FAIXA_C = Object.assign({}, EXEMPLO, {
   faturamento: 'R$ 50 mil a R$ 150 mil', ticket: '6000', vendedores: '1', crm: 'Não. Fica no WhatsApp e na cabeça de cada um',
   cargo: 'Vendedor(a)', numeros: ['30', '15', '5', '4', '1']
 });
+// v18 (#132): o eliminatório só pelo valor médio (venda de R$ 4 mil, abaixo dos R$ 5 mil do lead score), com faturamento e vendedor
+const VALOR_MEDIO_BAIXO = Object.assign({}, EXEMPLO, { ticket: '4000' });
 // v12 (#123): vendas zero, com o nome da empresa (o topo do relatório mostra a empresa); e quem não lembra dos números
 const VENDAS_ZERO = Object.assign({}, EXEMPLO, { numeros: ['200', '100', '50', '40', '0'], empresa: 'TESTE Padaria' });
 const NAO_LEMBRA = Object.assign({}, EXEMPLO, { lembra: 'Não', chute: 'Mais de 75%' });
@@ -757,7 +761,8 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     conferir(cl.length === 1 && cl[0].pacote.evento.clique_fim_quiz === 'tenho-interesse', 'eliminatório: o clique vai como interesse_pos_relatorio, tenho-interesse (18.4)');
     conferir(cl[0] && garcom.conferirEvento(cl[0].pacote) === null && cl[0].pacote.evento.id_sessao === SESSAO_DA_LANDING, 'eliminatório: o clique passa nas conferências do garçom v4, com a mesma sessão');
     conferir(t.ordem.indexOf('fim:201') > -1 && t.ordem.indexOf('fim:201') < t.ordem.indexOf('evento:interesse_pos_relatorio'), 'eliminatório: o clique só sai depois do fim do quiz gravado (32.2)');
-    conferir((await t.page.locator('#ctaNota').innerText()) === NOTA_LEAD_SCORE, 'eliminatório: nota do "Tenho interesse" do lado do lead score, sem prometer ligação (31.14)');
+    conferir((await t.page.locator('#ctaNota').innerText()) === NOTA_LEAD_SCORE, 'eliminatório: nota do "Tenho interesse" de sempre, sem prometer ligação (31.14; v18, fixa com o corte do Júnior)');
+    conferir(t.pacotes[0] && t.pacotes[0].evento.qualificado === false && !t.pacotes[0].evento.id_qualificado, 'eliminatório (v18): faturamento abaixo de R$ 50 mil continua não qualificado: qualificado = false, sem id_qualificado');
     await t.page.click('[data-acao="agora-nao"]');
     await t.page.click('[data-acao="agora-nao"]');
     await t.page.waitForTimeout(300);
@@ -766,24 +771,43 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     conferir(semDadoNoConsole(t), 'eliminatório: console sem dado de pessoa');
     await t.ctx.close();
 
-    // 3. Corte mais restritivo, com /api/evento fora do ar
+    // 3. Corte do Júnior (v18; #132): a faixa c qualifica, com /api/evento fora do ar
     t = await abrir(browser, largura, PAGINA, [201], 'abortar');
     await ateContato(t.page, FAIXA_C, largura, false, largura < 900 ? 'barra' : 'cabecalho');
     await t.page.click('#enviar');
-    await naTela(t.page, 'relatorio-nao');
+    await naTela(t.page, 'conversa');
+    p = t.pacotes[0];
+    conferir(p && p.evento.lead_score_faixa === 'c', 'corte: faixa c (veio ' + (p && p.evento.lead_score_faixa) + ', nota ' + (p && p.evento.lead_score_nota) + ')');
+    conferir(p && p.evento.lead_score_nota === notaT(21, FAIXA_C) && notaT(21, FAIXA_C) === 24, 'corte (v18): a nota do lead score continua calculada e no pacote: 24, com o dinheiro na mesa de menos de 0,5 custo mensal, 3 pontos (veio ' + (p && p.evento.lead_score_nota) + ')');
+    conferir(p && p.evento.qualificado === true && typeof p.evento.id_qualificado === 'string' && p.evento.id_qualificado.length > 0 && garcom.conferirPacote(p) === null,
+      'corte (v18; #132): quem passa no corte do Júnior e fica na faixa c é qualificado: qualificado = true, com id_qualificado, nas conferências do garçom');
+    conferir(await t.page.evaluate(() => location.hash) === '#conversa', 'corte (v18; #132): a faixa c qualificada vai para a conversa gratuita (até a v17, para o relatório de não qualificado)');
+    await opcao(t.page, 'Sim, eu quero');
+    await t.page.locator('[data-corpo] [data-acao="ver-diagnostico"]').waitFor({ state: 'visible', timeout: 15000 });
+    await t.page.waitForTimeout(300);
+    conferir(doTipo(t, 'inicio_quiz').length === 1 && doTipo(t, 'interesse_pos_relatorio').length === 1, 'corte: com /api/evento fora do ar, o início e o clique foram tentados uma vez cada, sem nova tentativa');
+    conferir(!(await t.page.locator('#avisoEnvio').isVisible()), 'corte: a falha do registro de evento não trava nem avisa (10.10)');
+    await t.page.click('[data-corpo] [data-acao="ver-diagnostico"]');
+    await naTela(t.page, 'relatorio');
+    await t.page.waitForTimeout(300);
     await print(t.page, 'resultado-faixa-c', largura);
     // v12 (#123): o funil pequeno, com etapa fraca e nenhuma venda a mais depois do arredondamento: a conta dela, sem cair no exemplo
     const rc = await lerNumerosDoRelatorio(t.page);
     conferirRelatorioDaPessoa(rc, FAIXA_C, 'funil pequeno (v12)');
     conferir(contaAParte(FAIXA_C.numeros, FAIXA_C.ticket).extraV === 0 && rc.mesa.startsWith('R$ 0') && !rc.texto.includes('R$ 0 mil'), 'funil pequeno (v12): sem venda a mais, o dinheiro na mesa é "R$ 0", sem as fatias de "R$ 0 mil"');
+    const rlc = await lerRelatorio(t.page);
+    conferir(rlc.qualificado && rlc.botoes.join() === 'whats', 'corte (v18): depois da conversa, o relatório do qualificado, só com o convite de WhatsApp (' + rlc.botoes.join(', ') + ')');
+    await t.ctx.close();
+
+    // 3b. (v18; #132) O eliminatório só pelo valor médio: venda de R$ 4 mil, com faturamento a partir de R$ 50 mil e vendedor.
+    // O lead score continua marcando eliminatorio; o corte do Júnior qualifica
+    t = await abrir(browser, largura, PAGINA, [201], 201);
+    await ateContato(t.page, VALOR_MEDIO_BAIXO, largura, false);
+    await t.page.click('#enviar');
+    await naTela(t.page, 'conversa');
     p = t.pacotes[0];
-    conferir(p && p.evento.lead_score_nota === notaT(21, FAIXA_C) && notaT(21, FAIXA_C) === 24, 'funil pequeno (v12): o dinheiro na mesa da tela (R$ 0) é o do lead score: menos de 0,5 custo mensal, 3 pontos, nota 24 (veio ' + (p && p.evento.lead_score_nota) + ')');
-    conferir(p && p.evento.lead_score_faixa === 'c', 'corte: faixa c (veio ' + (p && p.evento.lead_score_faixa) + ', nota ' + (p && p.evento.lead_score_nota) + ')');
-    conferir(await t.page.evaluate(() => location.hash) === '#relatorio-nao', 'corte: quem passa no corte do Júnior e fica na faixa c vai para o relatório de não qualificado (14.2; antes ia para o plano)');
-    await t.page.click('[data-acao="interesse"]');
-    await t.page.waitForTimeout(300);
-    conferir(doTipo(t, 'inicio_quiz').length === 1 && doTipo(t, 'interesse_pos_relatorio').length === 1, 'corte: com /api/evento fora do ar, o início e o clique foram tentados uma vez cada, sem nova tentativa');
-    conferir(!(await t.page.locator('#avisoEnvio').isVisible()) && (await t.page.locator('#ctaNota').isVisible()), 'corte: a falha do registro de evento não trava nem avisa (10.10)');
+    conferir(p && p.evento.lead_score_faixa === 'eliminatorio' && p.evento.qualificado === true && typeof p.evento.id_qualificado === 'string' && p.evento.id_qualificado.length > 0 && garcom.conferirPacote(p) === null,
+      'valor médio baixo (v18; #132): faixa eliminatorio no pacote, e qualificado = true, com id_qualificado, pelo corte do Júnior (veio ' + (p && p.evento.lead_score_faixa) + ', ' + (p && p.evento.qualificado) + ')');
     await t.ctx.close();
 
     // 4. Caixa desmarcada (e sessão do endereço fora do formato)
@@ -934,10 +958,10 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       let visto11;
       if (r === FAIXA_C_SEM) {
         const rm = await conferirRelatorioMetas(t.page, c11, r, rotulo);
-        conferir(p && p.evento.lead_score_nota === 33 && p.evento.lead_score_faixa === 'c' && hash === '#relatorio-nao' && !c11, rotulo + ': nota 33, faixa c, direto ao relatório de não qualificado, sem a conversa gratuita (veio ' + (p && p.evento.lead_score_nota) + ', ' + (p && p.evento.lead_score_faixa) + ', ' + hash + ')');
+        conferir(p && p.evento.lead_score_nota === 33 && p.evento.lead_score_faixa === 'c' && p.evento.qualificado === true && hash === '#relatorio' && !!c11, rotulo + ': nota 33, faixa c, qualificada pelo corte do Júnior (v18; #132), pela conversa gratuita ao relatório (veio ' + (p && p.evento.lead_score_nota) + ', ' + (p && p.evento.lead_score_faixa) + ', ' + hash + ')');
         conferir(rm.etapaPes[2] === 'Sua estimativa: 60%' && rm.texto.includes('pela sua estimativa') && rm.texto.includes('O valor médio da venda você já informou: R$ 6.000.'), rotulo + ': o chute dela (60%) no comparecimento, o bloco do comparecimento abaixo da meta pela estimativa dela e o valor médio dela');
-        conferirConviteWhatsApp(rl11, 'não qualificado sem números');
-        conferir(rl11.botoes.join() === 'whats,interesse,agora-nao', rotulo + ': o convite preserva as opções "Tenho interesse" e "Agora não"');
+        conferirConviteWhatsApp(rl11, 'qualificado sem números (faixa c, v18)');
+        conferir(rl11.botoes.join() === 'whats', rotulo + ': depois da conversa, só o convite de WhatsApp (v18; ' + rl11.botoes.join(', ') + ')');
         visto11 = { h1: rm.h1, olho: rm.olho, haste: rm.leads + ' leads de referência, ' + rm.taxas.join(' · '), mesa: rm.mesa, perfil: 'nenhum' };
       } else {
         const k = conferirRelatorioDaPessoa(await lerNumerosDoRelatorio(t.page), r, rotulo, c11 ? c11.perfil.nome : undefined);

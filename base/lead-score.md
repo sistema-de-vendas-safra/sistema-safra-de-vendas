@@ -1,20 +1,20 @@
 ---
 id: lead-score
-versao: 3
+versao: 4
 status: pendente-aprovacao
 aprovado_por:
-  otavio: 2026-11-09
+  otavio: 2026-12-04
   junior: pendente
   euclides: pendente
 depende_de:
   - id: ficha-de-fatos
-    versao: 4
+    versao: 10
   - id: persona
     versao: 4
   - id: decisoes
-    versao: 5
+    versao: 17
   - id: lacunas
-    versao: 6
+    versao: 10
 desatualizado: true
 ---
 
@@ -22,7 +22,9 @@ desatualizado: true
 
 A proposta de critério de qualificação do Safra (#98), escrita pelo Otávio em 08/11/2026 (prompts/04-decisoes-de-08-11-e-lead-score.md, seção 3).
 
-**Status.** Pendente de aprovação do Júnior e do Euclides, porque a regra atual do quiz é do Júnior (ficha-de-fatos#criterio-de-qualificacao, versão e). Enquanto estiver pendente, serve só de base para rascunho, avisando que pode mudar (nucleo/regras/versionamento.md), e o campo ficha-de-fatos#criterio-de-qualificacao segue em conflito (lacuna-12, conflito-01).
+**Desde a #132 (04/12/2026), o lead score não é mais o critério de qualificação.** Decisão do Otávio: "Lead qualificado passa a ser quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor. O lead score sai do critério: as faixas c e eliminatório deixam de barrar." O critério mora em ficha-de-fatos#criterio-de-qualificacao. O lead score continua calculado e gravado em todo fim de quiz, e a nota ordena a fila do SDR (abaixo, "Faixas"). Vale da publicação da página do quiz v18 em diante; leads antigos não são recalculados.
+
+**Status.** Pendente de aprovação do Júnior e do Euclides, como a #132. Enquanto estiver pendente, serve só de base para rascunho, avisando que pode mudar (nucleo/regras/versionamento.md).
 
 **Como ler.** Fatos pelo id do campo em `ficha-de-fatos`; decisões por #n; pendências pelo id de `lacunas`. As faixas de faturamento, de valor da venda e de leads abaixo são respostas do quiz, não fatos da oferta. O comprador que o quiz procura está em `persona`.
 
@@ -30,19 +32,21 @@ A proposta de critério de qualificação do Safra (#98), escrita pelo Otávio e
 
 ## Para que serve
 
-Ordenar a fila do SDR e proteger a agenda do Júnior. Cada lead que termina o quiz ganha uma nota de 0 a 100 e uma faixa.
+Ordenar a fila do SDR e proteger a agenda do Júnior. Cada lead que termina o quiz ganha uma nota de 0 a 100 e uma faixa. Desde a #132, quem entra na fila é decidido pelo critério de qualificação (ficha-de-fatos#criterio-de-qualificacao), e não por esta nota.
 
 ## Eliminatórios
 
-Saem da fila do SDR, seja qual for o resto:
+Marcam a faixa "eliminatorio", seja qual for o resto:
 
 - nenhum vendedor fazendo reunião;
 - faturamento abaixo de R$ 50 mil por mês;
 - valor médio da venda abaixo de R$ 5 mil.
 
-**Motivo:** são os mínimos da versão mais generosa entre as cinco versões de critério que existem hoje (ficha-de-fatos#criterio-de-qualificacao), então nenhum documento anterior é atropelado.
+**Motivo:** são os mínimos da versão mais generosa entre as cinco versões de critério que existiam (ficha-de-fatos#criterio-de-qualificacao, histórico), então nenhum documento anterior é atropelado.
 
-Quem cai aqui recebe o diagnóstico normalmente e vai para a nutrição. A nota também é calculada e guardada para quem cai num eliminatório, com a faixa "eliminatorio": ajuda a rever as faixas depois das 50 primeiras respostas (14.8; decisão do Otávio, 09/11/2026; base/decisoes.md, #114).
+**Desde a #132:** os dois primeiros são o próprio critério de qualificação: quem cai neles não é qualificado, recebe o diagnóstico normalmente, fica fora da fila do SDR e vai para a nutrição. O terceiro (valor médio abaixo de R$ 5 mil) deixa de barrar: com faturamento a partir de R$ 50 mil e pelo menos um vendedor, o lead é qualificado e entra na fila, com a faixa "eliminatorio" e a nota (abaixo, "Faixas"). Até a #132, os três tiravam da fila.
+
+A nota também é calculada e guardada para quem cai num eliminatório, com a faixa "eliminatorio": ajuda a rever as faixas depois das 50 primeiras respostas (14.8; decisão do Otávio, 09/11/2026; base/decisoes.md, #114).
 
 ## Pontos (até 100)
 
@@ -63,13 +67,18 @@ O custo mensal da implementação não é escrito aqui em reais: sai do preço d
 
 ## Faixas
 
+Na fila do SDR, só para quem é qualificado (ficha-de-fatos#criterio-de-qualificacao). A nota ordena: primeiro a A, depois a B, depois a C e o eliminatório só pelo valor médio.
+
 | Faixa | Nota | O que o SDR faz |
 |---|---|---|
 | A | de 70 a 100 | Liga em até 1 hora útil e marca com o Júnior |
 | B | de 50 a 69 | Liga no mesmo dia, confirma por telefone o que o quiz deixou em dúvida (valor da venda, time, histórico) e só então marca |
-| C | abaixo de 50 | Nutrição, sem ocupar a agenda do Júnior |
+| C | abaixo de 50 | Desde a #132, o mesmo caminho da B: liga no mesmo dia, confirma por telefone o que o quiz deixou em dúvida e só então marca. Até a #132: nutrição, sem ocupar a agenda do Júnior |
+| eliminatorio só pelo valor médio | qualquer nota | Desde a #132, o mesmo caminho da B. Os outros eliminatórios não são qualificados e não chegam à fila |
 
-**Até a reunião com o Júnior e o Euclides** (14.2; decisão do Otávio, 09/11/2026; base/decisoes.md, #114): o quiz usa o mais restritivo dos dois cortes, o do Júnior (ficha-de-fatos#criterio-de-qualificacao, versão e) e o desta nota, numa versão nova da página, antes de testar com pessoas reais. É regra provisória: o conflito entre os dois continua aberto (conflito-16) e não escolhe lado.
+O caminho da B para a C e para o eliminatório só pelo valor médio foi a recomendação da resposta do pedido 26 (pergunta 3), seguida por palavra do Otávio (04/12/2026; #132). A planilha do SDR manda, para essas três, o "respostas a confirmar" (valor da venda, vendedores, leads por mês e CRM).
+
+**Até a #132** (14.2; decisão do Otávio, 09/11/2026; base/decisoes.md, #114): o quiz usava o mais restritivo dos dois cortes, o do Júnior (ficha-de-fatos#criterio-de-qualificacao, versão e) e o desta nota. Deixa de valer na publicação da página do quiz v18.
 
 ## Fica de fora, de propósito
 
@@ -97,4 +106,5 @@ Depois das primeiras 50 respostas reais, conferir se as faixas batem com quem ag
 
 - Otávio, 08/11/2026: prompts/04-decisoes-de-08-11-e-lead-score.md (seção 1, item 7, e seção 3).
 - Quiz: fontes/acervo-2026-11-08/safra-acervo/05-paginas/quiz-diagnostico-de-vendas/index.html (as respostas citadas entre aspas conferem com as opções do quiz).
+- Otávio, 04/12/2026: prompts/26-criterio-de-lead-qualificado.md; decisão #132.
 - Decisões #98 e #114 (4.7, 14.2, 14.8 e 14.9) (base/decisoes.md); ficha-de-fatos#criterio-de-qualificacao, ficha-de-fatos#preco-avancada, ficha-de-fatos#preco-avancada-depois, ficha-de-fatos#vagas; lacuna-12, conflito-01, conflito-16, outros-22.

@@ -1,5 +1,6 @@
 // Teste local de Codigo.gs (planilha do SDR do funil-01), sem Google e sem rede.
-// Parte de entregas/planilha-sdr-funil-01/ (id planilha-sdr-funil-01, v4, rascunho; ver README.md).
+// Parte de entregas/planilha-sdr-funil-01/ (id planilha-sdr-funil-01, v6, rascunho; ver README.md).
+// v6 (#132, pedido 26): quem entra na fila é o qualificado do fim do quiz; sem o campo, as faixas a e b (caso "v6").
 // v4 (#121): a aba respostas ganha onze colunas no fim, com a origem e os ids do lead (migração 003).
 // v3: os casos da aba respostas (a segunda aba, com as respostas completas do quiz) estão no fim,
 // em "aba respostas". Os casos de antes continuam; só o de "instalar duas vezes" passou a contar
@@ -652,6 +653,26 @@ await caso('lead fora das faixas a e b (defesa): não entra, mas o cursor avanç
   return 'linhas 1; fora da faixa 2';
 });
 
+await caso('v6 (#132): o qualificado decide; sem o campo, as faixas a e b; o cursor avança sobre quem fica fora', () => {
+  const m = montar({ base: [
+    lead(1, { qualificado: true }),                                         // faixa a, qualificado
+    lead(2, { lead_score_faixa: 'c', lead_score_nota: 24, qualificado: true }),            // faixa c, qualificado pelo corte do Júnior
+    lead(3, { lead_score_faixa: 'eliminatorio', lead_score_nota: 81, qualificado: true }), // eliminatório só pelo valor médio
+    lead(4, { lead_score_faixa: 'eliminatorio', lead_score_nota: 66, qualificado: false }),// não qualificado
+    lead(5, { qualificado: false }),                                        // defesa: faixa a com qualificado falso fica fora
+    lead(6),                                                                // sem o campo (antes de 18/11/2026), faixa b: entra
+    lead(7, { lead_score_faixa: 'c' })                                      // sem o campo, faixa c: fica fora, como antes
+  ] });
+  const r = m.gs.buscarLeadsNovos();
+  const aba = m.aba();
+  igual([r.acrescentadas, r.respostas_acrescentadas, r.fora_da_faixa, linhasDeDados(aba)], [4, 4, 3, 4], 'resultado');
+  igual([2, 3, 4, 5].map(l => aba.valor(l, COL.id_pessoa)), [1, 2, 3, 6].map(n => lead(n).id_pessoa), 'quem entrou, na ordem');
+  igual([aba.valor(3, COL.lead_score_faixa), aba.valor(4, COL.lead_score_faixa)], ['c', 'eliminatorio'], 'a faixa como veio');
+  igual(cursorSalvo(m)[1], lead(7).id_pessoa, 'cursor');
+  guardarRegistros(m);
+  return 'linhas 4 (a, c, eliminatório por valor médio e a b sem o campo); fora 3';
+});
+
 // ························· HTTP local síncrono (o caminho do ensaio da etapa 25) ·························
 await caso('urlFetch síncrono por HTTP local: a busca inteira contra um servidorzinho em 127.0.0.1, sem duplicar', async () => {
   const servidor = new Worker(`
@@ -788,17 +809,19 @@ await caso('aba respostas · sem a coluna respostas (migração 002 não rodada)
   return 'linhas 2; 19 colunas de respostas vazias';
 });
 
-await caso('aba respostas · v4: a origem e os ids do lead nas onze colunas do fim, como vieram; qualificado em sim ou não', () => {
+// v6: o segundo lead era de faixa a com qualificado falso, combinação que não existe (faixa a passa no corte do Júnior) e que a v6
+// deixa fora da fila; passou a ser um fim de quiz de antes de 18/11/2026, sem o campo, que entra pela faixa e fica com a coluna vazia
+await caso('aba respostas · v4: a origem e os ids do lead nas onze colunas do fim, como vieram; qualificado em sim, ou vazio sem o campo (v6)', () => {
   const origem = { utm_source: 'meta-ads', utm_medium: 'cpc', utm_campaign: 'funil-01', utm_content: 'teste', utm_term: '',
     fbclid: 'IwAR0abc_DEF-123', fbp: null, fbc: null, id_lead: 'lead-1763500000000-abc123', id_qualificado: 'qualificado-1763500000000-abc123', qualificado: true };
   const m = montar({ base: [lead(1, { respostas: RESP_NUMEROS, ...origem }),
-    lead(3, { respostas: RESP_NUMEROS, ...origem, id_lead: 'lead-1763500000001-def456', id_qualificado: null, qualificado: false })] });
+    lead(3, { respostas: RESP_NUMEROS, ...origem, id_lead: 'lead-1763500000001-def456', id_qualificado: null, qualificado: null })] });
   const r = m.gs.buscarLeadsNovos();
   igual([r.situacao, r.acrescentadas, r.respostas_acrescentadas], ['ok', 2, 2], 'resultado');
   const aba = abaR(m);
   igual(aba.linha(2, 35).slice(24), ['meta-ads', 'cpc', 'funil-01', 'teste', '', 'IwAR0abc_DEF-123', '', '', 'lead-1763500000000-abc123',
     'qualificado-1763500000000-abc123', 'sim'], 'linha qualificada');
-  igual(aba.linha(3, 35).slice(32), ['lead-1763500000001-def456', '', 'não'], 'linha não qualificada');
+  igual(aba.linha(3, 35).slice(32), ['lead-1763500000001-def456', '', ''], 'linha sem o campo qualificado (v6)');
   igual(aba.linha(2, 24).slice(0, 5), [lead(1).id_pessoa, 'TESTE Pessoa 1', '2026-11-08 09:00:01', 'a', 96], 'as colunas de antes no mesmo lugar');
   igual(m.aba().linha(2, 16), (() => { const x = montar({ base: [lead(1)] }); x.gs.buscarLeadsNovos(); return x.aba().linha(2, 16); })(), 'fila igual à de sempre');
   guardarRegistros(m);

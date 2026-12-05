@@ -1,6 +1,6 @@
 ---
 id: quiz-01-pagina
-versao: 17
+versao: 18
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -12,19 +12,19 @@ depende_de:
   - id: quiz-01-briefing
     versao: 5
   - id: lead-score
-    versao: 3
+    versao: 4
   - id: ficha-de-fatos
-    versao: 8
+    versao: 10
   - id: planta-do-banco
     versao: 6
   - id: funil-01
     versao: 5
   - id: lacunas
-    versao: 9
+    versao: 10
   - id: garcom
     versao: 8
   - id: decisoes
-    versao: 16
+    versao: 17
   - id: landing-page-02
     versao: 8
   - id: politica-de-privacidade
@@ -33,6 +33,8 @@ desatualizado: true
 ---
 
 # Quiz-01 · página
+
+**Versão 18 (04/12/2026, pedido 26, decisão do Otávio #132).** Muda só quem a página chama de qualificado. Qualificado passa a ser quem fatura a partir de R$ 50 mil por mês (as quatro opções de cima da pergunta do faturamento) e tem pelo menos um vendedor (qualquer opção menos "Nenhum por enquanto"): `CRITERIO_DO_FIM = 'junior'`, o lado 1 do conflito-16, que já existia na página. O lead score continua calculado e no pacote (lead_score_nota e lead_score_faixa), só não decide mais. Passam a ser qualificados também a faixa c e o eliminatório só pelo valor médio; ninguém deixa de ser. Seguem a regra nova, sem mudança de código: o qualificado e o id_qualificado do pacote, o aviso quiz_qualificado ao dataLayer (e, pelo GTM, o LeadQualificado da Meta), a tela do fim (a conversa gratuita) e o que vai ao Triad CRM. A nota do "Tenho interesse" fica fixa na frase de antes ("Anotado. Seu interesse fica registrado com o seu diagnóstico."), para nenhum texto de tela mudar (pedido 26, pergunta 2). Perguntas, pontuação, relatório, textos das telas, aceite, medição por etapa e versao_entrega (2) continuam iguais. Os fins de quiz de antes não são recalculados: a quebra é a hora da publicação, no log.md. A entrada na planilha do SDR segue o qualificado com a migração 007 e o Codigo.gs v6, que vão ao ar antes desta página (APLICAR-26). Teste: nucleo/ferramentas/prints/testar-quiz-01.js, com a faixa c e o valor médio baixo indo para a conversa e o eliminatório pelo faturamento indo para o relatório, rodado inteiro em 04/12/2026 numa máquina Linux na nuvem: **960 de 960** (eram 942). Ponta a ponta, o ensaio v19, com os dois leads de teste do pedido. **Os prints não foram regravados** (as letras saem diferentes nesta máquina, como no pedido 25): o resultado-faixa-c ainda mostra o relatório de não qualificado da v17; a faixa c agora vai para a conversa (pergunta 8 da resposta do pedido 26).
 
 **Versão 17 (04/12/2026, pedido 25 e o adendo do Google Analytics).** A página passa a contar, no nosso banco, até onde cada pessoa chega no quiz, com ou sem o aceite dos cookies. Nada muda para quem responde: o fluxo, as perguntas, a pontuação, o relatório, o aceite, os eventos de antes (inicio_quiz, fim_quiz, interesse_pos_relatorio) e os avisos de antes ao dataLayer (quiz_iniciado, quiz_enviado, quiz_qualificado) continuam iguais; versao_entrega continua 2. (1) **Etapa vista:** cada tela do quiz, da primeira pergunta ao relatório, vai ao garçom v8 (POST /api/medicao) na primeira vez que aparece na sessão, com só a sessão, o identificador fixo da etapa, a ordem, os segundos desde a abertura (no relógio da página, o mesmo da proteção) e as cinco utm que o inicio_quiz leva. Voltar uma tela (o lápis de corrigir) não manda de novo. A lista das 19 etapas, com a ordem e o identificador, está em dados/banco/README.md, "As etapas do quiz"; os cinco relatórios são a etapa `relatorio`, a abertura é o inicio_quiz (ordem 0) e a tela de erro não conta. A tela aberta pelo painel "Telas" ou pelo endereço, só na revisão, também não conta. (2) **Barreira do contato:** o botão "Ver meu diagnóstico" fica desligado até nome, e-mail e WhatsApp estarem válidos; cada toque ou clique nele desligado é uma tentativa barrada, e cada campo que barrou vai ao banco com o motivo (nome: vazio ou curto; email: vazio ou formato; telefone: vazio, incompleto ou formato), nunca o valor. O botão desligado não dispara click, mas o pointerup (e, no toque, o touchend) chega à página; o mesmo toque conta uma vez. Até 30 por sessão vão ao banco. (3) **Cookies:** a primeira escolha da sessão no aviso (aceitou ou recusou) vai ao banco, uma vez. Quem já escolheu numa visita anterior não vê o aviso e fica sem escolha registrada. (4) **dataLayer** (adendo): no mesmo momento da etapa, `{event: "quiz_etapa", etapa_id, etapa_ordem, segundos_desde_inicio}`, uma vez por etapa por sessão, com os mesmos valores do banco; a cada campo barrado, `{event: "quiz_barreira", campo, motivo}`. Sempre, com ou sem aceite: quem decide o que sai é o Tag Manager, que só carrega depois do "Aceitar". Nunca a sessão, resposta, nome, e-mail, telefone, empresa ou faturamento; nada de gtag direto. (5) **Equipe:** com o cookie `svs_equipe=1` (quem grava é o Tag Manager), tudo o que vai ao banco leva `equipe: true`; o dataLayer não. (6) **Dispara e esquece:** fetch com keepalive, sem esperar a resposta, falha silenciosa e tudo em try/catch; nada fica guardado no navegador (a marca do "uma vez" fica na memória da aba). Aberta direto do arquivo, nada vai ao banco. (7) **Nenhuma resposta ao Google, nem indireta** (resposta do Otávio, 04/12/2026, antes de publicar; a v17 ainda não tinha ido ao ar): no quiz_etapa, numeros e chute, que dizem a resposta do "lembra", vão como uma etapa só, `valores`, com a ordem 11, uma vez por sessão; a conversa (17), que só aparece para quem se qualifica com alguma etapa do funil abaixo da meta, não vai ao dataLayer (ETAPA_NO_DATALAYER). No banco, nada muda: numeros, chute e conversa continuam. Teste do quiz: a seção v17 de nucleo/ferramentas/prints/testar-quiz-01.js (E1 a E9, 26 conferências novas), rodado inteiro em 04/12/2026 numa máquina Linux na nuvem: **942 de 942** (antes da regra do item 7, 940 de 940). Antes da mudança, a v16 dava 915 de 916: a única falha era do próprio teste ("sobrou: WHATS", porque a v16 trouxe a constante WHATSAPP_DIAGNOSTICO e o teste procurava o pedaço WHATS em qualquer lugar do arquivo); agora ele procura só a palavra inteira WHATS. Ponta a ponta, o ensaio v18. Publicação junto com o garçom v8, pelo roteiro entregas/prototipo-funil-01/APLICAR-25.md, depois da migração 006.
 
@@ -69,7 +71,7 @@ No topo do script, quatro objetos concentram o que se ajusta:
 
 - **FATOS:** os fatos da ficha que a página usa, cada um com o id do campo de base/ficha-de-fatos.md (v4). Campo em conflito aparece na tela como aviso visível "[a definir: ...]" (nome público da Análise, nome da agência). As metas por etapa saem daqui, e com elas os números das metas escritos no relatório ("pelo menos 5", "1 a cada 4", "1 a cada 5", "metade", a conversão geral e o rodapé), como pede a pergunta 13.13. O preço da Avançada só entra na conta do lead score; não aparece na tela.
 - **LEAD_SCORE:** pontos, faixas e eliminatórios de base/lead-score.md (v3; os pontos são os da v2), comentados, com lead_score_versao 3 no pacote. A conta está em `calcularLeadScore()`, que só usa o que a pessoa respondeu. O eliminatório também tem a nota calculada e guardada (14.8). Funil todo na meta vale a faixa "menos de 0,5"; modo chute, número faltando ou valor vazio contam como "sem números informados" (14.9). O custo mensal sai de ficha-de-fatos#preco-avancada, que vale enquanto houver vaga (4.7).
-- **CRITERIO_DO_FIM:** qual critério decide o final. Está em `'mais-restritivo'` (14.2; lead-score v3, "Até a reunião"): só é qualificado quem passa no corte do Júnior (fatura a partir de R$ 50 mil e tem vendedor) e no do lead score (faixas a e b). É regra provisória e não escolhe lado no conflito-16 (leitura da pergunta 31.13). Os dois critérios continuam lado a lado no console (13.6). `'junior'` e `'lead-score'` continuam disponíveis.
+- **CRITERIO_DO_FIM:** qual critério decide o final. Está em `'junior'` desde a v18 (#132, decisão do Otávio de 04/12/2026, pendente do Júnior e do Euclides): é qualificado quem fatura a partir de R$ 50 mil e tem vendedor; o lead score não decide. Da v3 à v17, valia `'mais-restritivo'` (14.2): o corte do Júnior e o do lead score (faixas a e b) juntos. Os dois critérios continuam lado a lado no console (13.6). `'mais-restritivo'` e `'lead-score'` continuam disponíveis.
 - **ETIQUETAS e UTM_ACEITAS:** funil-01, entrega quiz-01, **versão 2** (a v3 da página muda o fim e o aceite; a versão 1 foi a da página v2; linha nova no catálogo, dados/banco/catalogo-prototipo.sql v2), e os valores de utm_source e utm_campaign aceitos, da tabela de origens do funil-01. Fora da lista, a etiqueta vai vazia.
 
 **Pacote.** No envio do contato, `montarPacote()` monta o pacote no formato de dados/planta/planta.md (v4): a parte da gaveta pessoas (nome, telefone, email, empresa, os quatro campos de consentimento, e primeira_utm_source e primeira_utm_campaign) e o evento fim_quiz (etiquetas, id_sessao, ocorrido_em, respostas, lead_score_nota, lead_score_faixa, lead_score_versao). A caixa única preenche consentimento_whatsapp e consentimento_email com o mesmo valor, e consentimento_texto leva o texto de antes da caixa, a frase da política e o texto da caixa (#104). Os campos que o banco e o garçom dão (id_pessoa, id_evento, gravado_em, gravado_por) não saem da página.
@@ -185,7 +187,7 @@ Usa o playwright-core de nucleo/ferramentas/prints/ e as fontes de nucleo/ferram
 
 1. exemplo de base/lead-score.md (faturamento de R$ 500 mil a R$ 1,5 milhão, venda média de R$ 10 mil, 2 ou 3 vendedores, 200 leads, CRM em dia, dono, dinheiro na mesa de 4 vezes o custo mensal, tentativas "1 ou 2" e sobra "Alguns"), com a caixa marcada como vem: modo padrão (doctype), fontes carregadas de /quiz/fontes/, início do quiz ao abrir, campos de número vazios e valor médio obrigatório, caixa única marcada, um POST em /api/fim-quiz com total 96, faixa a, versão 2, lead score 3, os dois consentimentos iguais e a mesma sessão do início;
 2. eliminatório (faturamento "Menos de R$ 50 mil") com a sessão vinda da landing no endereço: faixa eliminatorio com a nota 81, o clique em "Tenho interesse" só depois do fim gravado, a nota do lado do lead score e "Agora não" uma vez só;
-3. corte mais restritivo: faixa c (nota 24) que passa no corte do Júnior vai para o relatório de não qualificado; com /api/evento fora do ar, nada trava nem avisa;
+3. (v18) faixa c (nota 24) que passa no corte do Júnior vai para a conversa gratuita, com qualificado e id_qualificado no pacote; com /api/evento fora do ar, nada trava nem avisa; e (3b) o eliminatório só pelo valor médio (R$ 4 mil) também vai para a conversa (até a v17, os dois iam para o relatório de não qualificado);
 4. caixa desmarcada: aviso, botão ligado, diagnóstico na tela e nada enviado (nem o fim nem o clique); sessão do endereço fora do formato trocada por uma nova;
 5. envio que falha (502): aviso sem detalhe técnico, diagnóstico na tela e "Tentar de novo" reenviando o mesmo pacote; no eliminatório, o clique feito durante a falha só sai depois do reenvio gravado;
 6. aberta direto do arquivo (file://): percorre tudo, até o relatório pela conversa gratuita, sem enviar nada;

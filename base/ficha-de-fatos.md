@@ -1,6 +1,6 @@
 ---
 id: ficha-de-fatos
-versao: 9
+versao: 10
 status: decidido
 aprovado_por:
   otavio: 2026-12-04
@@ -406,14 +406,17 @@ Aqui moram os fatos do Safra: preço, vagas, prazos, número de entregas, bônus
 ## Público e qualificação
 
 ### criterio-de-qualificacao
-- **Em conflito · bloqueado para entrega até a decisão.** Cinco versões:
+- **Valor:** lead qualificado é quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor. No quiz-01, é quem não marca "Menos de R$ 50 mil" em "Quanto a empresa fatura por mês, em média?" e não marca "Nenhum por enquanto" em "Quantos vendedores conduzem conversas de venda com clientes?" (a versão (e) abaixo, o corte do Júnior). O lead score (base/lead-score.md) continua calculado e gravado, mas não decide: a nota ordena a fila do SDR.
+- **Fonte:** decisão do Otávio, 04/12/2026 (#132; prompts/26-criterio-de-lead-qualificado.md); as respostas que contam, em prompts/26-criterio-de-lead-qualificado-resposta.md (itens 2 e 3).
+- **Status:** pendente-aprovacao (otavio: 2026-12-04; junior e euclides: pendente), porque o critério é dos três (conflito-16; #98). Vale como direção de trabalho e vai ao ar com a página do quiz v18, da publicação em diante; leads antigos não são recalculados.
+- **Histórico (até a #132), em conflito · bloqueado para entrega até a decisão.** Cinco versões:
   - (a) Faturamento de R$ 150 mil a R$ 1,5 milhão por mês; leads todo mês (cerca de 100 ou mais, a validar); duas ou mais pessoas vendendo, o dono incluído; histórico dos leads dos últimos 3 meses; venda consultiva acima de R$ 10 mil (Ficha do Serviço online, "Serve para quem" e "Em 30 segundos"; F2).
   - (b) Só quem já tem time de vendas (Júnior, F22, 28/10; CTX §4).
   - (c) Venda acima de R$ 5 mil e faturamento acima de R$ 100 mil por mês (landing: Hero A, "Para quem é", FAQ "Funciona no meu negócio?").
   - (d) Já tem leads, já tem time, vende acima de R$ 10 mil (landing: Hero B; One pager online, "Acima do título").
   - (e) No quiz, é qualificado quem não marca "Menos de R$ 50 mil" de faturamento e não marca "Nenhum por enquanto" em "Quantos vendedores fazem reunião de vendas com clientes?". O valor médio da venda é perguntado, mas não filtra (quiz, função `qualificado`).
-- **Status:** em conflito · bloqueado para entrega até a decisão (lacuna 12 do CTX; Doc Mestre online, decisão 9).
-- **Proposta de 08/11:** o lead score de base/lead-score.md (#98), pendente do Júnior e do Euclides. Até a aprovação, o campo segue em conflito.
+- **Status até a #132:** em conflito · bloqueado para entrega até a decisão (lacuna 12 do CTX; Doc Mestre online, decisão 9).
+- **Proposta de 08/11:** o lead score de base/lead-score.md (#98), pendente do Júnior e do Euclides. Até a #132, o campo seguia em conflito, e o quiz usava o mais restritivo dos dois cortes (14.2, #114).
 
 ### volume-minimo
 - **Valor:** cerca de 100 leads por mês.
