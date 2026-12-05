@@ -149,3 +149,69 @@ select case when pe.nome ilike 'TESTE%' and pg_catalog.lower(pe.email) like '%@t
    - O que foi feito: mantive a regra de sempre.
    - Recomendação: manter. É raro, e o SDR confirma por telefone.
    - Se decidir diferente: a função passa a escolher o último fim de quiz, e o cursor precisa de outro desenho.
+
+---
+
+# Parte 2 · depois das suas respostas (05/12/2026)
+
+Feito no mesmo branch, claude/sleepy-sagan-mgaosk, com as suas respostas guardadas como vieram em prompts/27-todos-os-leads-na-planilha-respostas-do-otavio.md. **Nada foi publicado, e nada mudou no banco, na planilha nem no ar.** Tudo o que é seu está num roteiro só: entregas/prototipo-funil-01/APLICAR-27.md, que substitui o APLICAR-26.
+
+## O que ficou pronto
+
+- **O aviso continua lá.** Antes de pedir para você colar qualquer coisa, conferi o Codigo.gs v7 contra a sua v6, função por função: o envio pela Evolution (instância soulstory-raiox), as propriedades (EVOLUTION_KEY e AVISO_NUMEROS), o limite de 5 avisos por rodada (mais que isso vira um resumo) e a pausa de 1,5 s são letra por letra os da v6. A chave continua só nas propriedades do script.
+- **Planilha v7:** entra todo lead que termina o quiz e aceitou o WhatsApp, qualificado ou não; a coluna U, "qualificado"; o aviso com "Qualificado: sim" ou "Qualificado: não" na primeira linha; e a função de uso único `atualizarPedido27`, que põe o cabeçalho, preenche o qualificado das linhas antigas pela aba respostas e traz de volta os que ficaram de fora desde 03/12, 9h40 de Brasília, com uma mensagem só, com o total. Teste da planilha: **85 de 85**, com quem já está na aba sem duplicar nem gerar aviso.
+- **Quiz v19, a conversa para todo mundo (opção b):** o qualificado vê o texto de hoje. Quem não se qualificou vê "Quer conversar com o meu time sobre o seu diagnóstico? É gratuito, e a gente olha com você por onde começar com o que você já tem." e, no "Sim, eu quero", "Fechou, [nome]. Alguém do meu time chama você no WhatsApp." Depois, o relatório de não qualificado vem só com o convite de WhatsApp. A conversa volta ao dataLayer como etapa 17. Teste do quiz: **984 de 984**.
+- **Ensaio de ponta a ponta v20: 385 de 385.** Os dois leads de teste do pedido passam pela conversa, respondem "Sim, eu quero" e entram na planilha com o aviso:
+  - a **TESTE Carla Ensaio** (faixa c, qualificada): "Qualificado: sim", "Lead score: 24 (faixa C)";
+  - o **TESTE Paulo Ensaio** (menos de R$ 50 mil, não qualificado): o aviso abaixo, como a Evolution de mentira recebeu.
+
+  ```
+  Qualificado: não
+  [TESTE] *Caiu um lead na planilha do SDR*
+
+  Lead score: 81 (faixa ELIMINATORIO)
+  Faturamento: Menos de R$ 50 mil
+  Ticket médio: R$ 10.000
+
+  https://planilha.teste.invalid/fila
+  ```
+
+  Nenhum aviso leva nome, e-mail, telefone, empresa ou a chave. Rodar de novo não repete linha nem aviso, nem com o cursor perdido.
+- **A base:** decisoes v19 e ficha-de-fatos v11 (#132 e #134 decididas por você); lacunas v11; lead-score v7 (a frase do "Sim" de quem não é qualificado; pergunta 5 abaixo).
+
+## O que você faz agora
+
+**Depois das 19h30**, a parte A do APLICAR-27, uma vez só: A1 (a migração 007 v2 e o conferir.sql v8, "23 de 23"), A2 (o Codigo.gs v7 e o `atualizarPedido27`) e A3 (as automações do Triad CRM). Depois, "A ok" no chat. A publicação (parte B) é minha, só depois disso, com a hora exata no log.md.
+
+## Perguntas para o Otávio (parte 2)
+
+1. **O que o SDR faz com quem não é qualificado** (pergunta 6 da parte 1, ainda sem resposta).
+   - O que foi feito: pelo caminho mais restritivo, com um ponto fechado pela sua opção b. Quem não é qualificado e diz "Sim" na conversa leu que alguém do time chama no WhatsApp, então o time chama. Para os outros, nada de marcar com o Júnior, e a fala é a de "Quem caiu nos eliminatórios" (roteiros-sdr.md). Está no lead-score v7.
+   - Recomendação: o SDR chama no WhatsApp, em até um dia útil, quem não é qualificado e disse "Sim". Os outros ficam na planilha sem contato ativo, até a gente ver quantos chegam.
+   - Se decidir diferente: mudam o lead-score e o roteiros-sdr.md. A fala do quiz só muda se o prazo ou o canal mudarem.
+2. **Quem refaz o quiz depois do corte** (pergunta 9 da parte 1, ainda sem resposta).
+   - O que foi feito: mantive a regra de sempre. Vale o primeiro fim de quiz, e a linha não muda depois (21.5).
+   - Recomendação: manter. É raro, e o SDR confirma por telefone.
+   - Se decidir diferente: a função do banco passa a escolher o último fim de quiz, e o cursor precisa de outro desenho.
+3. **A cascata na planilha-sdr.md** (funis/funil-01/planilha-sdr.md, v3, já marcada como desatualizada). Ela ainda diz que a fila tem 20 colunas, que só entram as faixas A e B e que a faixa C e os eliminatórios nunca entram.
+   - O que foi feito: nada no documento. Pela regra da cascata, proponho e só altero com o seu sim.
+   - Proposta, a v4:
+     - **Quem entra:** todo lead que termina o quiz e aceitou o WhatsApp, qualificado ou não, desde 03/12/2026, 12h40 UTC (#134).
+     - **Colunas:** a coluna 21, "qualificado" (sim, não, ou vazia nas linhas de antes de 18/11/2026). O lead_score_faixa passa a aceitar a, b, c e eliminatorio.
+     - **Aviso:** o aviso no WhatsApp por lead novo, com o qualificado na primeira linha.
+     - **Ordem da fila:** primeiro os qualificados, pela nota. Quem não é qualificado vai pela resposta da pergunta 1.
+     - **Status nutrição:** a nota do status "nutrição" deixa de dizer que eliminatórios e faixa C nunca entram.
+   - O mesmo vale para funil.md, roteiros-sdr.md, planta.md e a copy e o briefing do quiz, pela pendência "A cascata da #132 e da #134" do log.md.
+   - Se decidir diferente: nada muda no que vai ao ar. A planilha-sdr.md é a descrição, e o código já segue a #134.
+4. **O clique de quem diz "Sim" depois que a busca passou.** A planilha pega cada lead entre 1 e 6 minutos depois do fim do quiz (a margem de 1 minuto e o gatilho de 5 minutos) e escreve o clique_fim_quiz só nessa hora.
+   - O que foi feito: nada. Quem clica na conversa depois da busca fica com a coluna vazia, porque a linha não é reescrita. Para quem não é qualificado, é por essa coluna que o SDR saberia do "Sim".
+   - Recomendação: aceitar por enquanto. A maioria responde a conversa logo, e a C1 do APLICAR-27 mostra os cliques no banco. Se o vazio aparecer na prática, uma versão nova da planilha atualiza o clique das linhas dos últimos dias.
+   - Se decidir diferente: entra agora uma função na planilha e uma porta no banco, com teste e ensaio de novo, e a publicação de hoje atrasa.
+5. **A sua data no lead-score voltou para pendente.** A frase nova do lead-score v7 (o time chama no WhatsApp quem não é qualificado e disse "Sim") muda o sentido do documento. Pela regra de versionamento, a data de aprovação volta para pendente.
+   - O que foi feito: subi para a v7, com o Otávio pendente. O status continua pendente-aprovacao, pela #98.
+   - Recomendação: aprovar a frase. Ela só escreve a consequência da sua opção b.
+   - Se decidir diferente: a frase muda numa v8, e talvez a fala do "Sim" no quiz.
+6. **Os prints do quiz foram todos refeitos.** Os do repositório eram da v14, sem o convite de WhatsApp no fim do relatório.
+   - O que foi feito: guardei o conjunto que o teste da v19 tirou, com dois novos (a conversa de quem não se qualificou, antes e depois do "Sim"). A diferença de poucos pixels na altura vem das letras da máquina na nuvem.
+   - Recomendação: manter.
+   - Se decidir diferente: volto os prints antigos num commit, sem mexer na página.

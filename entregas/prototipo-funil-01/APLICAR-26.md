@@ -1,6 +1,6 @@
 ---
 id: prototipo-funil-01-aplicar-26
-versao: 1
+versao: 2
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -25,6 +25,8 @@ desatualizado: true
 ---
 
 # APLICAR-26 · o novo critério de lead qualificado, sem tirar o quiz do ar
+
+**Versão 2 (05/12/2026, pedido 27). Não use este roteiro.** O Otávio pediu para juntar os pedidos 26 e 27 numa publicação só, com um APLICAR único: entregas/prototipo-funil-01/APLICAR-27.md substitui este. Nada daqui foi aplicado; a migração 007 passou para a v2, o conferir.sql para a v8, o Codigo.gs para a v7 e a página do quiz para a v19. Este arquivo fica como registro do pedido 26, sem outra mudança.
 
 Roteiro para levar ao ar o pedido 26 (prompts/26-criterio-de-lead-qualificado.md): lead qualificado passa a ser quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor (decisão do Otávio de 04/12/2026, base/decisoes.md, #132, pendente do Júnior e do Euclides). O lead score continua calculado e gravado, só não decide.
 
