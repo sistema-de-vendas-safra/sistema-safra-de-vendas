@@ -1,6 +1,6 @@
 ---
 id: quiz-01-copy
-versao: 7
+versao: 8
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -10,13 +10,13 @@ depende_de:
   - id: quiz-01-briefing
     versao: 3
   - id: lead-score
-    versao: 3
+    versao: 9
   - id: ficha-de-fatos
-    versao: 4
+    versao: 11
   - id: lacunas
-    versao: 6
+    versao: 11
   - id: decisoes
-    versao: 14
+    versao: 21
   - id: tom-de-voz
     versao: 4
   - id: provas-e-conformidade
@@ -26,13 +26,15 @@ depende_de:
   - id: glossario
     versao: 4
   - id: funil-01
-    versao: 3
+    versao: 6
   - id: planta-do-banco
     versao: 4
 desatualizado: true
 ---
 
 # Copy · quiz-01
+
+**Versão 8 (05/12/2026, pedido 28).** A cascata da #132 e da #134, decisões do Otávio (prompts/28-cascata-nos-documentos-do-funil.md), sem mexer na página no ar: os finais (seção 10) deixam o {{BLOQUEADO: conflito-16}} e seguem o critério de qualificação da #132; entra a conversa de quem não se qualificou (10.1b), com os textos da opção b do Otávio, como estão na página v19; a nota do "Tenho interesse" (M27) fica uma só, a de hoje (pedido 26, pergunta 2). Nenhum texto novo: os textos que entram são os que já estão no ar. **Esta copy está atrás da página em outros pontos** (por exemplo, a pergunta da conversa do qualificado em 10.1 e o fim do relatório só com o convite do WhatsApp, desde a página v16); o texto no ar está em `quiz-01-pagina` e no README dela, versão por versão.
 
 **Versão 7 (25/11/2026, #126).** O Otávio aprovou os textos novos da v6: "Textos novos: aprovados, com uma exceção." (a exceção é da landing, o R$ 497 riscado, #126). Passam a aprovados pelo Otávio o "Sempre gratuita" (M6) e o relatório de quem não lembra (#125); continuam pendentes do Júnior e do Euclides, como o resto da copy. Os textos da v4 (a 5.2, #123) não estavam nessa lista e continuam a aprovar. Nenhum texto mudou.
 
@@ -46,7 +48,7 @@ desatualizado: true
 
 O texto do quiz-01, tela por tela e pergunta por pergunta, na ordem do roteiro do briefing (`quiz-01-briefing`, seção 4). Parte do texto do Júnior na cópia nova do quiz (fontes/quiz-01-repositorio-2026-11-08/mockups/quiz-diagnostico.html) e muda só onde a base manda. Cada mudança está na seção "Mudanças no texto do Júnior", no fim, e vai para o Júnior aprovar (pauta, item 29).
 
-**Status.** Rascunho, avisando que pode mudar. O quiz é do Júnior, e o caminho do fim depende do critério de qualificação e do funil-01, os dois pendentes do Júnior e do Euclides (#90, #98): por isso os três estão em aprovado_por. Nada aqui vai ao ar antes da decisão dos conflitos 16 a 18, da aprovação das mudanças pelo Júnior (pauta, item 29) e da política de privacidade (etapa 16). Revisão jurídica fica com a empresa que assina a política, fora do sistema (decisão do Otávio, 09/11/2026, 16.4; base/decisoes.md, #103).
+**Status.** Rascunho, avisando que pode mudar. O quiz é do Júnior, e o caminho do fim depende do critério de qualificação (#132, decidido pelo Otávio) e do funil-01, pendente do Júnior e do Euclides (#90): por isso os três estão em aprovado_por. Nada aqui vai ao ar antes da decisão dos conflitos 17 e 18 (o 16 foi resolvido pela #132), da aprovação das mudanças pelo Júnior (pauta, item 29) e da política de privacidade (etapa 16). Revisão jurídica fica com a empresa que assina a política, fora do sistema (decisão do Otávio, 09/11/2026, 16.4; base/decisoes.md, #103).
 
 **Exceção às regras de prova e conformidade (#110).** O quiz fica como está: a posição do aceite em relação ao pedido de contato não muda, e a promessa de percentual no fim do quiz não sai (M19 desfeita). É exceção às regras de `provas-e-conformidade`, decidida pelo Otávio (decisão do Otávio, 09/11/2026, 7.5; base/decisoes.md, #110). Mudou só a caixa de aceite (13.4, #104).
 
@@ -123,7 +125,7 @@ O texto do quiz-01, tela por tela e pergunta por pergunta, na ordem do roteiro d
 
 ### 4.2 Faturamento · pontua
 - **Pergunta:** "Quanto a empresa fatura por mês, em média?" (fica)
-- **Opções:** Menos de R$ 50 mil · R$ 50 mil a R$ 150 mil · R$ 150 mil a R$ 500 mil · R$ 500 mil a R$ 1,5 milhão · Mais de R$ 1,5 milhão (fica; são as faixas que o lead score pontua; "Menos de R$ 50 mil" é eliminatório nos dois lados do conflito-16)
+- **Opções:** Menos de R$ 50 mil · R$ 50 mil a R$ 150 mil · R$ 150 mil a R$ 500 mil · R$ 500 mil a R$ 1,5 milhão · Mais de R$ 1,5 milhão (fica; são as faixas que o lead score pontua; "Menos de R$ 50 mil" é eliminatório e fica fora do critério de qualificação, #132)
 
 ### 4.3 Vendedores · pontua
 - **Pergunta:** "Quantos vendedores conduzem conversas de venda com clientes?" (muda, M9)
@@ -139,7 +141,7 @@ O texto do quiz-01, tela por tela e pergunta por pergunta, na ordem do roteiro d
 ### 4.5 Valor médio da venda · pontua
 - **Pergunta:** "Qual o valor médio de uma venda?" (fica)
 - **Campo:** "R$", exemplo "15.000"; dica "Pode ser um valor aproximado." (fica). O campo começa vazio e é obrigatório: o "Continuar" só liga com um valor escrito (14.4, 14.5; #114). O exemplo é só a dica dentro do campo e nunca entra na nota.
-- O lead score lê o número: de R$ 5 mil a menos de R$ 10 mil, ou R$ 10 mil ou mais; abaixo de R$ 5 mil é eliminatório só no lado do lead score (conflito-16).
+- O lead score lê o número: de R$ 5 mil a menos de R$ 10 mil, ou R$ 10 mil ou mais; abaixo de R$ 5 mil marca a faixa eliminatorio no lead score, mas não tira do critério de qualificação (#132).
 
 ### 4.6 Origem dos leads
 - **Pergunta:** "De onde vêm os seus leads?" (fica)
@@ -285,15 +287,17 @@ No mockup, as três perguntas são as do agendamento. As das outras etapas estã
 
 ## 10. Finais
 
-O caminho de cada lead depende do critério de qualificação: **{{BLOQUEADO: conflito-16}}**. Os dois lados estão escritos, sem escolha (briefing, seção 4, "Finais"). Até a reunião, a página usa o mais restritivo dos dois (14.2, #114): é qualificado só quem passa nos dois cortes; o conflito-16 continua aberto:
+O caminho de cada lead segue o critério de qualificação (ficha-de-fatos#criterio-de-qualificacao; #132, decidida pelo Otávio em 04/12/2026), que a página aplica no fim. O lead score continua calculado, só não decide. Até a página v17, valia o mais restritivo dos dois cortes (14.2, #114), e o final ficava bloqueado pelo conflito-16, resolvido pela #132.
 
-| Final | Lado do Júnior (CLAUDE.md do quiz) | Lado do lead score (#98) |
-|---|---|---|
-| 10.1 Qualificado com etapa abaixo da meta | Fatura a partir de R$ 50 mil e tem pelo menos 1 vendedor | Faixas A e B |
-| 10.2 Funil saudável | Quatro etapas na meta, qualificado ou não | Idem; o qualificado pela nota |
-| 10.3 Não qualificado | Menos de R$ 50 mil ou nenhum vendedor | Eliminatórios e faixa C |
+| Final | Quem |
+|---|---|
+| 10.1 Qualificado | Pelo critério de qualificação (#132), com etapa abaixo da meta ou com o funil saudável |
+| 10.1b Não qualificado | Fora do critério de qualificação (#132) |
+| 10.2 e 10.3 Relatório | Todos, depois da conversa: o de qualificado ou o de não qualificado, com etapa fraca ou funil saudável |
 
-A faixa nunca aparece para o lead. Nenhum texto promete prazo de ligação (pergunta 13.7).
+**Desde a #134** (decisão do Otávio, 05/12/2026; página v19), todo mundo que termina as respostas vê a conversa gratuita, qualificado ou não, e depois o relatório, que termina só com o convite do WhatsApp. Quem não é qualificado entra na planilha do SDR, e o time conversa com ele pelo WhatsApp (decisão do Otávio, 05/12/2026; `funil-01-roteiros-sdr`, "Quem não é qualificado").
+
+A faixa nunca aparece para o lead. Nenhum texto promete prazo de ligação a quem não é qualificado (pergunta 13.7).
 
 ### 10.1 Qualificado · oferta do plano de 90 dias (na conversa)
 
@@ -319,6 +323,15 @@ A faixa nunca aparece para o lead. Nenhum texto promete prazo de ligação (perg
 - **Rótulo:** "Mensagem pronta" · **Mensagem:** "Envie o meu plano de ação." · **Botão:** "Mandar no WhatsApp". Número: {{a definir: numero do WhatsApp}}.
 
 **Notas.** A fala 2 fica como o Júnior escreveu, com o percentual "em até X%" e o "resgatar parte desse dinheiro": o Otávio decidiu manter o quiz como está, como exceção às regras de prova e conformidade (decisão do Otávio, 09/11/2026, 7.5; base/decisoes.md, #110). A regra geral continua valendo para as outras peças (#39; `provas-e-conformidade`; `tom-de-voz`). A página de hoje (`quiz-01-pagina` v2) ainda está sem o percentual; a volta dele é pergunta desta etapa (etapa 34). A fala 3 do mockup dizia o valor e a gratuidade copiados; agora vêm da ficha. A ficha registra esse valor como o da Análise, e o próprio campo anota que o quiz já o dizia do plano (ficha-de-fatos#analise-valor, "Histórico"); se o plano é a Análise não está decidido (conflito-10; pergunta 13.3). "Em breve" saiu: a cobrança começa depois das análises de ficha-de-fatos#analises-gratuitas, não numa data (`tom-de-voz`, prazo ou data só se real). O vídeo é de "alguém do time", não uma pessoa nomeada.
+
+### 10.1b Não qualificado · a conversa gratuita (#134, opção b; no ar desde a página v19)
+
+Os textos são os da opção b do Otávio (resposta ao pedido 27, 05/12/2026), como estão na página.
+
+- **Pergunta:** "Quer conversar com o meu time sobre o seu diagnóstico? É gratuito, e a gente olha com você por onde começar com o que você já tem."
+- **Opções:** "Sim, eu quero" · "Agora não"
+- **Depois do "Sim, eu quero":** "Fechou, [nome]. Alguém do meu time chama você no WhatsApp." (sem prazo)
+- **Depois:** o botão "Ver meu diagnóstico" abre o relatório de não qualificado.
 
 ### 10.2 e 10.3 · Relatório
 
@@ -407,18 +420,17 @@ Quem respondeu "Não" em "Lembra dos números?" vê o funil pelas metas do méto
 
 O mesmo bloco serve ao qualificado com etapa fraca, se ele vir o relatório (pergunta 13.9), com o título "Quer resolver isso junto com a nossa equipe?" e "por onde começar" no lugar de "onde investir primeiro" (muda, M25).
 
-**Chamada · não qualificado (10.3) · {{BLOQUEADO: conflito-16}}**
+**Chamada · não qualificado (10.3)**
 - "próximo passo" · "Quer conversar sobre esse diagnóstico?" (fica)
 - "Clique se você tem interesse que alguém da nossa equipe chame você para falar mais sobre esse assunto." (fica; é texto decidido pelo Júnior, MANUAL, M1)
 - **Botão:** "Tenho interesse →" (fica) · "Agora não" (fica)
-- **Nota de "Tenho interesse", lado do Júnior:** "Anotado. Alguém da nossa equipe vai chamar você no WhatsApp." (muda, M27)
-- **Nota de "Tenho interesse", lado do lead score:** [PENDENTE: 13.7] "Anotado. Seu interesse fica registrado com o seu diagnóstico." (novo, M27)
+- **Nota de "Tenho interesse":** "Anotado. Seu interesse fica registrado com o seu diagnóstico." (novo, M27; uma nota só desde a página v18, pedido 26, pergunta 2)
 
 **Ações e rodapé**
 - "Compartilhar" · "Baixar PDF" (fica; na versão final, link para sócio ou gestor e PDF)
 - **Rodapé:** {{BLOQUEADO: ficha-de-fatos#nome-agencia}} · "Metas usadas: {{ficha-de-fatos#metas-por-etapa}}. Cada etapa é medida contra a anterior." (muda, M28)
 
-**Notas.** Com a 18.4 (#114), o clique da pessoa no fim do quiz fica registrado para quem liga saber (banco, garçom e página nas etapas 32 a 34); por isso ficam o "Seu interesse fica registrado" da nota do lado do lead score e o "Horário reservado" da escolha de dia e horário, que continua oculta (13.5). Os números de meta nas frases ("pelo menos 5", "1 a cada 4", "1 a cada 5", "Metade dos leads") vêm de ficha-de-fatos#metas-por-etapa e mudam com o campo. A escolha de dia e horário no relatório faz o próprio lead marcar a conversa; o registro diz que quem agenda é o SDR (#67; ficha-de-fatos#quem-agenda; `funil-01`, passo 3): por isso fica oculta (pergunta 13.5). Do lado do lead score, o não qualificado vai para a nutrição, fora da fila do SDR, e a nota do Júnior promete uma ligação: os dois estão escritos e o final está bloqueado.
+**Notas.** Com a 18.4 (#114), o clique da pessoa no fim do quiz fica registrado para quem liga saber (banco, garçom e página nas etapas 32 a 34); por isso ficam o "Seu interesse fica registrado" da nota do lado do lead score e o "Horário reservado" da escolha de dia e horário, que continua oculta (13.5). Os números de meta nas frases ("pelo menos 5", "1 a cada 4", "1 a cada 5", "Metade dos leads") vêm de ficha-de-fatos#metas-por-etapa e mudam com o campo. A escolha de dia e horário no relatório faz o próprio lead marcar a conversa; o registro diz que quem agenda é o SDR (#67; ficha-de-fatos#quem-agenda; `funil-01`, passo 3): por isso fica oculta (pergunta 13.5). Desde a #132, o final segue o critério do Júnior, e a nota do "Tenho interesse" é uma só, a que não promete ligação (pedido 26, pergunta 2). Desde a #134, o relatório vem depois da conversa e termina só com o convite do WhatsApp; as chamadas acima, com "Quero marcar uma conversa" e "Tenho interesse", só aparecem pelo painel "Telas", escondido no ar (#130).
 
 ---
 
@@ -473,7 +485,7 @@ Toda alteração feita no texto do mockup (fontes/quiz-01-repositorio-2026-11-08
 | M24 | Relatório, leitura de agendamento, comparecimento e fechamento | Frases e causas com "reunião" ("marcam reunião", "reuniões marcadas", "a reunião perde prioridade", "o que a pessoa leva da reunião", "reuniões", "reunião que termina sem próximo passo", "Toda reunião termina...", "roteiro único de reunião") | As mesmas frases com "conversa de venda" ou "conversa" | "Reunião" queimada (13.1) |
 | M25 | Relatório, chamada do qualificado | "Quer crescer junto com a equipe da Triad?" · "Quer resolver isso junto com a equipe da Triad?" | "Quer crescer junto com a nossa equipe?" · "Quer resolver isso junto com a nossa equipe?" | Nome da agência em conflito (conflito-07) |
 | M26 | Relatório, chamada do qualificado | "Agendar conversa", com escolha de dia e horário ("Escolha o dia", "Escolha o horário (Brasília)", "Confirmar horário", "Horário reservado: [dia], às [hora]. A confirmação chega no seu WhatsApp.") | "Quero marcar uma conversa", com a nota "Anotado. Alguém da nossa equipe chama você no WhatsApp para marcar o horário."; escolha de dia e horário oculta | Quem agenda é o SDR (#67; ficha-de-fatos#quem-agenda; `funil-01`) (13.5) |
-| M27 | Relatório, nota do "Tenho interesse" | "Anotado. Alguém da equipe da Triad vai chamar você no WhatsApp." | Lado do Júnior: "Anotado. Alguém da nossa equipe vai chamar você no WhatsApp."; lado do lead score: "Anotado. Seu interesse fica registrado com o seu diagnóstico." | Nome da agência em conflito; no lead score o não qualificado vai para a nutrição, fora da fila do SDR (conflito-16) (13.7) |
+| M27 | Relatório, nota do "Tenho interesse" | "Anotado. Alguém da equipe da Triad vai chamar você no WhatsApp." | "Anotado. Seu interesse fica registrado com o seu diagnóstico." | Nome da agência em conflito; a nota não promete ligação (13.7). Até a v7 desta copy, havia duas notas, uma por lado do conflito-16; desde a #132, uma só (pedido 26, pergunta 2) |
 | M28 | Relatório, rodapé | "Triad" · "Metas usadas: [as quatro metas de ficha-de-fatos#metas-por-etapa, escritas uma a uma]. ..." | {{BLOQUEADO: ficha-de-fatos#nome-agencia}} · "Metas usadas: {{ficha-de-fatos#metas-por-etapa}}. ..." | Nome da agência em conflito; metas pela ficha |
 | M29 | Gráfico de colunas do funil (capa, folha de exemplo da abertura, painel) e resposta dos cinco números no histórico da conversa | Coluna "Reuniões"; resposta "... · 56 reuniões · ..." | Coluna "Conversas"; resposta "... · [n] conversas · ..." | "Reunião" queimada (13.1); as outras colunas e rótulos ficam |
 | M30 | Marca de vazio (funil e gráfico do painel, campos dos cinco números, ficha, quadros sem item) e faixa de faturamento da folha de exemplo | um travessão como marca de vazio; "R$ 150", traço curto, "500 mil/mês" | "·" como marca de vazio; "R$ 150 a 500 mil por mês" | Travessão proibido em qualquer texto (regra 5); o sinal de vazio é escolha provisória, o Júnior pode trocar por outro que não seja travessão |
@@ -482,7 +494,8 @@ Toda alteração feita no texto do mockup (fontes/quiz-01-repositorio-2026-11-08
 
 - fontes/quiz-01-repositorio-2026-11-08/mockups/quiz-diagnostico.html (texto e roteiro), CLAUDE.md, LEIA PRIMEIRO.md, MANUAL DO DIAGNÓSTICO (RASCUNHO).md, REA - FULL STACK MARKETING.md (só leitura).
 - entregas/quizzes/quiz-01/briefing.md (v2).
-- base/lead-score.md (v3), base/ficha-de-fatos.md (v4), base/lacunas.md (v6), base/decisoes.md (v5; #103 a #114), base/tom-de-voz.md (v4), base/provas-e-conformidade.md (v4), base/persona.md (v4), GLOSSARY.md (v4), funis/funil-01/funil.md (v3), dados/planta/planta.md (v4).
+- entregas/quizzes/quiz-01/pagina/index.html (`quiz-01-pagina` v19): os textos da conversa de quem não se qualificou (10.1b). prompts/26-criterio-de-lead-qualificado.md, prompts/27-todos-os-leads-na-planilha.md e prompts/28-cascata-nos-documentos-do-funil.md.
+- base/lead-score.md (v9), base/ficha-de-fatos.md (v11), base/lacunas.md (v11), base/decisoes.md (v21; #103 a #114, #132 e #134), base/tom-de-voz.md (v4), base/provas-e-conformidade.md (v4), base/persona.md (v4), GLOSSARY.md (v4), funis/funil-01/funil.md (v6), dados/planta/planta.md (v4).
 - Formato: entregas/landings/landing-page-01/copy.md (v3).
 - Skill: junior-neves-voice. Onde chocou com a base, valeu a base (9.4).
 - Perguntas: prompts/05-fila-perguntas.md (9.3, 9.4, 9.6) e prompts/07-fila-perguntas.md (13.1 a 13.12); respostas do Otávio de 09/11/2026 (prompts/11-decisoes-de-09-11.md; prompts/11-respostas.md); prompts/11-fila-perguntas.md (30.3, 30.9 e as da etapa 31).
