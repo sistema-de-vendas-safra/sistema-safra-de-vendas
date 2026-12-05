@@ -16,12 +16,10 @@
  *     versao: 1
  *   - id: banco-migracao-003
  *     versao: 1
- *   - id: banco-migracao-007
- *     versao: 1
  *   - id: regra-seguranca
  *     versao: 3
  *   - id: decisoes
- *     versao: 17
+ *     versao: 11
  * desatualizado: true
  * ---
  *
@@ -47,22 +45,26 @@
  *                       privada (GET /api/planilha/leads-novos) e acrescenta linhas no fim das duas
  *                       abas, a mesma pessoa nas duas, na mesma rodada
  *   desligar()          apaga o gatilho; não mexe nas abas nem nas propriedades
+ *   testarAvisoWhatsapp()  rodar à mão: manda um aviso de exemplo para os números de AVISO_NUMEROS
  *
  * Propriedades do script (Configurações do projeto, Propriedades do script), nunca no código:
  *   GARCOM_URL          endereço do protótipo, com https:// e sem barra no fim
  *   CHAVE_PLANILHA      a mesma do segredo CHAVE_PLANILHA do Worker (pelo menos 32 caracteres)
  * O script guarda sozinho o cursor em CURSOR_GRAVADO_EM e CURSOR_ID_PESSOA (pergunta 24.3).
+ * v6, aviso no WhatsApp (opcionais; sem elas, a busca segue igual e o aviso não sai):
+ *   EVOLUTION_KEY       a mesma chave da Evolution API do script do Raio-X da Soulstory
+ *   AVISO_NUMEROS       números da equipe, separados por vírgula (Brasil com DDD; fora do Brasil
+ *                       com + e o código do país, por exemplo +1 407 000 0000)
  *
  * Nada de dado pessoal no registro: só contagens e códigos.
  * A volta do status para o banco não existe ainda (não há porta para isso): não está aqui.
  *
- * Versão 6 (04/12/2026, pedido 26; decisão do Otávio #132): entra na fila quem o quiz marcou como
- * qualificado (o campo qualificado do fim do quiz), e não mais só as faixas a e b. Quem veio de um
- * fim de quiz sem o campo (os de antes de 18/11/2026) continua entrando pelas faixas a e b, como
- * antes: nenhum lead antigo é recalculado. É a mesma regra da função leads_para_planilha v6
- * (migração 007), conferida de novo aqui como defesa. Nada mais mudou: as colunas, as abas e o
- * cursor são os mesmos. O contador fora_da_faixa (e o "fora da faixa" do registro) passa a contar
- * quem fica fora por essa regra.
+ * Versão 6 (03/12/2026, pedido do Otávio): a cada lead novo na aba fila, a equipe recebe uma
+ * mensagem no WhatsApp, pelo mesmo número do script do Raio-X (Evolution API, instância
+ * soulstory-raiox), com a nota do lead score, a faixa, o faturamento, o ticket médio, o anúncio de
+ * origem e o link da planilha. Sem nome, telefone ou e-mail: o dado pessoal fica só na planilha
+ * (regra 4). O aviso sai depois de as linhas estarem gravadas e fora da trava; se falhar, a busca
+ * não falha. Rodada com mais de 5 leads novos manda uma mensagem só, com a contagem.
  *
  * Versão 5 (18/11/2026, pedido do Otávio): só o aviso do topo, pela exceção da regra 4 (#114). O
  * código não mudou; colar de novo no Apps Script é opcional (o que roda lá é igual).
@@ -277,6 +279,8 @@ function desligar() {
 // Falha vira erro (sem dado pessoal), para o Google mandar o aviso de falha do gatilho por e-mail.
 function buscarLeadsNovos() {
   var resultado = buscar_();
+  // v6: o aviso sai fora da trava e antes do erro, para os leads gravados antes de uma falha
+  avisarLeadsNovos_(resultado.novos);
   if (resultado.situacao !== 'ok' && resultado.situacao !== 'ocupado') {
     throw new Error('Planilha do SDR: ' + MENSAGENS[resultado.situacao] +
       ' (acrescentadas antes do erro: ' + resultado.acrescentadas + ')');
@@ -286,7 +290,7 @@ function buscarLeadsNovos() {
 
 function buscar_() {
   // acrescentadas: linhas novas na fila; respostas_acrescentadas: na aba respostas
-  var resultado = { situacao: 'ok', acrescentadas: 0, respostas_acrescentadas: 0, repetidas: 0, fora_da_faixa: 0, voltas: 0, codigo: null, pode_ter_mais: false };
+  var resultado = { situacao: 'ok', acrescentadas: 0, respostas_acrescentadas: 0, repetidas: 0, fora_da_faixa: 0, voltas: 0, codigo: null, pode_ter_mais: false, novos: [] };
 
   var trava = LockService.getScriptLock();
   if (!trava.tryLock(10000)) {
@@ -337,12 +341,14 @@ function buscar_() {
 
       var linhas = [];
       var linhasRespostas = [];
+      var novosDaPagina = [];   // v6: o resumo de quem entra na fila, para o aviso
       for (var i = 0; i < pagina.leads.length; i++) {
         var lead = pagina.leads[i];
         if (presentes[lead.id_pessoa] && presentesRespostas[lead.id_pessoa]) { resultado.repetidas++; continue; }
-        if (!entraNaFila_(lead)) { resultado.fora_da_faixa++; continue; }
+        if (lead.lead_score_faixa !== 'a' && lead.lead_score_faixa !== 'b') { resultado.fora_da_faixa++; continue; }
         if (!presentes[lead.id_pessoa]) {
           linhas.push(linhaDoLead_(lead));
+          novosDaPagina.push(resumoDoLead_(lead));
           presentes[lead.id_pessoa] = true;
         }
         if (!presentesRespostas[lead.id_pessoa]) {
@@ -351,7 +357,10 @@ function buscar_() {
         }
       }
 
-      if (linhas.length) acrescentarLinhas_(aba, linhas);
+      if (linhas.length) {
+        acrescentarLinhas_(aba, linhas);
+        resultado.novos = resultado.novos.concat(novosDaPagina);   // só depois de gravadas
+      }
       if (linhasRespostas.length) acrescentarLinhasRespostas_(abaRespostas, linhasRespostas);
       if (linhas.length || linhasRespostas.length) {
         SpreadsheetApp.flush();
@@ -436,16 +445,6 @@ function respostaConfere_(corpo) {
   return !!c && typeof c === 'object' &&
     typeof c.depois_de_gravado_em === 'string' && c.depois_de_gravado_em !== '' &&
     typeof c.depois_de_id_pessoa === 'string' && c.depois_de_id_pessoa !== '';
-}
-
-
-// ··· Quem entra na fila (v6) ···
-// v6 (#132): quem entra na fila. O qualificado do fim do quiz decide; sem o campo (fim de quiz de
-// antes de 18/11/2026), as faixas a e b, como até a v5. A mesma regra de leads_para_planilha v6.
-function entraNaFila_(lead) {
-  if (lead.qualificado === true) return true;
-  if (lead.qualificado === false) return false;
-  return lead.lead_score_faixa === 'a' || lead.lead_score_faixa === 'b';
 }
 
 
@@ -610,7 +609,7 @@ function simOuNao_(v) {
   return '';
 }
 
-// respostas_a_confirmar vem como objeto (faixa b; desde a migração 007, também c e eliminatorio) ou vazio (faixa a): "chave: valor; chave: valor".
+// respostas_a_confirmar vem como objeto (faixa b) ou vazio (faixa a): "chave: valor; chave: valor".
 function respostasEmTexto_(v) {
   if (vazio_(v)) return '';
   if (typeof v !== 'object') return String(v);
@@ -741,4 +740,131 @@ function lerCursor_(propriedades) {
   var idPessoa = propriedades.getProperty(PROP_CURSOR_ID_PESSOA);
   if (!gravadoEm || !idPessoa) return null;   // primeira vez (ou cursor pela metade: começa do início)
   return { depois_de_gravado_em: gravadoEm, depois_de_id_pessoa: idPessoa };
+}
+
+// ··· Aviso no WhatsApp (v6) ···
+// A cada lead novo na aba fila, a equipe recebe uma mensagem com a nota, o faturamento e o ticket
+// médio, pelo mesmo número do script do Raio-X. Sem nome, telefone ou e-mail: o dado pessoal fica
+// só na planilha (regra 4). Nada disso vai para o registro, que segue só com contagens e códigos.
+var AVISO_EVOLUTION_URL = 'https://wa.soulstory.com.br';
+var AVISO_INSTANCIA = 'soulstory-raiox';
+var PROP_AVISO_CHAVE = 'EVOLUTION_KEY';
+var PROP_AVISO_NUMEROS = 'AVISO_NUMEROS';
+var AVISO_MAXIMO_INDIVIDUAL = 5;   // acima disso, uma mensagem só, com a contagem
+var AVISO_PAUSA_MS = 1500;         // entre um envio e outro
+
+// O que o aviso precisa de cada lead, tirado na hora em que a linha entra na fila.
+function resumoDoLead_(lead) {
+  var r = lead.respostas;
+  if (!r || typeof r !== 'object' || Array.isArray(r)) r = {};
+  return {
+    teste: /^TESTE/i.test(String(lead.nome || '').trim()),
+    faixa: lead.lead_score_faixa,
+    nota: lead.lead_score_nota,
+    faturamento: r['faturamento'],
+    ticket: r['valor-medio'],
+    anuncio: lead.utm_content
+  };
+}
+
+// Nunca derruba a busca: qualquer falha fica só no registro, sem dado de pessoa.
+function avisarLeadsNovos_(novos) {
+  if (!novos || !novos.length) return;
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var chave = props.getProperty(PROP_AVISO_CHAVE);
+    var numeros = numerosDoAviso_(props.getProperty(PROP_AVISO_NUMEROS));
+    if (!chave || !numeros.length) {
+      registrar_('aviso: sem EVOLUTION_KEY ou AVISO_NUMEROS; ' + novos.length + ' lead(s) sem aviso');
+      return;
+    }
+    var link = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+    var textos = [];
+    if (novos.length > AVISO_MAXIMO_INDIVIDUAL) {
+      textos.push('*' + novos.length + ' leads novos na planilha do SDR*\n\n' + link);
+    } else {
+      for (var i = 0; i < novos.length; i++) textos.push(textoDoAviso_(novos[i], link));
+    }
+    var enviados = 0, falhas = 0;
+    for (var t = 0; t < textos.length; t++) {
+      for (var n = 0; n < numeros.length; n++) {
+        if (enviarWhatsapp_(chave, numeros[n], textos[t])) enviados++; else falhas++;
+        Utilities.sleep(AVISO_PAUSA_MS);
+      }
+    }
+    registrar_('aviso: ' + enviados + ' envio(s), ' + falhas + ' falha(s)');
+  } catch (e) {
+    registrar_('aviso: erro inesperado');
+  }
+}
+
+function textoDoAviso_(l, link) {
+  var nota = (typeof l.nota === 'number' && isFinite(l.nota)) ? String(l.nota) : 'sem nota';
+  var faixa = l.faixa ? ' (faixa ' + String(l.faixa).toUpperCase() + ')' : '';
+  var linhas = [
+    (l.teste ? '[TESTE] ' : '') + '*Caiu um lead na planilha do SDR*',
+    '',
+    'Lead score: ' + nota + faixa,
+    'Faturamento: ' + valorDoAviso_(l.faturamento),
+    'Ticket médio: ' + ticketDoAviso_(l.ticket)
+  ];
+  if (!vazio_(l.anuncio)) linhas.push('Anúncio: ' + String(l.anuncio));
+  linhas.push('', link);
+  return linhas.join('\n');
+}
+
+function valorDoAviso_(v) {
+  var texto = textoDaResposta_(v, ', ').trim();
+  return texto === '' ? 'não informado' : texto;
+}
+
+// O valor médio vem como "R$ 15.000" (texto da página) ou como número.
+function ticketDoAviso_(v) {
+  if (typeof v === 'number' && isFinite(v)) {
+    return 'R$ ' + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  return valorDoAviso_(v);
+}
+
+// "11 99999-0000, +1 407 000 0000" vira ["5511999990000", "14070000000"].
+// Sem +, número de 10 ou 11 dígitos ganha o 55 do Brasil.
+function numerosDoAviso_(valor) {
+  var lista = [];
+  var partes = String(valor || '').split(',');
+  for (var i = 0; i < partes.length; i++) {
+    var bruto = partes[i].trim();
+    var so = bruto.replace(/\D/g, '');
+    if (!so) continue;
+    if (bruto.charAt(0) !== '+' && (so.length === 10 || so.length === 11)) so = '55' + so;
+    if (so.length < 11 || so.length > 15) continue;
+    if (lista.indexOf(so) < 0) lista.push(so);
+  }
+  return lista;
+}
+
+function enviarWhatsapp_(chave, numero, texto) {
+  try {
+    var resposta = UrlFetchApp.fetch(AVISO_EVOLUTION_URL + '/message/sendText/' + AVISO_INSTANCIA, {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { 'apikey': chave },
+      payload: JSON.stringify({ number: numero, text: texto }),
+      muteHttpExceptions: true
+    });
+    var codigo = resposta.getResponseCode();
+    if (codigo >= 200 && codigo < 300) return true;
+    registrar_('aviso: a Evolution respondeu ' + codigo);
+    return false;
+  } catch (e) {
+    registrar_('aviso: erro de rede com a Evolution');
+    return false;
+  }
+}
+
+// Rodar à mão: manda um aviso de exemplo para os números de AVISO_NUMEROS. Não mexe na planilha.
+function testarAvisoWhatsapp() {
+  avisarLeadsNovos_([{
+    teste: true, faixa: 'a', nota: 96,
+    faturamento: 'exemplo de faixa de faturamento', ticket: 'R$ 15.000', anuncio: 'c01-v4'
+  }]);
 }
