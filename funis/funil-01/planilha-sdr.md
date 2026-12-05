@@ -1,6 +1,6 @@
 ---
 id: funil-01-planilha-sdr
-versao: 3
+versao: 4
 status: pendente-aprovacao
 aprovado_por:
   otavio: pendente
@@ -10,17 +10,17 @@ depende_de:
   - id: funil-01
     versao: 3
   - id: lead-score
-    versao: 3
+    versao: 8
   - id: planta-do-banco
     versao: 4
   - id: metodo
     versao: 4
   - id: ficha-de-fatos
-    versao: 4
+    versao: 11
   - id: decisoes
-    versao: 5
+    versao: 20
   - id: lacunas
-    versao: 6
+    versao: 11
   - id: provas-e-conformidade
     versao: 4
   - id: regra-seguranca
@@ -30,7 +30,7 @@ depende_de:
   - id: quiz-01-copy
     versao: 2
   - id: quiz-01-pagina
-    versao: 8
+    versao: 19
 desatualizado: true
 ---
 
@@ -40,9 +40,11 @@ O desenho da planilha de quem liga para os leads do funil-01: as colunas, o que 
 
 **Status.** Pendente de aprovação. Serve ao funil-01, pendente do Júnior e do Euclides (#90), e usa o lead score, também pendente (#98). Segue a mesma aprovação do funil-01: o Otávio aprovou em 09/11/2026, e o Júnior e o Euclides aprovam junto com o item 1 da pauta (decisão do Otávio, 09/11/2026, 5.1 com 15.1; base/decisoes.md, #111). Enquanto isso, só serve como rascunho, avisando que pode mudar (nucleo/regras/versionamento.md).
 
+**Versão 4 (05/12/2026).** A cascata da #132 e da #134 (decisões do Otávio de 04 e 05/12/2026), pela proposta da resposta do pedido 27, parte 2 (pergunta 3), aprovada pelo Otávio ("planilha-sdr.md: pode atualizar com a sua proposta", 05/12/2026), com a ordem da resposta dele à pergunta 1 ("O SDR chama todos os leads da planilha, começando pelos qualificados."). Muda: quem entra (todo lead que termina o quiz e aceitou o WhatsApp, qualificado ou não, desde 03/12/2026, 12h40 UTC); a coluna 21, "qualificado"; o lead_score_faixa com as quatro faixas; o aviso no WhatsApp; a ordem da fila; a nota do estado nutrição. O resto não mudou. A data do Otávio continua pendente pelo que já esperava a aprovação dele desde a v3 (os nomes das colunas da aba respostas); o que a v4 muda é o que ele aprovou.
+
 **Versão 3 (15/11/2026).** Só a aba nova **respostas**, a segunda da planilha, com as respostas completas do quiz (ver "Aba respostas", abaixo), pelo pedido do Otávio de 15/11/2026: "A planilha deve ter duas abas, a primeira resumida, como é a \"fila\" hoje e outra aba com as respostas completas." Quem entra na aba respostas são os mesmos da fila (resposta do Otávio na mesma conversa). A fila, as colunas dela, a lista fechada, a ordem e a volta para o banco não mudaram. Como é mudança de sentido, a data do Otávio voltou para pendente até ele aprovar os nomes das colunas (nucleo/regras/versionamento.md, "Forma e sentido"); o pedido é dele (log.md, entrada de 15/11/2026, pergunta 1).
 
-**Continua desatualizado.** A versão 2 aplica as decisões de 09/11/2026, mas se apoia em `quiz-01-copy`, que continua marcado por cadeia (a pauta e a página do quiz, atualizadas nas etapas 34 e seguintes); pela regra de versionamento, só sai da marca quando nenhuma base estiver marcada (11.1; #114).
+**Continua desatualizado.** A versão 2 aplica as decisões de 09/11/2026 e a versão 4, a #132 e a #134, mas o documento se apoia em `funil-01` e em `quiz-01-copy`, que continua marcado por cadeia (a pauta e a página do quiz, atualizadas nas etapas 34 e seguintes); pela regra de versionamento, só sai da marca quando nenhuma base estiver marcada (11.1; #114).
 
 **Destino dos contatos em conflito · bloqueado para entrega até a decisão** (conflito-17). Ver "Onde a planilha mora", abaixo.
 
@@ -57,7 +59,7 @@ O desenho da planilha de quem liga para os leads do funil-01: as colunas, o que 
 | Lado | O que diz | Fonte |
 |---|---|---|
 | 1 · Triad CRM | Os contatos do quiz vão para uma conta nova do Triad CRM, só da agência, com a origem marcada; automação no CRM depois | CLAUDE.md do quiz (fontes/quiz-01-repositorio-2026-11-08/); conflito-17 |
-| 2 · Banco e planilha (#90) | O quiz grava no banco pelo garçom; a planilha recebe as faixas A e B e devolve o status ao banco | #90 (pendente do Júnior e do Euclides); `funil-01`, "Caminho do dado"; `planta-do-banco` |
+| 2 · Banco e planilha (#90) | O quiz grava no banco pelo garçom; a planilha recebe os leads (as faixas A e B, pela #90; desde a #134, todos, qualificados ou não) e devolve o status ao banco | #90 (pendente do Júnior e do Euclides); #134; `funil-01`, "Caminho do dado"; `planta-do-banco` |
 
 Este documento descreve o lado 2, porque é o que a base tem desenhado. Se o lado 1 vencer, a lista fechada de status e as colunas continuam valendo como especificação do que o CRM precisa guardar, e a seção "O que volta para o banco" muda inteira (15.2).
 
@@ -78,9 +80,9 @@ Uma linha por lead da fila. "Banco" quer dizer que o valor vem do banco pela por
 | empresa | Nome da empresa | Banco | Não | Sim, junto com o contato |
 | consentimento_whatsapp | Se aceitou a caixa de aceite única (sim ou não); com a caixa única, sempre igual a consentimento_email (#104) | Banco | Não | Sim |
 | consentimento_email | Se aceitou a caixa de aceite única (sim ou não) (#104) | Banco | Não | Sim |
-| lead_score_faixa | a ou b (`lead-score`, "Faixas"); a planilha não recebe c nem eliminatorio | Banco | Não | Sim, ligada à pessoa |
+| lead_score_faixa | a, b, c ou eliminatorio (`lead-score`, "Faixas" e "Eliminatórios"). Até a #134, a planilha recebia só a e b | Banco | Não | Sim, ligada à pessoa |
 | lead_score_nota | A nota de 0 a 100 | Banco | Não | Sim, ligada à pessoa |
-| respostas_a_confirmar | As respostas que o SDR confirma na faixa B: valor da venda, time e histórico (`lead-score`, "Faixas"). O histórico são as respostas de leads por mês e de CRM do quiz (15.4; #114); as duas entram na função da planilha na etapa 32 | Banco | Não | Sim |
+| respostas_a_confirmar | As respostas que o SDR confirma nas faixas B, C e eliminatorio (até a #134, só na B): valor da venda, time e histórico (`lead-score`, "Faixas"). O histórico são as respostas de leads por mês e de CRM do quiz (15.4; #114); as duas entram na função da planilha na etapa 32 | Banco | Não | Sim |
 | entrou_em | Data e hora em que o banco recebeu o fim do quiz, para contar o prazo da faixa (15.3; #114; `planta-do-banco`, "O que sai do banco") | Banco | Não | Não sozinho; ligado à pessoa, sim |
 | tentativas_feitas | Quantos contatos do SDR já foram registrados, contados dos eventos contato_sdr (15.3; #114) | Banco (conta) | Não | Não sozinho; ligado à pessoa, sim |
 | clique_fim_quiz | O que a pessoa clicou no fim do quiz, só de leitura, para quem liga saber (18.4, com 15.16; #114; `planta-do-banco`). Entra quando o quiz, o banco e o garçom passarem a gravar o clique (etapas 32 a 34) | Banco | Não | Sim, ligado à pessoa |
@@ -91,8 +93,13 @@ Uma linha por lead da fila. "Banco" quer dizer que o valor vem do banco pela por
 | contato_em | Data e hora desse contato | SDR | Sim, a cada contato | Não sozinho; ligado à pessoa, sim |
 | reuniao_em | Data e hora da Call de Direcionamento marcada (ficha-de-fatos#nome-call-de-venda) | SDR | Sim, ao marcar | Sim, ligada à pessoa |
 | produto | O que foi vendido: iasv ou essencial, lista fechada (5.3; #114) | SDR, ao marcar venda | Sim, só com valor da lista | Sim, ligado à pessoa |
+| qualificado | sim ou não, pelo critério de qualificado (ficha-de-fatos#criterio-de-qualificacao; #132), como a página do quiz gravou no fim do quiz; vazio nas linhas de fim de quiz de antes de 18/11/2026, que não têm a marca. É a coluna 21, no fim, depois das do SDR, para as colunas que ele já usa não mudarem de lugar (#134) | Banco | Não | Sim, ligado à pessoa |
 
-**A fila é a primeira aba** da planilha (o nome dela na planilha é `fila`). A segunda é a aba respostas (abaixo).
+**A fila é a primeira aba** da planilha (o nome dela na planilha é `fila`), com 21 colunas desde a #134. A segunda é a aba respostas (abaixo).
+
+**Quem entra** (#134): todo lead que termina o quiz e aceitou o WhatsApp, qualificado ou não, de qualquer faixa e de qualquer origem, desde 03/12/2026, 12h40 UTC; antes dessa hora, só as faixas A e B, como era. Entra o primeiro fim de quiz da pessoa, e a linha não muda depois, mesmo se ela refizer o quiz (21.5; resposta do Otávio, 05/12/2026). Os leads de teste entram, marcados como teste no aviso. Quem não aceitou o WhatsApp no quiz fica fora (21.4).
+
+**Aviso no WhatsApp** (#134): a cada lead novo na fila, a equipe recebe uma mensagem, com "Qualificado: sim" ou "Qualificado: não" na primeira linha; os leads recuperados de uma vez vão numa mensagem só, com o total. Como funciona, o número que manda e onde mora a chave estão em entregas/planilha-sdr-funil-01/README.md e em conexoes.md.
 
 **O que não tem coluna, de propósito.**
 
@@ -105,14 +112,14 @@ Uma linha por lead da fila. "Banco" quer dizer que o valor vem do banco pela por
 
 ## Aba respostas
 
-**Proposta** (versão 3; os nomes das colunas são escolha provisória, log.md, entrada de 15/11/2026). A segunda aba da planilha, `respostas`: as respostas completas do quiz de cada lead da fila, para quem liga conhecer a empresa antes do contato sem abrir o banco. Uma linha por lead, para **as mesmas pessoas da fila** (faixas A e B, com o aceite do WhatsApp, sem consentimento retirado), na mesma rodada em que a linha entra na fila. As respostas são as do **primeiro** fim de quiz da pessoa nas faixas A ou B, o mesmo que dá a nota e o entrou_em da fila; quem refaz o quiz não muda a linha (21.5). Tudo vem do banco; **o SDR não edita nada** nesta aba, e nada dela volta para o banco.
+**Proposta** (versão 3; os nomes das colunas são escolha provisória, log.md, entrada de 15/11/2026). A segunda aba da planilha, `respostas`: as respostas completas do quiz de cada lead da fila, para quem liga conhecer a empresa antes do contato sem abrir o banco. Uma linha por lead, para **as mesmas pessoas da fila** (desde a #134, todos os que entram na fila, qualificados ou não; até ela, as faixas A e B; sempre com o aceite do WhatsApp e sem consentimento retirado), na mesma rodada em que a linha entra na fila. As respostas são as do **primeiro** fim de quiz da pessoa que entra na fila (até a #134, nas faixas A ou B), o mesmo que dá a nota e o entrou_em da fila; quem refaz o quiz não muda a linha (21.5). Tudo vem do banco; **o SDR não edita nada** nesta aba, e nada dela volta para o banco.
 
 | Coluna | O que guarda | Pergunta do quiz (`quiz-01-pagina`) |
 |---|---|---|
 | id_pessoa | O mesmo código da fila, que liga as duas abas | (do banco) |
 | nome | O mesmo nome da fila | (do banco) |
 | entrou_em | A mesma data e hora da fila | (do banco) |
-| lead_score_faixa | a ou b, como na fila | (do banco) |
+| lead_score_faixa | a, b, c ou eliminatorio, como na fila | (do banco) |
 | lead_score_nota | A nota, como na fila | (do banco) |
 | ramo | O ramo da empresa | Em que ramo sua empresa atua? |
 | faturamento | O faturamento por mês | Quanto a empresa fatura por mês, em média? |
@@ -159,7 +166,7 @@ Exatamente a de `funil-01`, "Status do SDR", com os nomes do método (`metodo`, 
 | abandonado | abandonado | Sumiu depois de esgotadas as tentativas (número do funil-01 não escrito: ver `funil-01-roteiros-sdr`, "Tentativas até o abandono") |
 | stand-by | stand-by | Pausado, sempre com data_volta |
 | perdido | perdido | Só quem disse não: "perdido é quem falou não" (`metodo`) |
-| nutrição | nutricao | Fora da fila do SDR. Na planilha, só para a faixa B que cai num eliminatório na confirmação (15.11); eliminatórios e faixa C nunca entram na planilha (5.3; #114) |
+| nutrição | nutricao | Fora da fila do SDR. Na planilha, para a faixa B que cai num eliminatório na confirmação (15.11). Até a #134, eliminatórios e faixa C não entravam na planilha (5.3; #114); desde a #134, entram todos, e o SDR chama todos (Ordem da fila) |
 
 **Regras da lista** (`metodo`; `funil-01`):
 
@@ -177,16 +184,16 @@ Exatamente a de `funil-01`, "Status do SDR", com os nomes do método (`metodo`, 
 
 ## Ordem da fila
 
-Pelo lead score (`lead-score`, "Para que serve": ordenar a fila do SDR e proteger a agenda do Júnior; `funil-01`, "Porta de qualificação").
+**O SDR chama todos os leads da planilha, começando pelos qualificados** (resposta do Otávio, 05/12/2026; #134). A nota ordena dentro de cada grupo (`lead-score`, "Para que serve" e "Faixas").
 
-1. **Faixa A primeiro**, no prazo da faixa A (`lead-score`, "Faixas").
-2. **Depois a faixa B**, no prazo da faixa B (`lead-score`, "Faixas").
-3. **Dentro da faixa, nota maior primeiro** (15.6; #114).
+1. **Primeiro os qualificados** (qualificado = sim): a faixa A no prazo dela, depois a B no prazo dela (`lead-score`, "Faixas"), depois a C e o eliminatório só pelo valor médio, que seguem o caminho da B (#132). As linhas de antes de 18/11/2026, com a coluna vazia, são todas das faixas A ou B, as únicas que entravam, e ficam neste grupo.
+2. **Depois quem não é qualificado** (qualificado = não). Até a decisão, não marca com o Júnior e usa a fala de `funil-01-roteiros-sdr`, "Quem caiu nos eliminatórios" (`lead-score`, "Faixas"). Quem disse "Sim, eu quero" na conversa gratuita leu no quiz que alguém do time chama no WhatsApp (clique_fim_quiz, quero-conversa).
+3. **Dentro do grupo, nota maior primeiro** (15.6; #114; no grupo de quem não é qualificado, escolha provisória do Claude, pergunta 1 da resposta do pedido 27, parte 3).
 4. **Empate de nota: quem entrou antes primeiro**, por entrou_em (15.6; #114).
-5. **Lead em stand-by** volta à fila no dia de data_volta, na posição da faixa dele (15.6; #114).
+5. **Lead em stand-by** volta à fila no dia de data_volta, na posição do grupo e da nota dele (15.6; #114).
 6. **Saem da fila** os leads em abandonado, perdido, nutrição, os que chegaram a agendado (passam a ser acompanhados pela data de reuniao_em) e quem retirou o consentimento.
 
-Eliminatórios e faixa C nunca entram na fila (`lead-score`, "Eliminatórios" e "Faixas"; `funil-01`). Do lado do critério do Júnior (conflito-16), quem clicou "Tenho interesse" receberia contato da equipe: **bloqueado para entrega até a decisão** (ver `funil-01-roteiros-sdr`, "Quem caiu nos eliminatórios"; 15.12).
+Até a #134, eliminatórios e faixa C não entravam na fila; até a #132, quem clicou "Tenho interesse" do lado do critério do Júnior (conflito-16) ficava bloqueado para entrega. Com a #132, o conflito-16 foi resolvido pelo lado do Júnior, e com a #134 todos entram.
 
 A faixa e a nota nunca aparecem para o lead (`quiz-01-copy`, seção 10).
 
@@ -239,6 +246,7 @@ Cada evento leva também id_pessoa, gravado_por = volta-do-status e as etiquetas
 | contato_em | 2026-11-20 15:01 | vazio |
 | reuniao_em | 2026-11-25 10:00 | vazio |
 | produto | vazio (sem venda) | vazio (sem venda) |
+| qualificado | sim | sim |
 
 ---
 
@@ -249,7 +257,8 @@ Cada evento leva também id_pessoa, gravado_por = volta-do-status e as etiquetas
 | Destino dos contatos: Triad CRM ou banco e planilha | O Júnior e o Euclides | conflito-17; #90; 15.2 |
 | Apagar a planilha de teste antes do primeiro lead de verdade | O Otávio | #102; log.md, Pendências |
 | Quem é o SDR | Não registrado | ficha-de-fatos#quem-agenda |
-| Critério que decide a fila | O Otávio com o Júnior e o Euclides | #98; conflito-16; conflito-01 |
+| O que o SDR faz com quem não é qualificado, além de chamar: se pode marcar a Call de Direcionamento e com que fala | O Otávio | #134; resposta do pedido 27, parte 3 |
+| A nota que ordena dentro de cada grupo (o lead score) | O Júnior e o Euclides | #98 |
 | Prazo do relógio do funil-01 | Calibrado depois das primeiras safras | 5.2 |
 | Número de tentativas até o abandono | O Júnior confirma o da operação dele | 5.3; ficha-de-fatos#tentativas-ate-abandonado |
 | Programa da planilha com nutricao, produto, clique_fim_quiz e as duas respostas do histórico | O Otávio aprova; etapas 32 a 34 | 5.3; 15.4; 18.4 |
@@ -261,7 +270,8 @@ Cada evento leva também id_pessoa, gravado_por = volta-do-status e as etiquetas
 ## Fontes
 
 - funis/funil-01/funil.md (v3): "Caminho do dado", "Porta de qualificação", "Status do SDR".
-- base/lead-score.md (v3): "Para que serve", "Eliminatórios", "Faixas", "Exemplo de conferência".
+- Otávio, 04 e 05/12/2026: #132 e #134 (base/decisoes.md v20); prompts/27-todos-os-leads-na-planilha-resposta.md, parte 2, pergunta 3 (a proposta desta v4), e as respostas dele (prompts/27-todos-os-leads-na-planilha-respostas-do-otavio.md); entregas/planilha-sdr-funil-01/README.md (v7: a coluna 21, o aviso e quem entra).
+- base/lead-score.md (v8; até a v3 deste documento, v3): "Para que serve", "Eliminatórios", "Faixas", "Exemplo de conferência".
 - dados/planta/planta.md (v4): "Quem grava e quem lê", "Gaveta eventos", "O que sai do banco".
 - base/metodo.md (v4), "As seis regras" e "Detalhes das regras de estado"; base/ficha-de-fatos.md (v4), quem-agenda, nome-call-de-venda; base/decisoes.md (v5), #67, #90, #95, #98, #100, #104, #105, #111, #114; base/lacunas.md (v6), conflito-16, conflito-17; base/provas-e-conformidade.md (v4), "LGPD"; GLOSSARY.md (v4), verbetes Estado e Funil-01.
 - entregas/quizzes/quiz-01/copy.md (v2), seção 10; nucleo/regras/seguranca.md (v3), regra 4; conexoes.md.

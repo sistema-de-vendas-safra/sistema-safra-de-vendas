@@ -1,9 +1,9 @@
 ---
 id: lead-score
-versao: 7
+versao: 8
 status: pendente-aprovacao
 aprovado_por:
-  otavio: pendente
+  otavio: 2026-12-05
   junior: pendente
   euclides: pendente
 depende_de:
@@ -12,7 +12,7 @@ depende_de:
   - id: persona
     versao: 4
   - id: decisoes
-    versao: 19
+    versao: 20
   - id: lacunas
     versao: 11
 desatualizado: true
@@ -24,7 +24,7 @@ A proposta de critério de qualificação do Safra (#98), escrita pelo Otávio e
 
 **Desde a #132 (04/12/2026), o lead score não é mais o critério de qualificação.** Decisão do Otávio: "Lead qualificado passa a ser quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor. O lead score sai do critério: as faixas c e eliminatório deixam de barrar." O critério mora em ficha-de-fatos#criterio-de-qualificacao. O lead score continua calculado e gravado em todo fim de quiz, e a nota ordena a fila do SDR (abaixo, "Faixas"). Vale da publicação da página do quiz v18 em diante; leads antigos não são recalculados.
 
-**Status.** Pendente de aprovação do Júnior e do Euclides, pela #98 (a proposta do lead score, de 08/11/2026). As #132 e #134, que mudam o papel da nota, são decisões do Otávio, decididas, e não ficam pendentes do Júnior nem do Euclides (correção do Otávio, 05/12/2026; até a v5 deste documento, este parágrafo dizia "como a #132"). Enquanto estiver pendente, serve só de base para rascunho, avisando que pode mudar (nucleo/regras/versionamento.md).
+**Status.** Pendente de aprovação do Júnior e do Euclides, pela #98 (a proposta do lead score, de 08/11/2026). As #132 e #134, que mudam o papel da nota, são decisões do Otávio, decididas, e não ficam pendentes do Júnior nem do Euclides (correção do Otávio, 05/12/2026; até a v5 deste documento, este parágrafo dizia "como a #132"). O Otávio aprovou a v7 em 05/12/2026 ("lead-score v7: aprovado"); a v8 só acrescenta a resposta dele de 05/12/2026 sobre quem o SDR chama, nas palavras dele, e por isso leva a data dele. Enquanto estiver pendente, serve só de base para rascunho, avisando que pode mudar (nucleo/regras/versionamento.md).
 
 **Como ler.** Fatos pelo id do campo em `ficha-de-fatos`; decisões por #n; pendências pelo id de `lacunas`. As faixas de faturamento, de valor da venda e de leads abaixo são respostas do quiz, não fatos da oferta. O comprador que o quiz procura está em `persona`.
 
@@ -44,7 +44,7 @@ Marcam a faixa "eliminatorio", seja qual for o resto:
 
 **Motivo:** são os mínimos da versão mais generosa entre as cinco versões de critério que existiam (ficha-de-fatos#criterio-de-qualificacao, histórico), então nenhum documento anterior é atropelado.
 
-**Desde a #132:** os dois primeiros são o próprio critério de qualificação: quem cai neles não é qualificado, recebe o diagnóstico normalmente e vai para a nutrição; desde a #134, entra na planilha do SDR marcado como não qualificado (ver "Faixas"). O terceiro (valor médio abaixo de R$ 5 mil) deixa de barrar: com faturamento a partir de R$ 50 mil e pelo menos um vendedor, o lead é qualificado e entra na fila, com a faixa "eliminatorio" e a nota (abaixo, "Faixas"). Até a #132, os três tiravam da fila.
+**Desde a #132:** os dois primeiros são o próprio critério de qualificação: quem cai neles não é qualificado e recebe o diagnóstico normalmente; até a #134, ia para a nutrição; desde a #134, entra na planilha do SDR marcado como não qualificado, e o SDR chama depois dos qualificados (ver "Faixas"). O terceiro (valor médio abaixo de R$ 5 mil) deixa de barrar: com faturamento a partir de R$ 50 mil e pelo menos um vendedor, o lead é qualificado e entra na fila, com a faixa "eliminatorio" e a nota (abaixo, "Faixas"). Até a #132, os três tiravam da fila.
 
 A nota também é calculada e guardada para quem cai num eliminatório, com a faixa "eliminatorio": ajuda a rever as faixas depois das 50 primeiras respostas (14.8; decisão do Otávio, 09/11/2026; base/decisoes.md, #114).
 
@@ -67,16 +67,16 @@ O custo mensal da implementação não é escrito aqui em reais: sai do preço d
 
 ## Faixas
 
-Na fila do SDR, o caminho de cada faixa vale para quem é qualificado (ficha-de-fatos#criterio-de-qualificacao). A nota ordena: primeiro a A, depois a B, depois a C e o eliminatório só pelo valor médio.
+Na fila do SDR, o caminho de cada faixa vale para quem é qualificado (ficha-de-fatos#criterio-de-qualificacao). A nota ordena: primeiro a A, depois a B, depois a C e o eliminatório só pelo valor médio. Quem não é qualificado vem depois de todos os qualificados (abaixo).
 
-**Desde a #134 (05/12/2026):** todo lead que termina o quiz entra na planilha do SDR, qualificado ou não, com a coluna "qualificado" (sim ou não) ao lado da faixa que a fila já tinha, e o aviso no WhatsApp diz "Qualificado: sim" ou "Qualificado: não" na primeira linha. O que o SDR faz com quem não é qualificado não está decidido, salvo um ponto: quem não é qualificado e responde "Sim, eu quero" na conversa gratuita lê no quiz "Fechou, [nome]. Alguém do meu time chama você no WhatsApp.", sem prazo (resposta do Otávio ao pedido 27, opção b; quiz-01-pagina v19), e por isso alguém do time chama essa pessoa no WhatsApp. No resto, até a decisão, vale o caminho mais restritivo: não marca com o Júnior e, ao falar com ele, usa a fala de funis/funil-01/roteiros-sdr.md, "Quem caiu nos eliminatórios" (pergunta do pedido 27).
+**Desde a #134 (05/12/2026):** todo lead que termina o quiz entra na planilha do SDR, qualificado ou não, com a coluna "qualificado" (sim ou não) ao lado da faixa que a fila já tinha, e o aviso no WhatsApp diz "Qualificado: sim" ou "Qualificado: não" na primeira linha. **O SDR chama todos os leads da planilha, começando pelos qualificados** (resposta do Otávio ao pedido 27, parte 2, 05/12/2026). Quem não é qualificado e responde "Sim, eu quero" na conversa gratuita lê no quiz "Fechou, [nome]. Alguém do meu time chama você no WhatsApp.", sem prazo (resposta do Otávio ao pedido 27, opção b; quiz-01-pagina v19). Com quem não é qualificado, até a decisão, vale o caminho mais restritivo: não marca com o Júnior e usa a fala de funis/funil-01/roteiros-sdr.md, "Quem caiu nos eliminatórios" (perguntas do pedido 27, partes 2 e 3).
 
 | Faixa | Nota | O que o SDR faz |
 |---|---|---|
 | A | de 70 a 100 | Liga em até 1 hora útil e marca com o Júnior |
 | B | de 50 a 69 | Liga no mesmo dia, confirma por telefone o que o quiz deixou em dúvida (valor da venda, time, histórico) e só então marca |
 | C | abaixo de 50 | Desde a #132, o mesmo caminho da B: liga no mesmo dia, confirma por telefone o que o quiz deixou em dúvida e só então marca. Até a #132: nutrição, sem ocupar a agenda do Júnior |
-| eliminatorio só pelo valor médio | qualquer nota | Desde a #132, o mesmo caminho da B. Os outros eliminatórios não são qualificados: até a #134, não chegavam à planilha; desde a #134, entram nela marcados como não qualificados, sem marcar com o Júnior até a decisão (acima) |
+| eliminatorio só pelo valor médio | qualquer nota | Desde a #132, o mesmo caminho da B. Os outros eliminatórios não são qualificados: até a #134, não chegavam à planilha; desde a #134, entram nela marcados como não qualificados; o SDR chama depois dos qualificados, sem marcar com o Júnior até a decisão (acima) |
 
 O caminho da B para a C e para o eliminatório só pelo valor médio foi a recomendação da resposta do pedido 26 (pergunta 3), seguida por palavra do Otávio (04/12/2026; #132). A planilha do SDR manda, para essas três, o "respostas a confirmar" (valor da venda, vendedores, leads por mês e CRM).
 
@@ -109,4 +109,5 @@ Depois das primeiras 50 respostas reais, conferir se as faixas batem com quem ag
 - Otávio, 08/11/2026: prompts/04-decisoes-de-08-11-e-lead-score.md (seção 1, item 7, e seção 3).
 - Quiz: fontes/acervo-2026-11-08/safra-acervo/05-paginas/quiz-diagnostico-de-vendas/index.html (as respostas citadas entre aspas conferem com as opções do quiz).
 - Otávio, 04/12/2026: prompts/26-criterio-de-lead-qualificado.md; decisão #132.
+- Otávio, 05/12/2026: prompts/27-todos-os-leads-na-planilha.md e as respostas dele (prompts/27-todos-os-leads-na-planilha-respostas-do-otavio.md, partes 1 e 2); decisão #134.
 - Decisões #98 e #114 (4.7, 14.2, 14.8 e 14.9) (base/decisoes.md); ficha-de-fatos#criterio-de-qualificacao, ficha-de-fatos#preco-avancada, ficha-de-fatos#preco-avancada-depois, ficha-de-fatos#vagas; lacuna-12, conflito-01, conflito-16, outros-22.

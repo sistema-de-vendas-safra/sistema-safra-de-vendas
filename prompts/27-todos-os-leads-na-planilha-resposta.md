@@ -215,3 +215,69 @@ Feito no mesmo branch, claude/sleepy-sagan-mgaosk, com as suas respostas guardad
    - O que foi feito: guardei o conjunto que o teste da v19 tirou, com dois novos (a conversa de quem não se qualificou, antes e depois do "Sim"). A diferença de poucos pixels na altura vem das letras da máquina na nuvem.
    - Recomendação: manter.
    - Se decidir diferente: volto os prints antigos num commit, sem mexer na página.
+
+---
+
+# Parte 3 · a publicação e as suas respostas (05/12/2026)
+
+Feito no mesmo branch, claude/sleepy-sagan-mgaosk, com a sua mensagem guardada em prompts/27-todos-os-leads-na-planilha-respostas-do-otavio.md (respostas à parte 2).
+
+## A hora da publicação
+
+**05/12/2026, 19h56min03s em Brasília (22h56min03s UTC).** É a hora em que a Cloudflare registrou a versão nova, a **f3410d86-dc05-4adb-9463-dc03351b6eaf**, com 100% do tráfego. A versão de volta é a d7e6f3af. Nas consultas ao banco: `timestamptz '2026-12-05 22:56:03+00'`.
+
+Quem abriu o quiz antes dessa hora e terminou depois ainda pode ter gravado pelo critério antigo: o pacote não diz qual página gravou. Um fim de quiz da faixa c, ou do eliminatório, com qualificado true só sai da página nova.
+
+## A3: o que vai ao Triad CRM
+
+O que vai ao CRM sai do banco, em cada fim de quiz com aceite (migração 005), e o garçom leva. Os campos:
+
+- **consent:** email, whatsapp, occurred_at;
+- **fields.pessoa:** nome, email, telefone, empresa;
+- **fields.evento:** respostas, score, faixa, qualificado;
+- **attribution:** utm_source, utm_campaign, utm_medium, utm_content, utm_term, fbclid, fbp, fbc.
+
+Os pedidos 26 e 27 não mudam a 005, o garçom nem o pacote do quiz. **Nenhum campo entra e nenhum sai.** Só muda o valor de `qualificado`: passa a vir true também na faixa c e no eliminatório só pelo valor médio, e quem vinha true continua true. O clique da conversa não vai ao CRM, nem antes nem agora. Por isso publiquei, e a conferência das automações com quem tiver acesso ficou como pendência no log.md.
+
+## A conferência no ar (B3)
+
+Das 19h57 às 19h59, como aparelho da equipe, com o envio do contato e dos cliques segurados no próprio navegador. Nada chegou ao garçom, ao banco nem ao CRM.
+
+- **Faixa c que passa no corte do Júnior (375):** a conversa com o texto de hoje; `qualificado: true`, com `id_qualificado`; `quiz_qualificado` no dataLayer.
+- **Faturamento abaixo de R$ 50 mil (1440):** a conversa de quem não se qualificou; no "Sim", "Fechou, Conferencia. Alguém do meu time chama você no WhatsApp."; o relatório de não qualificado, só com o WhatsApp; `qualificado: false`, sem `quiz_qualificado`.
+- **Nas duas:** a conversa como etapa 17 no dataLayer; só as etapas foram ao banco, marcadas como da equipe.
+
+## As suas respostas, aplicadas
+
+- **Pergunta 1, o SDR chama todos, começando pelos qualificados:** na decisão #134 (decisoes v20), no lead-score v8 e na ordem da fila da planilha-sdr.md v4. Até a decisão (pergunta 2 abaixo), com quem não é qualificado continua o caminho mais restritivo: não marca com o Júnior e usa a fala "Quem caiu nos eliminatórios".
+- **Pergunta 2, quem refaz o quiz:** na #134. Vale o primeiro fim de quiz, como já fazia; nada mudou no código.
+- **Pergunta 3, planilha-sdr.md:** v4, com a sua proposta. Mudaram quem entra, a coluna 21, as quatro faixas, o aviso, a ordem da fila e a nota da nutrição. A sua data continua pendente só pelo que já esperava desde a v3 (os nomes das colunas da aba respostas).
+- **Pergunta 4, o "Sim" que chega tarde:** na #134. Aceito por enquanto; nada mudou no código.
+- **Pergunta 5, lead-score v7:** aprovada. A v8 só acrescenta a pergunta 1, nas suas palavras, com a sua data. O documento segue pendente do Júnior e do Euclides pela #98.
+- **Pergunta 6, prints:** mantidos.
+- **O merge do pull request #12:** depois deste commit, pelo Claude, a seu pedido, com a publicação conferida.
+
+## O que falta
+
+- **Parte C do APLICAR-27 (sua):** C1, os primeiros fins de quiz depois da hora, com a consulta pronta no APLICAR-27 v2. C2, a planilha e o aviso.
+- **As automações do Triad CRM** com quem tiver acesso (pendência no log.md).
+- **A cascata nos outros documentos do funil:** funil.md, roteiros-sdr.md, planta.md e a copy e o briefing do quiz ainda dizem que só as faixas A e B entram na fila (pendência no log.md).
+
+## Perguntas para o Otávio (parte 3)
+
+1. **A ordem entre quem não é qualificado.** Você disse "começando pelos qualificados", sem a ordem de quem vem depois.
+   - O que foi feito: nota maior primeiro, como dentro de cada faixa (15.6). Está na planilha-sdr.md v4, marcado como escolha provisória.
+   - Recomendação: primeiro quem disse "Sim, eu quero" na conversa, porque leu no quiz que o time chama; depois pela nota.
+   - Se decidir diferente: muda só a planilha-sdr.md (Ordem da fila). A planilha não ordena sozinha, então o código não muda.
+2. **Quem não é qualificado pode marcar a Call de Direcionamento?** A resposta 1 diz que o SDR chama, mas não diz o que ele oferece.
+   - O que foi feito: continua o caminho mais restritivo, já aprovado por você no lead-score v7. Não marca com o Júnior, e a fala é a de "Quem caiu nos eliminatórios" (roteiros-sdr.md).
+   - Recomendação: levar ao Júnior, porque é a agenda dele. Até lá, manter como está.
+   - Se decidir diferente: mudam o lead-score (Faixas), a planilha-sdr.md (Ordem da fila, item 2) e o roteiros-sdr.md. O quiz não muda.
+3. **A aba respostas na planilha-sdr.md está atrás da planilha real.** Desde a planilha v4 (18/11/2026, #121), a aba tem onze colunas no fim que o documento não lista: as cinco utm, fbclid, fbp, fbc, id_lead, id_qualificado e qualificado.
+   - O que foi feito: nada, porque fica fora da proposta que você aprovou.
+   - Recomendação: incluir na próxima versão da planilha-sdr.md, junto com a cascata dos outros documentos.
+   - Se decidir diferente: nada muda no ar nem na planilha. É só a descrição.
+4. **A cascata nos outros documentos do funil** (funil.md, roteiros-sdr.md, planta.md e a copy e o briefing do quiz).
+   - O que foi feito: nada. Pela regra da cascata, só altero com o seu sim.
+   - Recomendação: o mesmo que foi feito na planilha-sdr.md, num pedido curto: quem entra, a ordem e o que o SDR faz com quem não é qualificado, depois da pergunta 2.
+   - Se decidir diferente: nada muda no ar. São descrições.
