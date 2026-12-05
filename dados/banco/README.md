@@ -1,6 +1,6 @@
 ---
 id: banco-rascunho
-versao: 8
+versao: 10
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -8,11 +8,11 @@ depende_de:
   - id: planta-do-banco
     versao: 6
   - id: decisoes
-    versao: 15
+    versao: 18
   - id: funil-01
     versao: 3
   - id: lead-score
-    versao: 3
+    versao: 4
   - id: funil-01-planilha-sdr
     versao: 3
   - id: ficha-de-fatos
@@ -25,6 +25,20 @@ desatualizado: true
 ---
 
 # Banco · rascunho
+
+**Versão 10 (05/12/2026, pedido 27: todos os leads na planilha do SDR, #134).** Um arquivo muda de nome e de versão e outro muda:
+- **migracoes/007-planilha-com-todos-os-leads.sql** (banco-migracao-007 v2; era 007-planilha-pelo-qualificado.sql, v1, que nunca rodou no banco): só troca a função **leads_para_planilha** (v6) e refaz as fechaduras dela, numa transação só; pode rodar de novo. **Desde 03/12/2026, 12h40 UTC** (09h40 em Brasília), entra na planilha o primeiro fim de quiz de cada pessoa, de qualquer faixa, qualificado ou não, com ou sem utm. **Antes desse corte, só as faixas a e b**, como até a v5: nenhum lead de antes do corte que ficou fora entra agora, mesmo com o cursor da planilha zerado (pedido 27, item 2). A faixa e o `qualificado` continuam nas colunas de sempre, para a planilha mostrar. As respostas a confirmar vêm nas faixas b, c e eliminatorio (lead-score v4, "Faixas"). Quem não aceitou o WhatsApp continua fora (21.4). Nenhuma tabela, coluna, linha nem permissão muda; a chave secreta continua a única que executa a função. Para no passo 0, sem mudar nada, se a função da 003 não estiver no banco.
+- **conferir.sql v8**: a linha 23 confere a 007 v2 ("com todos os leads desde 03/12/2026 12h40 UTC"). "23 de 23" depois da 007; com a 006 e sem a 007, "22 de 23" (só a linha 23).
+- testar-migracao.mjs: **232 de 232** (eram 230), com a seção 12 refeita para o corte: antes dele só as faixas a e b, do segundo exato do corte em diante todos, a pessoa que volta depois do corte, a recuperação pelo cursor no corte e quem não aceitou o WhatsApp fora.
+
+Ordem: esquema.sql, 001, 002, 003, 004, (005), 006, 007, conferir.sql. **Logo depois da 007, o Codigo.gs novo na planilha e a recuperação** (roteiro entregas/prototipo-funil-01/APLICAR-27.md): o Codigo.gs de antes pula quem não é faixa a ou b e passaria o cursor por cima dele; a recuperação volta o cursor a 03/12/2026, 12h40 UTC, e traz esses leads sem duplicar. **Não rode a 001, a 002 nem a 003 de novo depois da 007:** cada uma refaz a função da planilha do jeito dela; se rodar, rode a 007 de novo logo depois.
+
+**Versão 9 (04/12/2026, pedido 26: o novo critério de lead qualificado, #132).** (A 007 desta versão foi substituída pela 007 v2, da versão 10, antes de rodar no banco.) Um arquivo novo e um que muda:
+- **migracoes/007-planilha-pelo-qualificado.sql** (banco-migracao-007 v1): só troca a função **leads_para_planilha** e refaz as fechaduras dela, numa transação só; pode rodar de novo. Entra na fila do SDR quem tem `qualificado` verdadeiro no fim do quiz (a regra do fim da página, CRITERIO_DO_FIM); os fins de quiz gravados antes da migração 003, com `qualificado` vazio, continuam pelas faixas a e b, como antes. As respostas a confirmar passam a vir nas faixas b, c e eliminatorio (lead-score v4, "Faixas"). Nenhuma tabela, coluna, linha nem permissão muda; a chave secreta continua a única que executa a função. Com as páginas da v10 à v17 no ar, `qualificado` verdadeiro é exatamente faixa a ou b, então a 007 não muda nada até a página v18 ir ao ar. Para no passo 0, sem mudar nada, se a função da 003 não estiver no banco.
+- **conferir.sql v7**: a linha 23, da 007; a linha 17 passa a dizer em "encontrado" os valores que achou (antes, o texto do esperado). "23 de 23" depois da 007; com a 006 e sem a 007, "22 de 23" (só a linha 23).
+- testar-migracao.mjs: **230 de 230** (eram 209), com a 007 duas vezes, a recusa sem a 003, o banco com a 005 e um banco à parte com os fins de quiz de cada faixa (seção 12).
+
+Ordem: esquema.sql, 001, 002, 003, 004, (005), 006, 007, conferir.sql. **A 007 e o Codigo.gs v6 da planilha vão ao ar antes da página do quiz v18:** o Codigo.gs v5 só aceita as faixas a e b e passaria o cursor por cima de uma faixa c qualificada. **Não rode a 001, a 002 nem a 003 de novo depois da 007:** cada uma refaz a função da planilha do jeito dela; se rodar, rode a 007 de novo logo depois. Roteiro: entregas/prototipo-funil-01/APLICAR-26.md.
 
 **Versão 8 (04/12/2026, pedido 25: em que etapa do quiz as pessoas desistem).** Três arquivos novos e um que muda:
 - **migracoes/006-etapas-do-quiz.sql** (banco-migracao-006 v1): a lista fechada das etapas do quiz e três tabelas sem dado pessoal, gravadas pela porta nova **registrar_medicao** (garçom v8, POST /api/medicao): **etapas_vistas** (uma linha por sessão e etapa, com a ordem, os segundos desde a abertura, as cinco utm do inicio_quiz e a marca da equipe), **barreiras_contato** (o campo e o motivo de cada tentativa de envio que o formulário de contato barra, nunca o valor) e **escolhas_cookies** (aceitou ou recusou, uma por sessão); o teto do dia (**medicao_cota**), porque o limite por IP ainda não funciona (P1-9); e a leitura: as funções `*_desde` e as visões **funil_do_quiz**, **aceite_dos_cookies** e **barreiras_do_contato**, sem as sessões da equipe. A chave publicável (anon) executa registrar_medicao e ninguém de fora lê nada. Não revoga nada em massa: o que a 005 (o envio ao Triad CRM) abriu fica como está. Numa transação só; pode rodar de novo; nenhuma linha que já existe muda. Ver "As etapas do quiz".
@@ -211,9 +225,9 @@ Decisões #99 e #100 (base/decisoes.md), que respondem 18.2, 18.9 e os itens 1 a
 
 `leads_para_planilha(apos_gravado_em, apos_id_pessoa, quantos)`, chamada só pela porta privada do garçom, com a chave secreta.
 
-- **Quem entra:** só faixas a e b (nunca c nem eliminatorio), só quem não retirou o consentimento e, por escolha provisória, só quem aceitou WhatsApp, o caminho em que menos gente é contatada (21.4).
-- **Uma vez por pessoa:** cada pessoa entra pelo primeiro fim de quiz dela em faixa a ou b. Quem refaz o quiz não aparece de novo, e a linha que já foi não é atualizada (21.5).
-- **Colunas:** as que funis/funil-01/planilha-sdr.md marca como "Banco", na mesma ordem: id_pessoa, nome, telefone, email, empresa, consentimento_whatsapp, consentimento_email, lead_score_faixa, lead_score_nota, respostas_a_confirmar (só na faixa b: valor da venda, vendedores e, desde a v3, leads por mês e CRM; 15.4), entrou_em (a hora do servidor em que o fim do quiz foi gravado, não a do navegador; 15.3; 21.16), tentativas_feitas (15.3; 21.7), clique_fim_quiz (o último clique da pessoa no fim do quiz, desde a v3; 18.4), estagio, estado e data_volta atuais (21.9). Mais `cursor_gravado_em`, para o cursor, e, desde a migração 002, `respostas`, as respostas completas do quiz, para a aba respostas da planilha (funis/funil-01/planilha-sdr.md v3, "Aba respostas").
+- **Quem entra (v6, migração 007 v2; #134):** desde 03/12/2026, 12h40 UTC, todo fim de quiz, de qualquer faixa, qualificado ou não; antes disso, só as faixas a e b (até a v5, sempre só a e b). Só quem não retirou o consentimento e, por escolha provisória, só quem aceitou WhatsApp, o caminho em que menos gente é contatada (21.4).
+- **Uma vez por pessoa:** cada pessoa entra pelo primeiro fim de quiz dela que passa na regra acima. Quem refaz o quiz não aparece de novo, e a linha que já foi não é atualizada (21.5).
+- **Colunas:** as que funis/funil-01/planilha-sdr.md marca como "Banco", na mesma ordem: id_pessoa, nome, telefone, email, empresa, consentimento_whatsapp, consentimento_email, lead_score_faixa, lead_score_nota, respostas_a_confirmar (na faixa b e, desde a v6, também na c e no eliminatorio: valor da venda, vendedores e, desde a v3, leads por mês e CRM; 15.4), entrou_em (a hora do servidor em que o fim do quiz foi gravado, não a do navegador; 15.3; 21.16), tentativas_feitas (15.3; 21.7), clique_fim_quiz (o último clique da pessoa no fim do quiz, desde a v3; 18.4), estagio, estado e data_volta atuais (21.9). Mais `cursor_gravado_em`, para o cursor, e, desde a migração 002, `respostas`, as respostas completas do quiz, para a aba respostas da planilha (funis/funil-01/planilha-sdr.md v3, "Aba respostas").
 - **O clique chega uma vez só:** a linha que já foi para a planilha não é atualizada (21.5). Se a pessoa clicar depois de a planilha ter lido a linha dela, o clique fica no banco e não chega à planilha (pergunta 32.3).
 - **O cursor** é o par (gravado_em do fim de quiz de entrada, id_pessoa). A função devolve, em ordem desse par, só quem vem depois do par recebido. Na primeira vez, os dois vão vazios; depois, vão o `cursor_gravado_em` e o `id_pessoa` da última linha recebida, **exatamente como vieram** (o horário tem microssegundos; arredondado, a última linha volta repetida). Gente gravada no mesmo instante é desempatada pelo id_pessoa: ninguém se perde nem se repete. Mandar só um dos dois é recusado. O horário vem com o fuso no fim ("+00:00"): quem chamar pela API com GET, com o cursor no endereço, precisa codificar o sinal de mais (%2B), senão ele vira espaço e o horário quebra. Para a etapa 22: o garçom deve mandar o cursor bem codificado (ou no corpo de um POST).
 - **Margem de 1 minuto:** só aparece quem foi gravado há mais de 1 minuto, para uma gravação que começou antes e terminou depois de uma leitura não ficar para trás do cursor (21.6).
@@ -253,7 +267,7 @@ A migração não mexe no garçom: o garçom v3, que está no ar, continua chama
 
 ## Como conferir
 
-conferir.sql (v6) devolve uma tabela com 23 linhas: as conferências de 1 a 22 e a linha 99, "tudo certo". **Deu certo quando todas as linhas têm ok = true**, e a linha 99 diz "22 de 22". Com a 004 e sem a 006, as linhas 4, 8 e 22 dão false ("19 de 22"): é o aviso de que falta rodar a 006. Até a v5, o banco ia até a linha 21 ("21 de 21"), e: Com a 003 e sem a 004, as linhas 4, 8 e 21 dão false, e a linha 99 diz "18 de 21": é o aviso de que falta rodar a 004 (as linhas 4 e 8 esperam a porta registrar_recusa, que só a 004 cria). Com a 001 e sem a 002, as linhas 4, 8 e 19 a 21 dão false ("16 de 21"). Num banco só com o esquema v2, sem as migrações, as linhas 4, 8 e 14 a 21 dão false ("11 de 21"). Até a v4, o mesmo valia com 20 linhas. Em resumo, o esperado:
+conferir.sql (v8) devolve uma tabela com 24 linhas: as conferências de 1 a 23 e a linha 99, "tudo certo". **Deu certo quando todas as linhas têm ok = true**, e a linha 99 diz "23 de 23". Com a 006 e sem a 007, só a linha 23 dá false ("22 de 23"): é o aviso de que falta rodar a 007. Com a 004 e sem a 006, as linhas 4, 8, 22 e 23 dão false ("19 de 23"). Até a v6, o banco ia até a linha 22 ("22 de 22"). Até a v5, o banco ia até a linha 21 ("21 de 21"), e: Com a 003 e sem a 004, as linhas 4, 8 e 21 dão false, e a linha 99 diz "18 de 21": é o aviso de que falta rodar a 004 (as linhas 4 e 8 esperam a porta registrar_recusa, que só a 004 cria). Com a 001 e sem a 002, as linhas 4, 8 e 19 a 21 dão false ("16 de 21"). Num banco só com o esquema v2, sem as migrações, as linhas 4, 8 e 14 a 21 dão false ("11 de 21"). Até a v4, o mesmo valia com 20 linhas. Em resumo, o esperado:
 
 | n | Conferência | Esperado |
 |---|---|---|
@@ -273,18 +287,23 @@ conferir.sql (v6) devolve uma tabela com 23 linhas: as conferências de 1 a 22 e
 | 14 | campo clique_fim_quiz na gaveta eventos | clique_fim_quiz (text) |
 | 15 | restrições v3 da gaveta eventos | as 7 de 001-v3.sql, todas conferidas ("todas lá") |
 | 16 | listas antigas trocadas, sem sobra | eventos_estado_lista, eventos_produto_lista, eventos_quem_grava, eventos_tipo_lista |
-| 17 | valores novos nas listas | interesse_pos_relatorio, nutricao, iasv e essencial |
+| 17 | valores novos nas listas | interesse_pos_relatorio, nutricao, iasv e essencial (desde a v7, "encontrado" lista o que achou) |
 | 18 | função da planilha v3 | leads_para_planilha com clique_fim_quiz e o histórico |
 | 19 | função da planilha v4 (respostas), da migração 002 | leads_para_planilha (com a coluna respostas no fim) |
 | 20 | origem e ids do lead, da migração 003 | 9 colunas, 6 restrições, meta-ads nas 2 listas, planilha v5 |
 | 21 | recusas e utm na abertura, da migração 004 | tabela recusas com chave e 3 restrições, registrar_recusa, registrar_evento v2 |
 | 22 | etapas do quiz, da migração 006 | 5 tabelas, 17 restrições, registrar_medicao, 3 visões com security_invoker, 4 funções de leitura sem definer, recusas com medicao |
+| 23 | quem entra na planilha, da migração 007 (v7; v8 confere a 007 v2) | leads_para_planilha com todos os leads desde 03/12/2026 12h40 UTC, respostas a confirmar nas faixas b, c e eliminatorio |
 
 A linha 12 olha só as duas visões do painel, pelo nome. As três visões da 006 têm security_invoker ligado de propósito: leem com os direitos de quem lê (o papel postgres), e ninguém de fora tem SELECT nelas (linhas 4 a 7).
 
 Se alguma linha der false, não use as chaves: anote o número da linha e o que apareceu em "encontrado" e rode a migração de novo. Se continuar false, traga a linha para o repositório.
 
 ## Conferido nesta máquina
+
+**Versão 10 (05/12/2026, pedido 27).** `node dados/banco/testar-migracao.mjs`, da raiz: **232 de 232**, e conferir.sql v8 **23 de 23**. Seção 12 refeita: com o cursor zerado, entram, na ordem de chegada, só as faixas a e b de antes do corte e todos os de depois (faixa c e eliminatório não qualificados incluídos, e o fim de quiz gravado no segundo exato do corte); ficam fora a faixa c e o não qualificado de antes do corte (o de um segundo antes também) e quem não aceitou o WhatsApp; quem já tinha entrado antes do corte não volta pelo fim de quiz novo; a faixa c de antes do corte entra pelo fim de quiz de depois; a recuperação (cursor em 03/12/2026 12h40 UTC com o menor id_pessoa) traz só os de depois do corte; o cursor, em duas páginas, não pula nem repete. Seção 5: os cinco fins de quiz de mentira, gravados agora, entram todos, com a faixa de cada um.
+
+**Versão 9 (04/12/2026, pedido 26).** `node dados/banco/testar-migracao.mjs`, da raiz: **230 de 230** (antes, 209 de 209), e conferir.sql **23 de 23**. O conferir.sql v7 em cada passo: só v2, "11 de 23"; depois da 001, "16 de 23"; da 002, "17 de 23"; da 003, "18 de 23"; da 004, "19 de 23" (4, 8, 22 e 23); da 006, "22 de 23" (só a 23); da 007, "23 de 23". A 007 **duas vezes**: sem erro, o esquema igual, as permissões da função iguais (só a chave secreta); num banco sem a 003, para no passo 0 e não muda a função. Esquema e migrações de novo: a 001, a 002 e a 003 de novo desfazem a 007 (conferir avisa na linha 23), e a 007 de novo põe tudo como estava. Seção 11, com a 005: a 007 duas vezes não muda a fila nem o gatilho do CRM, e o conferir dá "23 de 23" com a linha 6 igual. Seção 12, um banco à parte (001 a 007, com a 005) com fins de quiz de cada caso: entram, na ordem de chegada, o fim de quiz antigo sem `qualificado` na faixa a, a faixa b qualificada, a faixa c qualificada, o eliminatório só pelo valor médio e a pessoa que voltou qualificada (pelo fim de quiz novo, não pelo de antes); ficam fora o antigo na faixa c, o eliminatório pelo faturamento (`qualificado` falso) e quem não aceitou o WhatsApp; as respostas a confirmar vêm nas faixas b, c e eliminatorio e, na faixa a, vazias; o cursor, em duas páginas, não pula nem repete.
 
 **Versão 8 (04/12/2026, pedido 25).** `node dados/banco/testar-migracao.mjs`, da raiz: **209 de 209** (antes, 144 de 144), e conferir.sql **22 de 22**. O que entrou:
 

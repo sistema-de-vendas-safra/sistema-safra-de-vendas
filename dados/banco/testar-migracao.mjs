@@ -1,6 +1,7 @@
 // Teste das migrações 001 (banco v2 para v3), 002 (as respostas na planilha), 003 (a origem e os ids
 // do lead; #121, 18/11/2026), 004 (as utm na abertura e a contagem das recusas; pedido 24, 25/11/2026) e
-// 006 (as etapas do quiz, a barreira do contato e a escolha dos cookies; pedido 25, 04/12/2026)
+// 006 (as etapas do quiz, a barreira do contato e a escolha dos cookies; pedido 25, 04/12/2026), 007 v2 (quem entra na
+// planilha: todos desde 03/12/2026, 12h40 UTC; pedido 27, 05/12/2026)
 // e da limpeza dos leads de teste (v2, com a linha real de 09/11) num Postgres local, sem rede e sem
 // serviço real (etapa 32; planilha do SDR v3, 15/11/2026)
 // Parte de dados/banco/ (ver README.md desta pasta, "Conferido nesta máquina"). Confere
@@ -35,6 +36,12 @@
 //      abriu (a chave secreta continua executando a fila do CRM; o fim do quiz continua entrando na fila) e o
 //      conferir.sql v6 dá 19 de 22 antes da 006 (só as linhas 4, 8 e 22) e 22 de 22 depois, com a linha 6 (service_role)
 //      listando as duas funções da fila do CRM junto da função da planilha: a v5 dava false nela ("20 de 21").
+//      (pedido 26) Lá também a 007 duas vezes, sem mexer no que a 005 abriu, e o conferir.sql v8 com 23 de 23.
+//  12. (pedido 26; pedido 27) A migração 007 v2 duas vezes logo depois da 006 (seção 3f), conferir.sql v8 com 23 linhas
+//      (22 de 23 antes dela, só a linha 23), e quem entra na planilha: do corte (03/12/2026, 12h40 UTC) em diante, todo
+//      fim de quiz, de qualquer faixa, qualificado ou não; antes do corte, só as faixas a e b, como até a v5, mesmo com o
+//      cursor zerado; o segundo exato do corte; a pessoa que volta depois do corte; a recuperação pelo cursor no corte;
+//      quem não aceitou o WhatsApp continua fora; e o "respostas a confirmar" nas faixas b, c e eliminatorio.
 //   7. A limpeza dos leads de teste (limpar-leads-de-teste.sql), duas vezes: só quem tem o nome TESTE
 //      e o e-mail @teste.invalid sai, com os eventos dele; quem tem só uma das marcas, a pessoa de
 //      mentira "de verdade" e os eventos sem pessoa ficam; a trava continua ligada.
@@ -59,6 +66,7 @@ const MIGRACAO_003 = ler('dados/banco/migracoes/003-origem-e-ids.sql');
 const MIGRACAO_004 = ler('dados/banco/migracoes/004-utm-na-abertura-e-recusas.sql');
 const MIGRACAO_005 = ler('dados/banco/migracoes/005-crm-outbox.sql');
 const MIGRACAO_006 = ler('dados/banco/migracoes/006-etapas-do-quiz.sql');
+const MIGRACAO_007 = ler('dados/banco/migracoes/007-planilha-com-todos-os-leads.sql');
 const LEITURA_DO_FUNIL = ler('dados/banco/ler-funil-do-quiz.sql');
 // o código da linha real do Otávio de 09/11/2026 (pedido 24, item 5); no teste, uma pessoa de mentira com esse código
 const ID_LINHA_DE_09_11 = 'f794c36d-7116-4ab3-aec3-54a147de97bc';
@@ -190,7 +198,7 @@ console.log('INFO   · ' + versao + ', papéis anon, authenticated, service_role
   const linhas = await rodarConferir();
   const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
   const final = linhas.find(l => l.n === 99);
-  conferir(final.ok === false && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22]),
+  conferir(final.ok === false && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]),
     'conferir.sql v3 num banco só v2 avisa que faltam as migrações: false nas linhas ' + falsas.join(', ') + ' (' + final.encontrado + ')');
 }
 
@@ -249,7 +257,7 @@ for (const vez of ['primeira', 'segunda']) {
   const linhas = await rodarConferir();
   const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
   const final = linhas.find(l => l.n === 99);
-  conferir(JSON.stringify(falsas) === '[4,8,19,20,21,22]' && final.encontrado === '16 de 22',
+  conferir(JSON.stringify(falsas) === '[4,8,19,20,21,22,23]' && final.encontrado === '16 de 23',
     'conferir.sql v6 com a 001 e sem a 002: false só nas linhas 4, 8, 19, 20, 21 e 22 (' + final.encontrado + ')');
 }
 
@@ -286,7 +294,7 @@ for (const vez of ['primeira', 'segunda']) {
   const linhas = await rodarConferir();
   const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
   const final = linhas.find(l => l.n === 99);
-  conferir(JSON.stringify(falsas) === '[4,8,20,21,22]' && final.encontrado === '17 de 22',
+  conferir(JSON.stringify(falsas) === '[4,8,20,21,22,23]' && final.encontrado === '17 de 23',
     'conferir.sql v6 com a 002 e sem a 003: false só nas linhas 4, 8, 20, 21 e 22 (' + final.encontrado + ')');
 }
 
@@ -332,7 +340,7 @@ for (const vez of ['primeira', 'segunda']) {
   const linhas = await rodarConferir();
   const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
   const final = linhas.find(l => l.n === 99);
-  conferir(JSON.stringify(falsas) === '[4,8,21,22]' && final.encontrado === '18 de 22',
+  conferir(JSON.stringify(falsas) === '[4,8,21,22,23]' && final.encontrado === '18 de 23',
     'conferir.sql v6 com a 003 e sem a 004: false só nas linhas 4, 8, 21 e 22 (' + final.encontrado + ')');
 }
 
@@ -368,12 +376,12 @@ let depoisDa004 = null;
   await so2.close();
 }
 {
-  // entre a 004 e a 006, o conferir.sql v6 avisa nas linhas 4, 8 e 22
+  // entre a 004 e a 006, o conferir.sql v8 avisa nas linhas 4, 8 e 22 (e na 23, da 007)
   const linhas = await rodarConferir();
   const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
   const final = linhas.find(l => l.n === 99);
-  conferir(JSON.stringify(falsas) === '[4,8,22]' && final.encontrado === '19 de 22',
-    'conferir.sql v6 com a 004 e sem a 006: false só nas linhas 4, 8 e 22 (' + final.encontrado + ')');
+  conferir(JSON.stringify(falsas) === '[4,8,22,23]' && final.encontrado === '19 de 23',
+    'conferir.sql v8 com a 004 e sem a 006: false só nas linhas 4, 8, 22 e 23 (' + final.encontrado + ')');
 }
 
 // ═══ 4e. Migração 006 duas vezes (pedido 25) ═══
@@ -415,6 +423,50 @@ let depoisDa006 = null;
   await sem4.close();
 }
 
+// ═══ 4f. Migração 007 duas vezes (pedido 26) ═══
+secao('3f. Migração 007 duas vezes, sobre os dados');
+let depoisDa007 = null;
+{
+  // entre a 006 e a 007, o conferir.sql v8 avisa só na linha 23
+  const linhas = await rodarConferir();
+  const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
+  const final = linhas.find(l => l.n === 99), l23 = linhas.find(l => l.n === 23);
+  conferir(JSON.stringify(falsas) === '[23]' && final.encontrado === '22 de 23' && l23.encontrado === 'leads_para_planilha pelas faixas a e b (v5 ou antes), respostas a confirmar só na faixa b',
+    'conferir.sql v8 com a 006 e sem a 007: false só na linha 23 (' + final.encontrado + '; ' + l23.encontrado + ')');
+  const antes007 = await fotografia();
+  const acessoAntes = (await umaLinha(`select coalesce(proacl::text, 'padrao') || prosecdef || array_to_string(proconfig, ',') as a from pg_proc
+                                         where pronamespace = 'public'::regnamespace and proname = 'leads_para_planilha'`)).a;
+  for (const vez of ['primeira', 'segunda']) {
+    let erro = null;
+    try { await comoDono(MIGRACAO_007); } catch (e) { erro = e; }
+    conferir(!erro, 'migracoes/007-planilha-pelo-qualificado.sql aplicada pelo dono, ' + vez + ' vez, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
+    const depois = await fotografia();
+    conferir(JSON.stringify(depois) === JSON.stringify(antes007),
+      vez + ' vez: os dados que já existiam não mudaram (' + depois.pessoas + ' pessoas e ' + depois.eventos + ' eventos, cada linha igual)');
+    const h = await esquemaAtual();
+    if (vez === 'primeira') depoisDa007 = h;
+    else conferir(h === depoisDa007, 'segunda vez: restrições, colunas, funções e permissões iguais às da primeira');
+  }
+  const acessoDepois = (await umaLinha(`select coalesce(proacl::text, 'padrao') || prosecdef || array_to_string(proconfig, ',') as a from pg_proc
+                                          where pronamespace = 'public'::regnamespace and proname = 'leads_para_planilha'`)).a;
+  conferir(acessoDepois === acessoAntes, 'a função da planilha continua com as mesmas permissões, o definer e o search_path vazio (' + acessoDepois + ')');
+  const colunas = await umaLinha(`select pg_get_function_result('public.leads_para_planilha(timestamptz, uuid, integer)'::regprocedure) as r`);
+  conferir(/^TABLE\(id_pessoa uuid, .*, respostas jsonb, utm_source text, .*, qualificado boolean\)$/.test(colunas.r), 'as colunas da função da planilha não mudaram (as mesmas 29)');
+}
+{
+  // a 007 recusa rodar num banco sem a 003, e não muda nada
+  const sem3 = new PGlite();
+  await sem3.exec(PAPEIS_DE_MENTIRA);
+  await sem3.exec('set role dono'); await sem3.exec(ESQUEMA); await sem3.exec(MIGRACAO); await sem3.exec(MIGRACAO_002); await sem3.exec('reset role');
+  const antes = (await sem3.query(`select md5(prosrc) as h from pg_proc where proname = 'leads_para_planilha'`)).rows[0].h;
+  let erro = null;
+  try { await sem3.exec(MIGRACAO_007); } catch (e) { erro = e; }
+  await sem3.exec('rollback');
+  const depois = (await sem3.query(`select md5(prosrc) as h from pg_proc where proname = 'leads_para_planilha'`)).rows[0].h;
+  conferir(erro && /migração 003/.test(erro.message) && antes === depois, 'num banco sem a migração 003, a 007 para no passo 0 e não muda a função da planilha');
+  await sem3.close();
+}
+
 // ═══ 5. conferir.sql ═══
 secao('4. conferir.sql v3 depois das migrações');
 let totalConferir = '';
@@ -423,7 +475,11 @@ let totalConferir = '';
   for (const l of linhas.filter(l => l.n !== 99 && !l.ok)) conferir(false, 'conferir.sql ' + l.n + ' (' + l.conferencia + '): encontrado ' + l.encontrado);
   const final = linhas.find(l => l.n === 99);
   totalConferir = final.encontrado;
-  conferir(final.ok === true && final.encontrado === '22 de 22', 'conferir.sql: linha "tudo certo" = ' + final.ok + ' (' + final.encontrado + ')');
+  conferir(final.ok === true && final.encontrado === '23 de 23', 'conferir.sql: linha "tudo certo" = ' + final.ok + ' (' + final.encontrado + ')');
+  const l17 = linhas.find(l => l.n === 17);
+  conferir(l17.ok && l17.encontrado === l17.esperado, 'conferir.sql v8, linha 17: o encontrado mostra os valores novos achados, igual ao esperado (' + l17.encontrado + ')');
+  const l23 = linhas.find(l => l.n === 23);
+  conferir(l23.ok && l23.encontrado === 'leads_para_planilha com todos os leads desde 03/12/2026 12h40 UTC, respostas a confirmar nas faixas b, c e eliminatorio', 'conferir.sql v8, linha 23: ' + l23.encontrado);
 }
 
 // ═══ 6. Funções, trocando de papel ═══
@@ -514,8 +570,12 @@ await db.exec(`set session_replication_role = replica;
 {
   const leads = (await comoPapel('service_role', 'select * from public.leads_para_planilha()')).rows;
   const porEmail = Object.fromEntries(leads.map(l => [l.email, l]));
-  conferir(leads.length === 3 && porEmail['migracao1@teste.invalid'] && porEmail['migracao2@teste.invalid'] && porEmail['migracao5@teste.invalid'],
-    'service_role chama leads_para_planilha: 3 leads, só faixas a e b (' + leads.length + ')');
+  // pedido 27 (#134; migração 007 v2): gravados agora, depois do corte de 03/12/2026 12h40 UTC, entram de qualquer faixa
+  conferir(leads.length === 5 && ['1', '2', '3', '4', '5'].every(n => porEmail['migracao' + n + '@teste.invalid']),
+    'service_role chama leads_para_planilha: 5 leads, de todas as faixas, gravados depois do corte de 03/12/2026 12h40 UTC (' + leads.length + ')');
+  const c3 = porEmail['migracao3@teste.invalid'], e4 = porEmail['migracao4@teste.invalid'];
+  conferir(c3 && c3.lead_score_faixa === 'c' && e4 && e4.lead_score_faixa === 'eliminatorio',
+    'a faixa c e o eliminatório chegam com a faixa de cada um, para a planilha mostrar');
   const b = porEmail['migracao2@teste.invalid'];
   conferir(b && JSON.stringify(b.respostas_a_confirmar) === JSON.stringify({ crm: 'Sim, mas pouca gente atualiza', vendedores: '2 ou 3', 'valor-medio': 'R$ 15.000', 'leads-por-mes': '200' }),
     'faixa b: respostas_a_confirmar com valor da venda, vendedores, leads por mês e CRM (15.4): ' + JSON.stringify(b && b.respostas_a_confirmar));
@@ -535,9 +595,9 @@ await db.exec(`set session_replication_role = replica;
     'respostas (002): as respostas completas do quiz, iguais às que a página mandou, na faixa a e na faixa b (com a lista dos números)');
   const pagina1 = (await comoPapel('service_role', 'select * from public.leads_para_planilha(null, null, 2)')).rows;
   const ultimo = pagina1[pagina1.length - 1];
-  const pagina2 = (await comoPapel('service_role', 'select * from public.leads_para_planilha($1, $2, 2)', [ultimo.cursor_gravado_em, ultimo.id_pessoa])).rows;
-  conferir(pagina1.length === 2 && pagina2.length === 1 && !pagina1.some(l => l.id_pessoa === pagina2[0].id_pessoa),
-    'cursor: duas páginas (2 e 1), sem repetir nem perder');
+  const pagina2 = (await comoPapel('service_role', 'select * from public.leads_para_planilha($1, $2, 10)', [ultimo.cursor_gravado_em, ultimo.id_pessoa])).rows;
+  conferir(pagina1.length === 2 && pagina2.length === 3 && !pagina1.some(l => pagina2.some(m => m.id_pessoa === l.id_pessoa)),
+    'cursor: duas páginas (2 e 3), sem repetir nem perder');
   conferir(await codigoComo('service_role', 'select * from public.leads_para_planilha(now(), null)') === '22023', 'cursor pela metade recusado (22023)');
 }
 
@@ -577,19 +637,20 @@ conferir(await sdr(`update public.eventos set clique_fim_quiz = 'agora-nao' wher
   linhas = await rodarConferir();
   falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
   // a função registrar_recusa (004) continua lá, com definer: só perde a permissão do anon (linha 4)
-  conferir(JSON.stringify(falsas) === '[4,19,20,21]',
-    'só a 001 de novo: conferir.sql avisa nas linhas 4 e 19 a 21 (faltam a 002, a 003 e a 004; veio ' + falsas.join(', ') + ')');
+  conferir(JSON.stringify(falsas) === '[4,19,20,21,23]',
+    'só a 001 de novo: conferir.sql avisa nas linhas 4, 19 a 21 e 23 (faltam a 002, a 003, a 004 e a 007; veio ' + falsas.join(', ') + ')');
   await comoDono(MIGRACAO_002);
   await comoDono(MIGRACAO_003);
   await comoDono(MIGRACAO_004);
   // a 004 de novo revoga tudo: a porta da 006 fica sem a permissão do anon até a 006 rodar de novo
   linhas = await rodarConferir();
   falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
-  conferir(JSON.stringify(falsas) === '[4]', 'a 004 de novo depois da 006: conferir.sql avisa só na linha 4 (o anon perdeu registrar_medicao; veio ' + falsas.join(', ') + ')');
+  conferir(JSON.stringify(falsas) === '[4,23]', 'a 004 de novo depois da 006: conferir.sql avisa na linha 4 (o anon perdeu registrar_medicao) e na 23 (a 003 de novo trouxe a planilha v5; veio ' + falsas.join(', ') + ')');
   await comoDono(MIGRACAO_006);
+  await comoDono(MIGRACAO_007);
   const depois = await fotografia();
-  conferir(JSON.stringify(depois) === JSON.stringify(antesDeNovo) && (await esquemaAtual()) === depoisDa006,
-    'a 002, a 003, a 004 e a 006 de novo deixam o esquema igual ao de antes, sem mudar nenhum dado');
+  conferir(JSON.stringify(depois) === JSON.stringify(antesDeNovo) && (await esquemaAtual()) === depoisDa007,
+    'a 002, a 003, a 004, a 006 e a 007 de novo deixam o esquema igual ao de antes, sem mudar nenhum dado');
 }
 
 // e o conferir.sql no fim, de novo
@@ -1024,8 +1085,8 @@ secao('11. Num banco com a migração 005 (o envio ao Triad CRM): a 006 não mex
   const antes6 = await linhasDoConferir();
   const falsasAntes = antes6.filter(l => l.n !== 99 && l.ok === false).map(l => l.n).join(',');
   const seisAntes = antes6.find(l => l.n === 6);
-  conferir(antes6.find(l => l.n === 99).encontrado === '19 de 22' && falsasAntes === '4,8,22' && seisAntes.ok === true && seisAntes.encontrado === SEIS_COM_A_005,
-    'conferir.sql v6 com a 005 e antes da 006: 19 de 22, só as linhas 4, 8 e 22 (as da 006); a linha 6 já passa, com as duas funções da fila do CRM (false: ' + falsasAntes + '; linha 6: ' + seisAntes.encontrado + ')');
+  conferir(antes6.find(l => l.n === 99).encontrado === '19 de 23' && falsasAntes === '4,8,22,23' && seisAntes.ok === true && seisAntes.encontrado === SEIS_COM_A_005,
+    'conferir.sql v8 com a 005 e antes da 006: 19 de 23, só as linhas 4, 8 e 22 (as da 006) e 23 (a da 007); a linha 6 já passa, com as duas funções da fila do CRM (false: ' + falsasAntes + '; linha 6: ' + seisAntes.encontrado + ')');
   let erro = null;
   try { await dono5(MIGRACAO_006); await dono5(MIGRACAO_006); } catch (e) { erro = e; }
   conferir(!erro, 'a 006 roda duas vezes por cima da 005, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
@@ -1036,11 +1097,87 @@ secao('11. Num banco com a migração 005 (o envio ao Triad CRM): a 006 não mex
     'o fim do quiz de um lead TESTE com aceite continua entrando na fila do CRM (pela porta de sempre)');
   conferir(await como5('anon', 'select public.registrar_medicao($1::jsonb)', [JSON.stringify({ medicao: { tipo: 'etapa', id_sessao: 'sessao-crm-51', etapa: 'nome', ordem: 1, segundos: 3 } })]) === 'ok',
     'e a etapa do quiz entra pela porta nova');
+  const depois6 = await linhasDoConferir();
+  conferir(depois6.find(l => l.n === 99).encontrado === '22 de 23' && depois6.filter(l => l.n !== 99 && l.ok === false).map(l => l.n).join(',') === '23',
+    'conferir.sql v8 com a 005 e a 006, sem a 007: 22 de 23, só a linha 23');
+  // pedido 26: a 007 duas vezes por cima da 005, como no banco do ar
+  erro = null;
+  try { await dono5(MIGRACAO_007); await dono5(MIGRACAO_007); } catch (e) { erro = e; }
+  conferir(!erro, 'a 007 roda duas vezes por cima da 005 e da 006, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
+  conferir((await acessos005()) === antes5, 'as funções, a fila e o gatilho da 005 ficam com as mesmas permissões depois da 007');
+  conferir(await como5('service_role', 'select * from public.safra_crm_claim()') === 'ok' && await como5('service_role', 'select * from public.leads_para_planilha()') === 'ok',
+    'a chave secreta continua executando a fila do CRM e a função da planilha');
   const saidas = await dono5(CONFERIR);
   const final = saidas[saidas.length - 1].rows.find(l => l.n === 99);
   const seis = saidas[saidas.length - 1].rows.find(l => l.n === 6);
-  conferir(final.ok === true && final.encontrado === '22 de 22' && seis.ok === true && seis.encontrado === SEIS_COM_A_005,
-    'conferir.sql v6 com a 005 e a 006 no banco: ' + final.encontrado + '; a linha 6 com tudo o que a chave secreta pode, e a 006 não deu nada a ela (' + seis.encontrado + ')');
+  conferir(final.ok === true && final.encontrado === '23 de 23' && seis.ok === true && seis.encontrado === SEIS_COM_A_005,
+    'conferir.sql v8 com a 005, a 006 e a 007 no banco: ' + final.encontrado + '; a linha 6 com tudo o que a chave secreta pode, e a 006 e a 007 não deram nada a ela (' + seis.encontrado + ')');
+  await b.close();
+}
+
+// ═══ 12. Migração 007 v2 · quem entra na planilha: todos desde 03/12/2026, 12h40 UTC (pedido 27; #134) ═══
+secao('12. Migração 007 v2 · quem entra na planilha: todos desde 03/12/2026, 12h40 UTC (pedido 27)');
+{
+  const b = new PGlite();
+  await b.exec(`set time zone 'UTC'`);
+  await b.exec(PAPEIS_DE_MENTIRA);
+  const dono7 = async (sql) => { await b.exec('set role dono'); try { return await b.exec(sql); } finally { await b.exec('reset role'); } };
+  for (const sql of [ESQUEMA, CATALOGO, MIGRACAO, MIGRACAO_002, MIGRACAO_003, MIGRACAO_004, MIGRACAO_005, MIGRACAO_006, MIGRACAO_007]) await dono7(sql);
+  const sorte = (n) => String(n).padStart(6, '0');
+  const ID = (tipo, n, k = 0) => tipo + '-176490000000' + k + '-' + sorte(n);
+  // cada fim de quiz com a hora de gravação escolhida (o relógio do servidor), pelo id_lead, que é único
+  const gravar7 = async (n, faixa, nota, qualificado, gravadoEm, extra = {}, pessoa = {}) => {
+    const k = extra.k || 0;
+    const p = pacoteFim(n, { faixa, nota, sessao: 'sessao-criterio-' + n + '-' + k, respostas: RESPOSTAS_B });
+    Object.assign(p.pessoa, pessoa);
+    Object.assign(p.evento, { versao_entrega: 2, id_lead: ID('lead', n, k) });
+    if (qualificado !== undefined) Object.assign(p.evento, { qualificado }, qualificado ? { id_qualificado: ID('qualificado', n, k) } : {});
+    await b.transaction(async (tx) => { await tx.exec('set local role anon'); await tx.query('select public.registrar_fim_quiz($1::jsonb)', [JSON.stringify(p)]); });
+    await b.exec('set session_replication_role = replica');
+    await b.query(`update public.eventos set gravado_em = $1::timestamptz where tipo = 'fim_quiz' and id_lead = $2`, [gravadoEm, ID('lead', n, k)]);
+    await b.exec('set session_replication_role = origin');
+  };
+  // antes do corte: só as faixas a e b, como até a v5
+  await gravar7(71, 'a', 96, undefined, '2026-11-10 10:00:00+00');            // antigo, sem o campo, faixa a: entra, como antes
+  await gravar7(72, 'c', 30, undefined, '2026-11-10 11:00:00+00');            // antigo, sem o campo, faixa c: fica fora, como antes
+  await gravar7(73, 'eliminatorio', 40, false, '2026-12-01 09:00:00+00');     // v17, não qualificado, antes do corte: fica fora
+  await gravar7(74, 'b', 55, true, '2026-12-02 09:00:00+00');                 // v17, faixa b: entra, como antes
+  await gravar7(79, 'c', 30, false, '2026-12-03 12:39:59+00');                // um segundo antes do corte, faixa c: fica fora
+  // do corte em diante: todo fim de quiz, de qualquer faixa, qualificado ou não, com ou sem utm
+  await gravar7(80, 'c', 30, false, '2026-12-03 12:40:00+00');                // exatamente no corte, faixa c: entra
+  await gravar7(75, 'c', 24, false, '2026-12-03 15:00:00+00');                // faixa c, não qualificado: entra
+  await gravar7(76, 'eliminatorio', 81, false, '2026-12-04 10:00:00+00');     // eliminatório: entra
+  await gravar7(72, 'b', 60, true, '2026-12-04 11:00:00+00', { k: 1 });       // a pessoa 72 de novo, depois do corte: entra por este
+  await gravar7(77, 'a', 90, true, '2026-12-05 09:00:00+00');                 // faixa a qualificada: entra, como sempre
+  await gravar7(74, 'c', 30, false, '2026-12-05 09:30:00+00', { k: 1 });      // a pessoa 74 de novo: já entrou pelo de antes, não volta
+  await gravar7(78, 'c', 24, true, '2026-12-05 10:00:00+00', {}, { consentimento_whatsapp: 'nao' });   // sem aceite de WhatsApp: fica fora, como sempre
+  const comServico = (sql, params) => b.transaction(async (tx) => { await tx.exec('set local role service_role'); return tx.query(sql, params); });
+  const leads = (await comServico('select * from public.leads_para_planilha()')).rows;
+  const quem = leads.map(l => l.email.replace('migracao', '').replace('@teste.invalid', ''));
+  conferir(JSON.stringify(quem) === JSON.stringify(['71', '74', '80', '75', '76', '72', '77']),
+    'com o cursor zerado, na ordem de chegada: de antes do corte, só as faixas a e b (71, 74); do corte em diante, todos (80, 75, 76, 72, 77); ficam fora a faixa c e o não qualificado de antes do corte (72 antigo, 73, 79) e quem não aceitou o WhatsApp (78) (veio ' + quem.join(', ') + ')');
+  const por = Object.fromEntries(leads.map((l, i) => [quem[i], l]));
+  conferir(por['75'] && por['75'].lead_score_faixa === 'c' && por['75'].qualificado === false && por['75'].id_qualificado === null
+      && por['76'] && por['76'].lead_score_faixa === 'eliminatorio' && por['76'].qualificado === false
+      && por['77'] && por['77'].lead_score_faixa === 'a' && por['77'].qualificado === true && por['77'].id_qualificado === ID('qualificado', 77),
+    'a faixa e o qualificado chegam como foram gravados (c e eliminatorio não qualificados; a qualificado, com o id_qualificado)');
+  const CONFIRMAR = { crm: 'Sim, mas pouca gente atualiza', vendedores: '2 ou 3', 'valor-medio': 'R$ 15.000', 'leads-por-mes': '200' };
+  conferir(['74', '80', '75', '76', '72'].every(k => por[k] && JSON.stringify(ordenado(por[k].respostas_a_confirmar)) === JSON.stringify(ordenado(CONFIRMAR))) && por['71'].respostas_a_confirmar === null && por['77'].respostas_a_confirmar === null,
+    'respostas a confirmar nas faixas b, c e eliminatorio (o SDR confirma por telefone antes de marcar); na faixa a, vazio');
+  conferir(por['72'] && por['72'].id_lead === ID('lead', 72, 1) && por['72'].lead_score_faixa === 'b',
+    'a pessoa 72 (faixa c antes do corte) entra pelo fim de quiz de depois do corte');
+  conferir(por['74'] && por['74'].id_lead === ID('lead', 74) && por['74'].lead_score_faixa === 'b',
+    'a pessoa 74 entra pelo primeiro fim de quiz (o de antes do corte, que já estava na planilha), e não pelo de depois');
+  // a recuperação do pedido 27: o cursor em 03/12/2026 12h40 UTC, com o menor id_pessoa possível
+  const rec = (await comServico('select * from public.leads_para_planilha($1, $2, 200)', ['2026-12-03 12:40:00+00', '00000000-0000-0000-0000-000000000000'])).rows;
+  const quemRec = rec.map(l => l.email.replace('migracao', '').replace('@teste.invalid', ''));
+  conferir(JSON.stringify(quemRec) === JSON.stringify(['80', '75', '76', '72', '77']),
+    'a recuperação (cursor em 03/12/2026 12h40 UTC): só os de depois do corte, o do segundo exato incluído, nenhum de antes (veio ' + quemRec.join(', ') + ')');
+  // o cursor anda sobre a ordem nova sem pular nem repetir
+  const pg1 = (await comServico('select * from public.leads_para_planilha(null, null, 3)')).rows;
+  const u = pg1[pg1.length - 1];
+  const pg2 = (await comServico('select * from public.leads_para_planilha($1, $2, 10)', [u.cursor_gravado_em, u.id_pessoa])).rows;
+  conferir(JSON.stringify(pg1.concat(pg2).map(l => l.id_pessoa)) === JSON.stringify(leads.map(l => l.id_pessoa)), 'com o cursor, em duas páginas: os mesmos 7, sem pular nem repetir');
   await b.close();
 }
 

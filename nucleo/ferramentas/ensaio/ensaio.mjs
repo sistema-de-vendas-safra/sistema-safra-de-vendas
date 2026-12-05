@@ -1,5 +1,5 @@
 // Ensaio geral do protótipo do funil-01, ponta a ponta, sem serviço real (etapa 25)
-// id: ensaio-prototipo-funil-01 · versao 18 · rascunho · otavio: pendente (ver README.md desta pasta)
+// id: ensaio-prototipo-funil-01 · versao 20 · rascunho · otavio: pendente (ver README.md desta pasta)
 //
 // Um comando só, de dentro desta pasta:   npm run ensaio
 // ou da raiz do repositório:              node nucleo/ferramentas/ensaio/ensaio.mjs
@@ -76,6 +76,21 @@
 //  escolhas_cookies, também; um aparelho da equipe (cookie svs_equipe=1) recusa e para no faturamento; alguém para no contato
 //  depois de um toque com tudo vazio; a consulta pronta (dados/banco/ler-funil-do-quiz.sql) roda inteira e bate com a contagem
 //  direta, sem a equipe; e, no wrangler dev, o limite de 60 por minuto da medição, à parte do limite do inicio_quiz.
+//  (v19; pedido 26, decisão do Otávio #132, 04/12/2026) O novo critério de lead qualificado: fatura a partir de R$ 50 mil e tem
+//  pelo menos um vendedor (quiz-01-pagina v18, CRITERIO_DO_FIM = 'junior'). A migração 007 entra depois da 006 (duas vezes, os dados
+//  de antes iguais; conferir.sql v7, 23 de 23), e a planilha é o Codigo.gs v6, que lê o qualificado. Os dois leads de teste do
+//  pedido: a TESTE Carla Ensaio (faixa c, nota 24, que até a v17 ia para o relatório de não qualificado) agora vai para a conversa
+//  gratuita, com qualificado = true, id_qualificado e quiz_qualificado, e entra na planilha com as respostas a confirmar; o TESTE
+//  Paulo Ensaio (faturamento "Menos de R$ 50 mil") continua não qualificado: relatório de não qualificado, qualificado = false,
+//  sem quiz_qualificado e fora da planilha.
+//  (v20; pedido 27, decisão do Otávio #134, 05/12/2026) Todo lead que termina o quiz entra na planilha, qualificado ou não, e a
+//  conversa gratuita aparece para todo mundo (quiz-01-pagina v19). A migração 007 é a v2 (todos os fins de quiz desde 03/12/2026,
+//  12h40 UTC; antes disso, só as faixas a e b), e a planilha é o Codigo.gs v7, com a coluna qualificado na 21 e o aviso no
+//  WhatsApp (a Evolution API de mentira mora no processo da planilha; nada sai de 127.0.0.1). Os dados de antes são datados de
+//  09/11/2026, antes do corte, como os de verdade: as faixas a entram e o eliminatório de antes não. Os dois leads de teste do
+//  pedido: a TESTE Carla Ensaio (qualificada) e o TESTE Paulo Ensaio (não qualificado) passam os dois pela conversa, cada um
+//  com o seu texto, respondem "Sim, eu quero" e entram na planilha com o aviso ("Qualificado: sim" e "Qualificado: não" na
+//  primeira linha). As cinco pessoas da seção 6 passam pela conversa; a etapa conversa vai ao dataLayer (ordem 17).
 //
 // Só valores de mentira, gerados em tempo de execução. Só 127.0.0.1. Dados de pessoa de teste,
 // marcados (#102): nome começando por TESTE, e-mail @teste.invalid. Nada é gravado no repositório:
@@ -147,6 +162,9 @@ const PESSOA_ELIM = { nome: 'TESTE Paulo Ensaio', email: 'paulo.ensaio@teste.inv
 const PESSOA_CORTE = { nome: 'TESTE Carla Ensaio', email: 'carla.ensaio@teste.invalid', tel: '00900000006' };
 const PESSOA_B = { nome: 'TESTE Bia Ensaio', email: 'bia.ensaio@teste.invalid', tel: '00900000007' };
 const PESSOA_DESMARCADA = { nome: 'TESTE Davi Ensaio', email: 'davi.ensaio@teste.invalid', tel: '00900000008' };
+// v20 (quiz-01-pagina v19; #134): as duas perguntas da conversa gratuita, a do qualificado (a de sempre) e a de quem não se qualificou
+const CONVERSA_QUALIFICADO = 'Quer uma conversa gratuita comigo? Eu te apresento um plano de ação de 90 dias para aumentar a eficácia do sistema de vendas da sua empresa.';
+const CONVERSA_NAO_QUALIFICADO = 'Quer conversar com o meu time sobre o seu diagnóstico? É gratuito, e a gente olha com você por onde começar com o que você já tem.';
 // Pelo Node (casos de erro):
 const PESSOA_SEM_CATALOGO = { nome: 'TESTE Sem Catalogo', email: 'sem.catalogo@teste.invalid', telefone: '+55 (00) 90000-0003' };
 const PESSOA_SEM_CONSENTIMENTO = { nome: 'TESTE Sem Consentimento', email: 'sem.consentimento@teste.invalid', telefone: '+55 (00) 90000-0004' };
@@ -179,8 +197,9 @@ const EXEMPLO = {
   numeros: ['200', '100', '50', '40', '2'], causa: 'Em até 1 hora', causa2: '1 ou 2', causa3: 'Alguns'
 };
 const ELIMINATORIO = Object.assign({}, EXEMPLO, { faturamento: 'Menos de R$ 50 mil' });
-// O corte mais restritivo (14.2; quiz-01-pagina v3): faixa c que passa no corte do Júnior. Até a v2 ia para o
-// plano; agora vai para o relatório de quem não se qualifica. Nota 24 (a conta está em testar-quiz-01.js, FAIXA_C).
+// Faixa c que passa no corte do Júnior (fatura de R$ 50 mil a R$ 150 mil, 1 vendedor). Nota 24 (a conta está em testar-quiz-01.js,
+// FAIXA_C). Até a v2 da página ia para o plano; da v3 à v17, pelo corte mais restritivo (14.2), para o relatório de quem não se
+// qualifica; desde a v18 (#132), é qualificada e vai para a conversa gratuita.
 const FAIXA_C = Object.assign({}, EXEMPLO, {
   faturamento: 'R$ 50 mil a R$ 150 mil', ticket: '6000', vendedores: '1', crm: 'Não. Fica no WhatsApp e na cabeça de cada um',
   cargo: 'Vendedor(a)', numeros: ['30', '15', '5', '4', '1']
@@ -304,7 +323,7 @@ const CINCO_UTM = { utm_source: 'bio', utm_medium: 'cpc', utm_campaign: 'funil-0
 
 const COLUNAS_PLANILHA = ['id_pessoa', 'nome', 'telefone', 'email', 'empresa', 'consentimento_whatsapp', 'consentimento_email',
   'lead_score_faixa', 'lead_score_nota', 'respostas_a_confirmar', 'entrou_em', 'tentativas_feitas', 'clique_fim_quiz',
-  'estagio', 'estado', 'data_volta', 'canal', 'contato_em', 'reuniao_em', 'produto'];
+  'estagio', 'estado', 'data_volta', 'canal', 'contato_em', 'reuniao_em', 'produto', 'qualificado'];
 // v12: a aba respostas da planilha do SDR v3 (funis/funil-01/planilha-sdr.md v3, "Aba respostas")
 const COLUNAS_RESPOSTAS = ['id_pessoa', 'nome', 'entrou_em', 'lead_score_faixa', 'lead_score_nota',
   'ramo', 'faturamento', 'vendedores', 'quem marca a conversa', 'valor médio da venda',
@@ -419,6 +438,7 @@ async function principal() {
   const MIGRACAO_003 = readFileSync(join(RAIZ, 'dados/banco/migracoes/003-origem-e-ids.sql'), 'utf8');
   const MIGRACAO_004 = readFileSync(join(RAIZ, 'dados/banco/migracoes/004-utm-na-abertura-e-recusas.sql'), 'utf8');
   const MIGRACAO_006 = readFileSync(join(RAIZ, 'dados/banco/migracoes/006-etapas-do-quiz.sql'), 'utf8');
+  const MIGRACAO_007 = readFileSync(join(RAIZ, 'dados/banco/migracoes/007-planilha-com-todos-os-leads.sql'), 'utf8');
   const CONFERIR = readFileSync(join(RAIZ, 'dados/banco/conferir.sql'), 'utf8');
   const CATALOGO = readFileSync(join(RAIZ, 'dados/banco/catalogo-prototipo.sql'), 'utf8');
 
@@ -435,7 +455,7 @@ async function principal() {
       if (!l.ok) conferir(false, rotulo + ' · conferir.sql ' + l.n + ' (' + l.conferencia + '): encontrado ' + l.encontrado);
     }
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.ok === true && final.encontrado === '22 de 22',
+    conferir(final && final.ok === true && final.encontrado === '23 de 23',
       rotulo + ' · conferir.sql: linha "tudo certo" = ' + (final && final.ok) + ' (' + (final && final.encontrado) + ')');
   }
   {
@@ -443,7 +463,7 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.ok === false && final.encontrado === '11 de 22' && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22]),
+    conferir(final && final.ok === false && final.encontrado === '11 de 23' && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]),
       'antes das migrações · conferir.sql avisa que faltam as migrações: false nas linhas ' + falsas.join(', ') + ' (' + (final && final.encontrado) + ')');
   }
 
@@ -468,11 +488,16 @@ async function principal() {
     await gravarAntes(ANTES.imitaOtavio, 'sessao-antes-1'), await gravarAntes(ANTES.ana, 'sessao-antes-2'),
     await gravarAntes(ANTES.bruno, 'sessao-antes-3'), await gravarAntes(ANTES.duplo, 'sessao-antes-4'), await gravarAntes(ANTES.duplo, 'sessao-antes-5')
   ];
-  // Eles foram gravados de manhã: o gravado_em volta 6 horas, como o superusuário do PGlite, com os gatilhos
-  // desligados só nesta sessão (o mesmo contorno da seção 7; ver README.md, "O contorno da margem de 1 minuto").
+  // Eles são do teste de 09/11/2026 (v20; até a v19 do ensaio, gravados de manhã, 6 horas antes): o gravado_em e o ocorrido_em
+  // vão para 09/11/2026 às 13h UTC, com os mesmos intervalos entre eles, antes do corte da migração 007 v2 (03/12/2026, 12h40
+  // UTC), como os dados de verdade. Como o superusuário do PGlite, com os gatilhos desligados só nesta sessão (o mesmo contorno
+  // da seção 7; ver README.md, "O contorno da margem de 1 minuto").
   await naFila(async () => {
     await db.exec(`set session_replication_role = replica`);
-    try { await db.query(`update public.eventos set gravado_em = gravado_em - interval '6 hours', ocorrido_em = ocorrido_em - interval '6 hours'`); }
+    try {
+      await db.query(`update public.eventos set gravado_em = gravado_em - x.d, ocorrido_em = ocorrido_em - x.d
+        from (select min(gravado_em) - timestamptz '2026-11-09 13:00:00+00' as d from public.eventos) x`);
+    }
     finally { await db.exec(`set session_replication_role = origin`); }
   });
   const contar = async (sql, params = []) => Number((await naFila(() => db.query(sql, params))).rows[0].n);
@@ -516,8 +541,8 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '16 de 22' && JSON.stringify(falsas) === '[4,8,19,20,21,22]',
-      'depois da 001 e antes da 002 · conferir.sql v6 avisa nas linhas 19 a 22 e, pelas portas registrar_recusa e registrar_medicao que só a 004 e a 006 criam, nas 4 e 8 (' + (final && final.encontrado) + ')');
+    conferir(final && final.encontrado === '16 de 23' && JSON.stringify(falsas) === '[4,8,19,20,21,22,23]',
+      'depois da 001 e antes da 002 · conferir.sql v7 avisa nas linhas 19 a 23 e, pelas portas registrar_recusa e registrar_medicao que só a 004 e a 006 criam, nas 4 e 8 (' + (final && final.encontrado) + ')');
   }
   // v12: a migração 002 (as respostas completas na função da planilha) duas vezes, sobre os mesmos dados
   let esquemaDa002 = null;
@@ -550,8 +575,8 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '18 de 22' && JSON.stringify(falsas) === '[4,8,21,22]',
-      'depois da 003 e antes da 004 · conferir.sql v6 avisa nas linhas 4, 8, 21 e 22 (' + (final && final.encontrado) + ')');
+    conferir(final && final.encontrado === '18 de 23' && JSON.stringify(falsas) === '[4,8,21,22,23]',
+      'depois da 003 e antes da 004 · conferir.sql v7 avisa nas linhas 4, 8, 21, 22 e 23 (' + (final && final.encontrado) + ')');
   }
   // v16 (pedido 24): a migração 004 (as utm de texto livre na abertura e a contagem das recusas) duas vezes, sobre os mesmos dados
   let esquemaDa004 = null;
@@ -572,8 +597,8 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '19 de 22' && JSON.stringify(falsas) === '[4,8,22]',
-      'depois da 004 e antes da 006 · conferir.sql v6 avisa nas linhas 4, 8 e 22 (' + (final && final.encontrado) + ')');
+    conferir(final && final.encontrado === '19 de 23' && JSON.stringify(falsas) === '[4,8,22,23]',
+      'depois da 004 e antes da 006 · conferir.sql v7 avisa nas linhas 4, 8, 22 e 23 (' + (final && final.encontrado) + ')');
   }
   // v18 (pedido 25): a migração 006 (as etapas do quiz, as barreiras do contato e a escolha dos cookies) duas vezes, sobre os mesmos dados
   let esquemaDa006 = null;
@@ -591,6 +616,27 @@ async function principal() {
   conferir(await contar(`select (select count(*) from public.etapas_vistas) + (select count(*) from public.barreiras_contato) + (select count(*) from public.escolhas_cookies) + (select count(*) from public.medicao_cota) as n`) === 0
     && await contar(`select count(*) as n from public.etapas_do_quiz`) === 19,
     'migração 006: as tabelas da medição nascem vazias, e a lista das etapas tem 19 linhas (numeros e chute na mesma ordem)');
+  {
+    // v19: entre a 006 e a 007, o conferir.sql v7 avisa só na linha 23 (falta a 007, com a planilha pelo qualificado)
+    const linhas = await linhasDoConferir();
+    const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
+    const final = linhas.find(l => l.n === 99);
+    conferir(final && final.encontrado === '22 de 23' && JSON.stringify(falsas) === '[23]',
+      'depois da 006 e antes da 007 · conferir.sql v7 avisa só na linha 23 (' + (final && final.encontrado) + ')');
+  }
+  // v19 (pedido 26): a migração 007 (quem entra na planilha: o qualificado do fim do quiz) duas vezes, sobre os mesmos dados
+  let esquemaDa007 = null;
+  for (const vez of ['primeira', 'segunda']) {
+    let erro = null;
+    try { await comoDono(MIGRACAO_007); } catch (e) { erro = e; }
+    conferir(!erro, 'migracoes/007-planilha-com-todos-os-leads.sql aplicada pelo dono, ' + vez + ' vez, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
+    const depois = await fotografia();
+    conferir(JSON.stringify(depois) === JSON.stringify(antesDaMigracao),
+      'migração 007, ' + vez + ' vez: os dados de antes não mudaram (' + depois.pessoas + ' pessoas e ' + depois.eventos + ' eventos, cada linha igual)');
+    const h = await esquemaAtual();
+    if (vez === 'primeira') esquemaDa007 = h;
+    else conferir(h === esquemaDa007, 'migração 007, segunda vez: restrições, colunas, funções e permissões iguais às da primeira');
+  }
   fotografiaDeAntesInicial = await fotografiaDeAntes(naFila, db);
   await rodarConferir('depois das migrações');
 
@@ -980,13 +1026,18 @@ async function principal() {
   // saem FALHOU, em vez de o ensaio parar no meio (até a v9, parava com erro). As telas por onde o quiz passou ficam anotadas com o
   // caminho da página em cada uma, e os dois links da política do quiz (o da abertura e o da tela do contato) são clicados.
   // v11 (quiz-01-pagina v8): conversa = a opção que a pessoa responde na conversa gratuita com o Junior, quando o fim é #conversa
-  async function fazerQuiz({ landing, busca, respostas, pessoa, largura, telaFinal, desmarcar = false, clique = null, botao = BOTAO_GRANDE, conversa = null }) {
+  // v20 (quiz-01-pagina v19; #134): todo mundo passa pela conversa. conversa é a opção (sem ela, "Agora não"), e telaFinal é o
+  // relatório que o botão dela abre (relatorio, relatorio-nao, relatorio-saudavel ou relatorio-saudavel-nao). O clique do
+  // relatório (até a v19 do ensaio, "Tenho interesse" e "Quero marcar uma conversa") saiu: depois da conversa, o relatório só
+  // tem o convite do WhatsApp, que abre outra aba
+  async function fazerQuiz({ landing, busca, respostas, pessoa, largura, telaFinal, desmarcar = false, botao = BOTAO_GRANDE, conversa = 'Agora não' }) {
     const ctx = await novoContexto(largura);
     const page = await ctx.newPage();
     const api = [], idas = [], telas = [];
     const SEM_LEITURA = { charset: '', modo: '', titulo: '', fontes: [] };
     const r = { endereco: new URL(BASE + landing + busca), sessao: null, visita: null, inicio: null, fim: null, clique: null, aviso: false, caixaMarcada: false, caixas: 0,
-      naLanding: SEM_LEITURA, noQuiz: SEM_LEITURA, api, telaFinal: 'não chegou ao fim', telas, direto: false, politica: {}, erro: null, resposta: null, botaoConversa: null, relatorio: null, camada: null };
+      naLanding: SEM_LEITURA, noQuiz: SEM_LEITURA, api, telaFinal: 'não chegou ao fim', telas, direto: false, politica: {}, erro: null, resposta: null, botaoConversa: null, relatorio: null, camada: null,
+      telaConversa: 'não chegou à conversa', pergunta: null };
     page.on('console', m => consoleTexto.push(m.text()));
     page.on('response', rr => { const e = new URL(rr.url()); if (rr.url().startsWith(BASE + '/api/')) api.push({ rota: e.pathname, tipo: tipoDoPedido(rr.request()), status: rr.status() }); });
     try {
@@ -1044,18 +1095,15 @@ async function principal() {
       await page.click('#enviar');
       const rf = fim ? await fim : null;
       r.fim = rf && rf.status();
-      // Espera a tela do fim, qualquer que seja; a conferência diz se foi a esperada (assim um corte errado vira FALHOU, não erro)
+      // v20: a tela depois do contato é a conversa, para todo mundo (até a v19 do ensaio, o relatório vinha direto para quem não
+      // era qualificado com etapa fraca). Espera a conversa ou um relatório; a conferência diz se foi a esperada
       await page.waitForFunction(() => /^#(conversa|relatorio(-nao|-saudavel|-saudavel-nao)?)$/.test(location.hash), null, { timeout: 15000 });
-      r.telaFinal = await page.evaluate(() => location.hash);
-      telas.push([r.telaFinal.slice(1), new URL(page.url()).pathname]);
-      if (clique && r.telaFinal === '#' + telaFinal) {
-        const doClique = desmarcar ? null : page.waitForResponse(ehEvento('interesse_pos_relatorio'), { timeout: 15000 }).catch(() => null);
-        await page.locator('[data-acao="' + clique + '"]').first().click();
-        const rc = doClique ? await doClique : null;
-        r.clique = rc && rc.status();
-      }
-      // v11: na conversa gratuita, a opção (o clique vai a /api/evento), a resposta do Junior e o botão que abre o relatório
-      if (conversa && r.telaFinal === '#' + telaFinal) {
+      r.telaConversa = await page.evaluate(() => location.hash);
+      telas.push([r.telaConversa.slice(1), new URL(page.url()).pathname]);
+      // v11: na conversa gratuita, a pergunta, a opção (o clique vai a /api/evento), a resposta do Junior e o botão que abre o relatório
+      if (r.telaConversa === '#conversa') {
+        await page.waitForTimeout(300);
+        r.pergunta = await page.evaluate(() => { const q = document.querySelector('.conversa .balao--atual .pergunta__q'); return q ? q.innerText.trim() : null; });
         const doClique = desmarcar ? null : page.waitForResponse(ehEvento('interesse_pos_relatorio'), { timeout: 15000 }).catch(() => null);
         await opcao(conversa);
         const rc = doClique ? await doClique : null;
@@ -1065,7 +1113,9 @@ async function principal() {
         r.resposta = await page.evaluate(() => { const f = [...document.querySelectorAll('.conversa .balao--bot .fala')]; return f.length ? f[f.length - 1].innerText.trim() : null; });
         r.botaoConversa = (await bt.innerText()).replace(/\s+/g, ' ').trim();
         await bt.click();
-        await naTela('relatorio');
+        await page.waitForFunction(() => /^#relatorio(-nao|-saudavel|-saudavel-nao)?$/.test(location.hash), null, { timeout: 15000 });
+        r.telaFinal = await page.evaluate(() => location.hash);
+        telas.push([r.telaFinal.slice(1), new URL(page.url()).pathname]);
         await page.waitForTimeout(300);
         r.relatorio = await page.evaluate(() => {
           const convite = document.querySelector('.relatorio .cta');
@@ -1097,7 +1147,7 @@ async function principal() {
   }
 
   // Lead 1: landing-page-02 pelo botão do topo, utm bio, 1440, o exemplo do lead score (96, faixa a), caixa marcada
-  const q1 = await fazerQuiz({ landing: '/', busca: '?utm_source=bio&utm_campaign=funil-01', respostas: EXEMPLO, pessoa: PESSOA_A, largura: 1440, telaFinal: 'conversa', botao: BOTAO_DO_TOPO, conversa: 'Sim, eu quero' });
+  const q1 = await fazerQuiz({ landing: '/', busca: '?utm_source=bio&utm_campaign=funil-01', respostas: EXEMPLO, pessoa: PESSOA_A, largura: 1440, telaFinal: 'relatorio', botao: BOTAO_DO_TOPO, conversa: 'Sim, eu quero' });
   conferir(q1.visita === 201, 'landing: a visita foi gravada (POST /api/evento, ' + q1.visita + ')');
   conferir(q1.naLanding.modo === 'CSS1Compat' && q1.naLanding.charset === 'UTF-8', 'landing: modo padrão (' + q1.naLanding.modo + ') e UTF-8 (34.13)');
   conferir(LISTA_FONTES['landing-02'].length === 0 || q1.naLanding.fontes.includes('Geist'), 'landing: Geist carregada de /fontes/, sem o Google (' + q1.naLanding.fontes.join(', ') + ')');
@@ -1158,7 +1208,7 @@ async function principal() {
   // v5: o quiz abre na abertura, com o cabeçalho e o botão da landing-page-02 (Geist); a letra de mão (Permanent Marker) fica para o relatório
   conferir(['Inter', 'Space Grotesk', 'Geist'].every(n => q1.noQuiz.fontes.includes(n)), 'quiz: Inter, Space Grotesk e Geist carregadas de /analise/fontes/ na abertura (' + q1.noQuiz.fontes.join(', ') + ')');
   conferir(q1.caixaMarcada && q1.caixas === 1, 'quiz: uma caixa de aceite só, já marcada (13.4)');
-  conferir(q1.fim === 201 && !q1.aviso && q1.telaFinal === '#conversa', 'lead A: POST /api/fim-quiz gravado (' + q1.fim + '), tela da conversa gratuita com o Junior, sem aviso de falha');
+  conferir(q1.fim === 201 && !q1.aviso && q1.telaConversa === '#conversa' && q1.pergunta === CONVERSA_QUALIFICADO, 'lead A: POST /api/fim-quiz gravado (' + q1.fim + '), tela da conversa gratuita com o Junior, com a pergunta do qualificado, sem aviso de falha');
   // v11 (quiz-01-pagina v8): na conversa gratuita, "Sim, eu quero", o clique quero-conversa gravado e o relatório com o convite de WhatsApp
   conferir(q1.clique === 201 && q1.resposta === 'Fechou, Marina. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar.',
     'lead A: "Sim, eu quero" na conversa gratuita, com a resposta do Junior, e o clique quero-conversa gravado (POST /api/evento, ' + q1.clique + ')');
@@ -1167,28 +1217,40 @@ async function principal() {
     q1.relatorio.outrosBotoes === 0 && q1.telas.length > 0 && q1.telas[q1.telas.length - 1].join(' ') === 'relatorio /analise/',
     'lead A: "Ver meu diagnóstico" abre o relatório do qualificado em /analise/#relatorio, com o WhatsApp da Safra');
 
-  // Lead 2: landing-page-02 pelo botão grande, utm stories, 375, eliminatório, caixa marcada, clique "Tenho interesse"
-  const q2 = await fazerQuiz({ landing: '/', busca: '?utm_source=stories&utm_campaign=funil-01', respostas: ELIMINATORIO, pessoa: PESSOA_ELIM, largura: 375, telaFinal: 'relatorio-nao', clique: 'interesse' });
+  // Lead 2: landing-page-02 pelo botão grande, utm stories, 375, eliminatório, caixa marcada. v20 (pedido 27; #134): o lead de teste
+  // não qualificado do pedido passa pela conversa, com o texto de quem não se qualificou, e responde "Sim, eu quero" (até a v19, ia
+  // direto ao relatório e clicava "Tenho interesse")
+  const q2 = await fazerQuiz({ landing: '/', busca: '?utm_source=stories&utm_campaign=funil-01', respostas: ELIMINATORIO, pessoa: PESSOA_ELIM, largura: 375, telaFinal: 'relatorio-nao', conversa: 'Sim, eu quero' });
   conferir(q2.visita === 201 && q2.naLanding.modo === 'CSS1Compat', 'landing em 375: a visita foi gravada (' + q2.visita + ') e a página está no modo padrão (' + q2.naLanding.modo + ')');
   conferir(q2.direto && q2.endereco.pathname === '/analise/' && q2.endereco.searchParams.get('utm_source') === 'stories', 'landing em 375: o botão grande ("' + BOTAO_GRANDE + '...") leva a /analise/ com utm_source=stories');
-  conferir(q2.fim === 201 && !q2.aviso && q2.telaFinal === '#relatorio-nao', 'eliminatório: POST /api/fim-quiz gravado (' + q2.fim + '), tela do relatório de não qualificado, sem aviso de falha');
-  conferir(q2.clique === 201, 'eliminatório: o clique "Tenho interesse" foi gravado (POST /api/evento, ' + q2.clique + ')');
+  conferir(q2.fim === 201 && !q2.aviso && q2.telaConversa === '#conversa' && q2.pergunta === CONVERSA_NAO_QUALIFICADO,
+    'eliminatório (v20; #134): POST /api/fim-quiz gravado (' + q2.fim + '), a conversa gratuita com a pergunta de quem não se qualificou, sem aviso de falha (' + q2.telaConversa + ')');
+  conferir(q2.clique === 201 && q2.resposta === 'Fechou, Paulo. Alguém do meu time chama você no WhatsApp.',
+    'eliminatório (v20): "Sim, eu quero" com a resposta sem prazo ("' + q2.resposta + '") e o clique quero-conversa gravado (POST /api/evento, ' + q2.clique + ')');
+  conferir(q2.botaoConversa === 'Ver meu diagnóstico →' && q2.telaFinal === '#relatorio-nao' && q2.relatorio && q2.relatorio.titulo && q2.relatorio.whatsapp === q1.relatorio.whatsapp && q2.relatorio.outrosBotoes === 0,
+    'eliminatório (v20): "Ver meu diagnóstico" abre o relatório de não qualificado, só com o WhatsApp da Safra, sem "Tenho interesse" (' + q2.telaFinal + ')');
 
-  // Lead 3: o corte mais restritivo (14.2): faixa c que passa no corte do Júnior vai para o relatório de quem não se qualifica
+  // Lead 3 (v19; #132): a faixa c que passa no corte do Júnior é qualificada e vai para a conversa gratuita (até a v17 do quiz, pelo
+  // corte mais restritivo, ia para o relatório de quem não se qualifica)
   // v13 (#121): a Carla e a Bia chegam por um anúncio (meta-ads), com utm de texto livre e fbclid
-  const q3 = await fazerQuiz({ landing: '/', busca: '?utm_source=meta-ads&utm_campaign=funil-01&utm_content=teste&fbclid=teste', respostas: FAIXA_C, pessoa: PESSOA_CORTE, largura: 1440, telaFinal: 'relatorio-nao', clique: 'interesse' });
-  conferir(q3.fim === 201 && q3.telaFinal === '#relatorio-nao' && q3.clique === 201,
-    'corte mais restritivo: quem passa no corte do Júnior e fica na faixa c vai para o relatório de não qualificado (antes, plano); fim do quiz e clique gravados (' + q3.telaFinal + ')');
+  const q3 = await fazerQuiz({ landing: '/', busca: '?utm_source=meta-ads&utm_campaign=funil-01&utm_content=teste&fbclid=teste', respostas: FAIXA_C, pessoa: PESSOA_CORTE, largura: 1440, telaFinal: 'relatorio', conversa: 'Sim, eu quero' });
+  conferir(q3.fim === 201 && !q3.aviso && q3.telaConversa === '#conversa' && q3.pergunta === CONVERSA_QUALIFICADO && q3.clique === 201
+      && q3.resposta === 'Fechou, Carla. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar.',
+    'faixa c qualificada (v19; #132): quem passa no corte do Júnior e fica na faixa c vai para a conversa gratuita (até a v17, relatório de não qualificado); fim do quiz e o clique quero-conversa gravados (' + q3.telaFinal + ')');
+  conferir(q3.botaoConversa === 'Ver meu diagnóstico →' && q3.telaFinal === '#relatorio' && q3.relatorio && q3.relatorio.titulo && q3.relatorio.whatsapp === q1.relatorio.whatsapp && q3.relatorio.outrosBotoes === 0,
+    'faixa c qualificada: "Ver meu diagnóstico" abre o relatório do qualificado, com o WhatsApp da Safra e nenhum outro botão');
 
-  // Lead 4: faixa b com o funil todo na meta (relatório saudável), clique "Quero marcar uma conversa"
-  const q4 = await fazerQuiz({ landing: '/', busca: '?utm_source=meta-ads&utm_campaign=funil-01&utm_medium=CPC&utm_content=teste&fbclid=IwAR_Teste-1', respostas: FAIXA_B, pessoa: PESSOA_B, largura: 375, telaFinal: 'relatorio-saudavel', clique: 'marcar' });
-  conferir(q4.fim === 201 && !q4.aviso && q4.telaFinal === '#relatorio-saudavel' && q4.clique === 201, 'faixa b: fim do quiz gravado (' + q4.fim + '), relatório do funil saudável, clique "Quero marcar uma conversa" gravado (' + q4.clique + ')');
+  // Lead 4: faixa b com o funil todo na meta (relatório saudável). v20 (#134): passa pela conversa e responde "Sim, eu quero", que
+  // manda o mesmo clique quero-conversa do "Quero marcar uma conversa" do relatório (até a v19)
+  const q4 = await fazerQuiz({ landing: '/', busca: '?utm_source=meta-ads&utm_campaign=funil-01&utm_medium=CPC&utm_content=teste&fbclid=IwAR_Teste-1', respostas: FAIXA_B, pessoa: PESSOA_B, largura: 375, telaFinal: 'relatorio-saudavel', conversa: 'Sim, eu quero' });
+  conferir(q4.fim === 201 && !q4.aviso && q4.telaConversa === '#conversa' && q4.pergunta === CONVERSA_QUALIFICADO && q4.telaFinal === '#relatorio-saudavel' && q4.clique === 201 && q4.relatorio && q4.relatorio.outrosBotoes === 0,
+    'faixa b (v20): fim do quiz gravado (' + q4.fim + '), a conversa gratuita com a pergunta do qualificado, o clique quero-conversa gravado (' + q4.clique + ') e o relatório do funil saudável só com o WhatsApp (' + q4.telaFinal + ')');
 
   // Lead 5: as mesmas respostas da faixa b, com a caixa desmarcada (13.4; 30.3): nada da pessoa vai a lugar nenhum
-  const q5 = await fazerQuiz({ landing: '/', busca: '?utm_source=bio&utm_campaign=funil-01', respostas: FAIXA_B, pessoa: PESSOA_DESMARCADA, largura: 1440, telaFinal: 'relatorio-saudavel', desmarcar: true, clique: 'marcar' });
+  const q5 = await fazerQuiz({ landing: '/', busca: '?utm_source=bio&utm_campaign=funil-01', respostas: FAIXA_B, pessoa: PESSOA_DESMARCADA, largura: 1440, telaFinal: 'relatorio-saudavel', desmarcar: true, conversa: 'Sim, eu quero' });
   conferir(q5.visita === 201 && q5.inicio === 201, 'desmarcada: a visita e o início do quiz, que vêm antes da caixa e não têm pessoa, foram gravados (34.18)');
-  conferir(!q5.api.some(a => a.rota === '/api/fim-quiz') && !q5.api.some(a => a.tipo === 'interesse_pos_relatorio') && !q5.aviso && q5.telaFinal === '#relatorio-saudavel',
-    'desmarcada: nenhum POST /api/fim-quiz e nenhum clique mandado; o diagnóstico aparece na tela, sem aviso');
+  conferir(!q5.api.some(a => a.rota === '/api/fim-quiz') && !q5.api.some(a => a.tipo === 'interesse_pos_relatorio') && !q5.aviso && q5.telaConversa === '#conversa' && q5.telaFinal === '#relatorio-saudavel',
+    'desmarcada: nenhum POST /api/fim-quiz e nenhum clique mandado, nem com o "Sim" da conversa (v20); a conversa e o diagnóstico aparecem na tela, sem aviso');
 
   // A conferência da landing que ficou fora do repositório na etapa 34 (34.17), no que não repete o que está acima
   {
@@ -1266,12 +1328,14 @@ async function principal() {
   const ee = pe ? await eventosDe(pe.id_pessoa) : [];
   conferir(pe && ee.length === 2 && ee[0].tipo === 'fim_quiz' && ee[0].lead_score_faixa === 'eliminatorio' && pe.primeira_utm_source === 'stories' && ee[0].utm_source === 'stories',
     'banco · o eliminatório: faixa eliminatorio' + (ee[0] ? ' (nota ' + ee[0].lead_score_nota + ')' : '') + ', utm stories');
-  conferir(ee[1] && ee[1].tipo === 'interesse_pos_relatorio' && ee[1].clique_fim_quiz === 'tenho-interesse' && ee[1].id_sessao === q2.sessao && ee[1].entrega === 'quiz-01' && ee[1].versao_entrega === 2,
-    'banco · o clique do eliminatório: interesse_pos_relatorio, tenho-interesse, ligado à pessoa pela sessão (18.4; 32.2)');
+  conferir(ee[1] && ee[1].tipo === 'interesse_pos_relatorio' && ee[1].clique_fim_quiz === 'quero-conversa' && ee[1].id_sessao === q2.sessao && ee[1].entrega === 'quiz-01' && ee[1].versao_entrega === 2,
+    'banco · o clique do eliminatório: interesse_pos_relatorio, quero-conversa (v20: o "Sim" da conversa; até a v19, tenho-interesse do relatório), ligado à pessoa pela sessão (18.4; 32.2)');
   const [pc] = await linhaPessoa(PESSOA_CORTE.email);
   const ec = pc ? await eventosDe(pc.id_pessoa) : [];
-  conferir(ec.length === 2 && ec[0].lead_score_faixa === 'c' && ec[1].clique_fim_quiz === 'tenho-interesse',
-    'banco · o corte mais restritivo: faixa c' + (ec[0] ? ' (nota ' + ec[0].lead_score_nota + ')' : '') + ' e o clique tenho-interesse');
+  conferir(ec.length === 2 && ec[0].lead_score_faixa === 'c' && ec[0].lead_score_nota === 24 && ec[0].qualificado === true && ec[1].clique_fim_quiz === 'quero-conversa',
+    'banco · a faixa c qualificada (v19): faixa c' + (ec[0] ? ' (nota ' + ec[0].lead_score_nota + ', qualificado ' + ec[0].qualificado + ')' : '') + ', o lead score gravado como antes, e o clique quero-conversa');
+  conferir(ee[0] && ee[0].qualificado === false && ee[0].id_qualificado === null,
+    'banco · o eliminatório pelo faturamento (v19): continua não qualificado, qualificado = false e sem id_qualificado');
   const [pb] = await linhaPessoa(PESSOA_B.email);
   const eb = pb ? await eventosDe(pb.id_pessoa) : [];
   const numerosB = eb[0] && eb[0].respostas && eb[0].respostas.numeros;
@@ -1285,8 +1349,8 @@ async function principal() {
     conferir(q4.endereco.searchParams.get('fbclid') === 'IwAR_Teste-1' && q4.endereco.searchParams.get('utm_medium') === 'CPC' && q4.endereco.searchParams.get('utm_source') === 'meta-ads',
       'landing: o fbclid vai para /analise/ junto com as utm, como veio (landing-page-02 v6)');
     conferir(ec[0] && ec[0].utm_source === 'meta-ads' && ec[0].utm_campaign === 'funil-01' && ec[0].utm_content === 'teste' && ec[0].utm_medium === '' && ec[0].fbclid === 'teste' &&
-        ID_LEAD.test(ec[0].id_lead || '') && ec[0].qualificado === false && ec[0].id_qualificado === null && ec[0].fbp === null && pc.primeira_utm_source === 'meta-ads',
-      'banco · não qualificado vindo do anúncio: meta-ads, utm_content teste, fbclid teste, id_lead no formato, qualificado = false, sem id_qualificado, fbp vazio (#121)');
+        ID_LEAD.test(ec[0].id_lead || '') && ec[0].qualificado === true && ID_Q.test(ec[0].id_qualificado || '') && ec[0].fbp === null && pc.primeira_utm_source === 'meta-ads',
+      'banco · a faixa c qualificada vinda do anúncio: meta-ads, utm_content teste, fbclid teste, id_lead e id_qualificado no formato, qualificado = true, fbp vazio (#121; v19)');
     conferir(eb[0] && eb[0].utm_source === 'meta-ads' && eb[0].utm_medium === 'cpc' && eb[0].utm_content === 'teste' && eb[0].fbclid === 'IwAR_Teste-1' &&
         ID_LEAD.test(eb[0].id_lead || '') && eb[0].qualificado === true && ID_Q.test(eb[0].id_qualificado || ''),
       'banco · qualificado vindo do anúncio: meta-ads, utm_medium em minúsculas, fbclid com as maiúsculas, id_lead e id_qualificado no formato, qualificado = true (#121)');
@@ -1299,8 +1363,9 @@ async function principal() {
       'banco · início do quiz (v16): utm_medium "cpc" (de CPC) e utm_content "teste" na faixa b, utm_content "teste" no corte, as três vazias no lead A; utm_term vazia em todos, como veio (' +
       [ini4, ini3, iniA].map(e => e ? [e.utm_medium, e.utm_content, e.utm_term].map(v => v || '·').join('/') : 'sem início').join('; ') + ')');
     const nomes = (c) => (c || []).map(x => x.event).join(',');
-    conferir(nomes(q3.camada) === 'quiz_iniciado,quiz_enviado' && q3.camada[1].id_lead === (ec[0] && ec[0].id_lead),
-      'dataLayer · não qualificado: quiz_iniciado e quiz_enviado com o mesmo id_lead do banco, sem quiz_qualificado (' + nomes(q3.camada) + ')');
+    conferir(nomes(q3.camada) === 'quiz_iniciado,quiz_enviado,quiz_qualificado' && q3.camada[1].id_lead === (ec[0] && ec[0].id_lead) &&
+        q3.camada[2].id_qualificado === (ec[0] && ec[0].id_qualificado),
+      'dataLayer · a faixa c qualificada (v19): quiz_iniciado, quiz_enviado e quiz_qualificado, com os mesmos ids do banco (' + nomes(q3.camada) + ')');
     conferir(nomes(q4.camada) === 'quiz_iniciado,quiz_enviado,quiz_qualificado' && q4.camada[1].id_lead === (eb[0] && eb[0].id_lead) &&
         q4.camada[2].id_qualificado === (eb[0] && eb[0].id_qualificado),
       'dataLayer · qualificado: quiz_iniciado, quiz_enviado e quiz_qualificado, com os mesmos ids do banco (' + nomes(q4.camada) + ')');
@@ -1352,12 +1417,17 @@ async function principal() {
   }
   const idDe = async (email) => ((await linhaPessoa(email))[0] || VAZIO).id_pessoa;
   const idsDeAntes = [await idDe(ANTES.imitaOtavio.email), await idDe(ANTES.ana.email), await idDe(ANTES.duplo.email)];
-  const idsNovos = [pa.id_pessoa, (pb || VAZIO).id_pessoa];
+  // v20 (#134; migração 007 v2): o eliminatório novo (o Paulo, não qualificado) também entra, na ordem de chegada
+  const idsNovos = [pa.id_pessoa, (pe || VAZIO).id_pessoa, (pc || VAZIO).id_pessoa, (pb || VAZIO).id_pessoa];
+  // v20 (migração 007 v2): os dados de antes são do teste de 09/11/2026 (seção 1), antes do corte de 03/12/2026, 12h40 UTC, como os
+  // de verdade. Antes do corte, só as faixas a e b entram; o eliminatório de antes fica de fora
+  const datados = await contar(`select count(*) as n from public.eventos where tipo = 'fim_quiz' and id_sessao like 'sessao-antes-%' and gravado_em < timestamptz '2026-12-03 12:40:00+00'`);
+  conferir(datados === 5, 'v20 · os 5 fins de quiz de antes estão em 09/11/2026, antes do corte da migração 007 v2 (03/12/2026, 12h40 UTC) (' + datados + ')');
   const planilha = abrirPlanilha(CHAVE_PLANILHA);
   let p = await planilha.pedir('instalar');
   conferir(p.ok && p.resultado.aba === 'criada' && p.resultado.aba_respostas === 'criada', 'instalar() numa planilha sem as abas (como depois de renomear as antigas): abas fila e respostas criadas, cabeçalhos e gatilho' + (p.ok ? '' : ' (' + p.erro + ')'));
   let est = (await planilha.pedir('estado')).resultado;
-  conferir(JSON.stringify(est.cabecalho) === JSON.stringify(COLUNAS_PLANILHA), 'aba fila: as 20 colunas de planilha-sdr.md, na ordem, com clique_fim_quiz na 13');
+  conferir(JSON.stringify(est.cabecalho) === JSON.stringify(COLUNAS_PLANILHA), 'aba fila: as 20 colunas de planilha-sdr.md, na ordem, com clique_fim_quiz na 13, e a qualificado na 21 (v20; Codigo.gs v7, #134)');
   conferir(JSON.stringify(est.abas) === JSON.stringify(['fila', 'respostas']) && JSON.stringify(est.cabecalho_respostas) === JSON.stringify(COLUNAS_RESPOSTAS),
     'v12 · as duas abas na ordem (fila, respostas), e a aba respostas com as 24 colunas de planilha-sdr.md v3, na ordem');
   if (!ESPERAR_MARGEM) {
@@ -1381,7 +1451,14 @@ async function principal() {
   p = await planilha.pedir('buscar');
   est = (await planilha.pedir('estado')).resultado;
   conferir(p.ok && p.resultado.situacao === 'ok' && p.resultado.codigo === 200 && p.resultado.acrescentadas === 3 && JSON.stringify(est.linhas.map(l => l[0])) === JSON.stringify(idsDeAntes),
-    'primeira busca: 200 e só os 3 leads de antes (a linha que imita a do Otávio, a faixa a com "=1+1" e a pessoa dos dois envios, uma vez só); os novos ainda não (margem de 1 minuto, 21.6)' + (p.ok ? ' (' + p.resultado.acrescentadas + ')' : ' (' + p.erro + ')'));
+    'primeira busca: 200 e só os 3 leads de antes (a linha que imita a do Otávio, a faixa a com "=1+1" e a pessoa dos dois envios, uma vez só; o eliminatório de antes do corte, não); os novos ainda não (margem de 1 minuto, 21.6)' + (p.ok ? ' (' + p.resultado.acrescentadas + ')' : ' (' + p.erro + ')'));
+  // v20 (Codigo.gs v7): o aviso no WhatsApp, um por lead novo (até 5), para o número do aviso, com a chave, na Evolution de mentira
+  const AVISO_CAMINHO = '/message/sendText/soulstory-raiox';
+  const linhasDoAviso = (a) => String(a && a.texto || '').split('\n');
+  const avisoCerto = (a) => !!a && a.caminho === AVISO_CAMINHO && a.metodo.toLowerCase() === 'post' && a.chave_certa && a.numero_certo;
+  const avisos1 = est.avisos || [];
+  conferir(avisos1.length === 3 && avisos1.every(a => avisoCerto(a) && linhasDoAviso(a)[0] === 'Qualificado: não informado' && linhasDoAviso(a)[1] === '[TESTE] *Caiu um lead na planilha do SDR*'),
+    'v20 · aviso no WhatsApp: um por lead de antes (3), na Evolution de mentira, com a chave e o número certos; "Qualificado: não informado" na primeira linha (o fim de quiz de antes não tem a marca) e a marca [TESTE] (' + avisos1.length + ')');
 
   const ultimoFimNovo = (await naFila(() => db.query(`select max(gravado_em) as m from public.eventos where tipo = 'fim_quiz'`))).rows[0].m;
   if (ESPERAR_MARGEM) {
@@ -1410,8 +1487,8 @@ async function principal() {
 
   p = await planilha.pedir('buscar');
   est = (await planilha.pedir('estado')).resultado;
-  conferir(p.ok && p.resultado.situacao === 'ok' && p.resultado.acrescentadas === 2 && p.resultado.fora_da_faixa === 0 && JSON.stringify(est.linhas.map(l => l[0])) === JSON.stringify([...idsDeAntes, ...idsNovos]),
-    'segunda busca: 2 linhas novas, o lead A e a faixa b, na ordem de chegada (o eliminatório e a faixa c nem vêm do banco)' + (p.ok ? ' (' + p.resultado.acrescentadas + ')' : ''));
+  conferir(p.ok && p.resultado.situacao === 'ok' && p.resultado.acrescentadas === 4 && !('fora_da_faixa' in p.resultado) && JSON.stringify(est.linhas.map(l => l[0])) === JSON.stringify([...idsDeAntes, ...idsNovos]),
+    'segunda busca (v20; #134): 4 linhas novas, o lead A, o eliminatório não qualificado, a faixa c qualificada e a faixa b, na ordem de chegada; nenhum "fora da faixa"' + (p.ok ? ' (' + p.resultado.acrescentadas + ')' : ''));
   const linhaDe = (id) => est.linhas.find(l => l[0] === id) || [];
   const col = (linha, n) => linha[COLUNAS_PLANILHA.indexOf(n)];
   const la = linhaDe(pa.id_pessoa), lb = linhaDe((pb || VAZIO).id_pessoa), lo = linhaDe(idsDeAntes[0]);
@@ -1426,6 +1503,33 @@ async function principal() {
   conferir(col(lb, 'lead_score_faixa') === 'b' && col(lb, 'lead_score_nota') === 68 && resB.includes('leads-por-mes: 200') && resB.includes('crm: ' + FAIXA_B.crm) && resB.includes('vendedores: 2 ou 3'),
     'linha da faixa b: nota 68, respostas a confirmar com as respostas novas leads-por-mes e crm (15.4; ' + resB + ')');
   conferir(col(lb, 'clique_fim_quiz') === 'quero-conversa', 'linha da faixa b: clique_fim_quiz quero-conversa (18.4)');
+  // v19 (#132; Codigo.gs v6, migração 007): a faixa c qualificada na fila, com as respostas a confirmar, como a faixa b
+  const lc = linhaDe((pc || VAZIO).id_pessoa), resC = String(col(lc, 'respostas_a_confirmar') || '');
+  conferir(col(lc, 'nome') === PESSOA_CORTE.nome && col(lc, 'lead_score_faixa') === 'c' && col(lc, 'lead_score_nota') === 24 && col(lc, 'estagio') === 'captado' &&
+      resC.includes('vendedores: 1') && resC.includes('valor-medio: ') && resC.includes('crm: ' + FAIXA_C.crm) && col(lc, 'clique_fim_quiz') === 'quero-conversa',
+    'v19 · linha da faixa c qualificada: faixa c, nota 24, captado, respostas a confirmar (o SDR confirma por telefone; ' + resC + ') e o clique quero-conversa');
+  // v20 (#134; Codigo.gs v7): a coluna qualificado (21) vem do banco, sim ou não, e os dois leads de teste do pedido 27 entram,
+  // cada um com o seu aviso no WhatsApp, "Qualificado: sim" e "Qualificado: não" na primeira linha
+  const le = linhaDe((pe || VAZIO).id_pessoa);
+  conferir(col(la, 'qualificado') === 'sim' && col(lc, 'qualificado') === 'sim' && col(lb, 'qualificado') === 'sim' && col(le, 'qualificado') === 'não' && idsDeAntes.every(id => col(linhaDe(id), 'qualificado') === ''),
+    'v20 · coluna qualificado: sim no lead A, na faixa c e na faixa b, não no eliminatório, e vazia nos leads de antes, que não têm a marca (' + est.linhas.map(l => col(l, 'qualificado') || 'vazia').join(', ') + ')');
+  conferir(col(le, 'nome') === PESSOA_ELIM.nome && col(le, 'lead_score_faixa') === 'eliminatorio' && col(le, 'lead_score_nota') === 81 && col(le, 'estagio') === 'captado' && col(le, 'clique_fim_quiz') === 'quero-conversa',
+    'v20 · linha do eliminatório não qualificado (o TESTE Paulo Ensaio): faixa eliminatorio, nota 81, captado e o clique quero-conversa da conversa (' + col(le, 'lead_score_faixa') + ', ' + col(le, 'clique_fim_quiz') + ')');
+  const avisos2 = (est.avisos || []).slice(3);
+  const avisoDe = (pessoa) => avisos2.find(a => linhasDoAviso(a).some(x => x === 'Lead score: ' + pessoa));
+  const avisoC = avisoDe('24 (faixa C)'), avisoE = avisoDe('81 (faixa ELIMINATORIO)');
+  conferir(avisos2.length === 4 && avisos2.every(a => avisoCerto(a) && linhasDoAviso(a)[1] === '[TESTE] *Caiu um lead na planilha do SDR*')
+      && JSON.stringify(avisos2.map(a => linhasDoAviso(a)[0])) === JSON.stringify(['Qualificado: sim', 'Qualificado: não', 'Qualificado: sim', 'Qualificado: sim']),
+    'v20 · aviso no WhatsApp: um para cada lead novo da segunda busca (4), na ordem da fila, com "Qualificado: sim" ou "Qualificado: não" na primeira linha e a marca [TESTE] (' + avisos2.map(a => linhasDoAviso(a)[0]).join(', ') + ')');
+  conferir(!!avisoC && !!avisoE && linhasDoAviso(avisoC)[0] === 'Qualificado: sim' && linhasDoAviso(avisoE)[0] === 'Qualificado: não',
+    'v20 · os dois leads de teste do pedido 27 com o aviso: a TESTE Carla Ensaio (qualificada) com "Qualificado: sim" e o TESTE Paulo Ensaio (não qualificado) com "Qualificado: não"');
+  {
+    const textos = (est.avisos || []).map(a => a.texto).join('\n');
+    const daPessoa = [PESSOA_A, PESSOA_ELIM, PESSOA_CORTE, PESSOA_B, ...Object.values(ANTES)].flatMap(x => [x.nome, x.email, x.nome.split(' ')[1]]).concat(['90000-00', '9000000', 'sessao-']);
+    conferir(!daPessoa.some(x => textos.includes(x)) && !est.chave_evolution_fora_do_lugar && !SEGREDOS.some(sg => textos.includes(sg)),
+      'v20 · os avisos sem nome, e-mail, telefone nem sessão de ninguém, e a chave da Evolution só no cabeçalho do pedido, nunca no texto nem no registro');
+    informar('o aviso no WhatsApp do TESTE Paulo Ensaio, como a Evolution de mentira recebeu:\n      ' + linhasDoAviso(avisoE).join('\n      '));
+  }
   // v12: a aba respostas, com as mesmas pessoas da fila, na mesma ordem, e as respostas completas do quiz
   conferir(JSON.stringify(est.linhas_respostas.map(l => l[0])) === JSON.stringify(est.linhas.map(l => l[0])),
     'v12 · aba respostas: as mesmas ' + est.linhas_respostas.length + ' pessoas da fila, na mesma ordem, sem repetir');
@@ -1444,18 +1548,17 @@ async function principal() {
     'v12 · aba respostas, a linha que imita a do Otávio: só o faturamento, a única resposta gravada de antes; o resto vazio');
   conferir(col(lo, 'lead_score_faixa') === 'a' && col(lo, 'lead_score_nota') === 86 && col(lo, 'consentimento_whatsapp') === 'sim' && col(lo, 'clique_fim_quiz') === '',
     'linha que imita a do Otávio: faixa a, nota 86, consentimento sim, sem clique (dado de antes da migração)');
-  const fora_da_planilha = [pe, pc].filter(Boolean).map(x => x.id_pessoa);
-  conferir(fora_da_planilha.length === 2 && est.linhas.every(l => !fora_da_planilha.includes(l[0]) && l[3] !== PESSOA_DESMARCADA.email && l[3] !== ANTES.bruno.email),
-    'o eliminatório, a faixa c do corte, a desmarcada e o eliminatório de antes não estão na planilha');
+  conferir(est.linhas.every(l => l[3] !== PESSOA_DESMARCADA.email && l[3] !== ANTES.bruno.email),
+    'a desmarcada (nada foi enviado) e o eliminatório de antes do corte (v20; migração 007 v2) não estão na planilha');
   p = await planilha.pedir('buscar');
   est = (await planilha.pedir('estado')).resultado;
-  conferir(p.ok && p.resultado.acrescentadas === 0 && p.resultado.respostas_acrescentadas === 0 && est.linhas.length === 5 && est.linhas_respostas.length === 5,
-    'rodar de novo: 0 linhas novas, as duas abas continuam com 5 leads (não duplica)');
+  conferir(p.ok && p.resultado.acrescentadas === 0 && p.resultado.respostas_acrescentadas === 0 && est.linhas.length === 7 && est.linhas_respostas.length === 7 && (est.avisos || []).length === 7,
+    'rodar de novo: 0 linhas novas, as duas abas continuam com 7 leads (não duplica) e nenhum aviso novo');
   await planilha.pedir('esquecer-cursor');
   p = await planilha.pedir('buscar');
   est = (await planilha.pedir('estado')).resultado;
-  conferir(p.ok && p.resultado.acrescentadas === 0 && p.resultado.repetidas === 5 && est.linhas.length === 5 && est.linhas_respostas.length === 5 && est.tem_cursor,
-    'cursor perdido: pede desde o início, acha os 5 leads repetidos nas duas abas e não duplica; cursor salvo de novo');
+  conferir(p.ok && p.resultado.acrescentadas === 0 && p.resultado.repetidas === 7 && est.linhas.length === 7 && est.linhas_respostas.length === 7 && est.tem_cursor && (est.avisos || []).length === 7,
+    'cursor perdido: pede desde o início, acha os 7 leads repetidos nas duas abas e não duplica nem avisa de novo; cursor salvo de novo');
   conferir(est.registros.length > 0 && est.registros.every(t => !DADO_PESSOAL.test(t) && !SEGREDOS.some(s => t.includes(s)) && !t.includes(pa.id_pessoa)),
     'registro da planilha (' + est.registros.length + ' linhas) sem dado pessoal, sem id_pessoa e sem chave');
   await planilha.sair();
@@ -1497,8 +1600,8 @@ async function principal() {
   conferir(x.status === 401, 'garçom · porta privada com a chave publicável no lugar: 401 (' + x.status + ')');
   x = await planilhaGet(CHAVE_PLANILHA);
   corpo = await x.json();
-  conferir(x.status === 200 && corpo.leads.length === 5 && corpo.leads.some(l => l.id_pessoa === pa.id_pessoa) && !!corpo.cursor_seguinte && /Z$/.test(corpo.cursor_seguinte.depois_de_gravado_em) && corpo.pode_ter_mais === false,
-    'garçom · porta privada com a chave certa: 200, 5 leads, cursor_seguinte com fuso em Z');
+  conferir(x.status === 200 && corpo.leads.length === 7 && corpo.leads.some(l => l.id_pessoa === pa.id_pessoa) && corpo.leads.some(l => l.id_pessoa === (pc || VAZIO).id_pessoa) && corpo.leads.some(l => l.id_pessoa === (pe || VAZIO).id_pessoa && l.qualificado === false) && !!corpo.cursor_seguinte && /Z$/.test(corpo.cursor_seguinte.depois_de_gravado_em) && corpo.pode_ter_mais === false,
+    'garçom · porta privada com a chave certa: 200, 7 leads (desde a v19, com a faixa c qualificada; desde a v20, com o eliminatório, qualificado = false), cursor_seguinte com fuso em Z');
 
   const antes = chamadasAoBanco().length;
   const pessoasAntes = await contar(`select count(*) as n from public.pessoas`);
@@ -2226,15 +2329,15 @@ async function principal() {
     // ··· O quiz do começo ao fim em /analise/, nos três desfechos (as cinco pessoas da seção 6) ···
     {
       const TELAS = ['abertura', 'nome', 'ramo', 'faturamento', 'vendedores', 'quem-marca', 'valor-medio', 'origem', 'crm', 'cargo', 'lembra', 'numeros', 'causa', 'causa2', 'causa3', 'contato'];
-      // v11: o lead A termina na conversa gratuita e segue, pelo botão dela, para o relatório (uma tela a mais)
-      const pessoas = [['o lead A', q1, ['conversa', 'relatorio']], ['o eliminatório', q2, ['relatorio-nao']], ['a faixa c do corte', q3, ['relatorio-nao']], ['a faixa b', q4, ['relatorio-saudavel']], ['a caixa desmarcada', q5, ['relatorio-saudavel']]];
+      // v11: o lead A termina na conversa gratuita e segue, pelo botão dela, para o relatório (uma tela a mais). v20 (#134): todo mundo
+      const pessoas = [['o lead A', q1, ['conversa', 'relatorio']], ['o eliminatório', q2, ['conversa', 'relatorio-nao']], ['a faixa c qualificada', q3, ['conversa', 'relatorio']], ['a faixa b', q4, ['conversa', 'relatorio-saudavel']], ['a caixa desmarcada', q5, ['conversa', 'relatorio-saudavel']]];
       const erradas = pessoas.filter(([, q, fim]) => q.telas.map(t => t[0]).join() !== [...TELAS, ...fim].join() || !q.telas.every(t => t[1] === '/analise/') || q.endereco.pathname !== '/analise/')
         .map(([nome, q]) => nome + ': ' + (q.telas.length ? q.telas.length + ' telas, a última ' + q.telas[q.telas.length - 1].join(' em ') : 'não entrou no quiz'));
       const desfechos = [...new Set(pessoas.map(([, q]) => q.telaFinal))].sort();
       const telasVistas = pessoas.reduce((t, [, q]) => t + q.telas.length, 0);
-      conferir(erradas.length === 0 && desfechos.join() === '#conversa,#relatorio-nao,#relatorio-saudavel' && telasVistas === pessoas.reduce((t, [, , fim]) => t + TELAS.length + fim.length, 0),
-        'quiz em /analise/ · do começo ao fim nos três desfechos: a conversa gratuita com o Junior e o relatório que o botão dela abre (o lead A), o relatório de quem não se qualifica (o eliminatório e a faixa c do corte) e o relatório do funil saudável ' +
-        '(a faixa b e a caixa desmarcada); nas cinco pessoas, as ' + (TELAS.length + 1) + ' telas na ordem, da abertura ao fim (no lead A, ' + (TELAS.length + 2) + '), e em todas o caminho da página é /analise/ (' + telasVistas + ' telas; desfechos: ' + desfechos.join(', ') + ')' +
+      conferir(erradas.length === 0 && desfechos.join() === '#relatorio,#relatorio-nao,#relatorio-saudavel' && telasVistas === pessoas.reduce((t, [, , fim]) => t + TELAS.length + fim.length, 0),
+        'quiz em /analise/ · do começo ao fim nos três desfechos, todos pela conversa gratuita com o Junior (v20; #134) e o relatório que o botão dela abre: o do qualificado (o lead A e a faixa c), o de quem não se qualifica (o eliminatório) e o do funil saudável ' +
+        '(a faixa b e a caixa desmarcada); nas cinco pessoas, as ' + (TELAS.length + 2) + ' telas na ordem, da abertura ao fim, e em todas o caminho da página é /analise/ (' + telasVistas + ' telas; desfechos: ' + desfechos.join(', ') + ')' +
         (erradas.length ? ', mas: ' + erradas.join(' | ') : ''));
     }
 
@@ -2524,14 +2627,15 @@ async function principal() {
       'etapas · as duas barreiras do e-mail (vazio, formato), sem o que foi digitado, e a escolha aceitou, uma vez');
     const qe = pushesA.filter(p => p.event === 'quiz_etapa'), qb = pushesA.filter(p => p.event === 'quiz_barreira');
     // no dataLayer (resposta do Otávio, 04/12/2026: nenhuma resposta ao Google, nem indireta): numeros e chute como valores
-    // (ordem 11); a conversa não vai. No banco, nada muda
-    const NO_DATALAYER = { numeros: 'valores', chute: 'valores', conversa: '' };
+    // (ordem 11). A conversa, que até a v19 do ensaio não ia, vai desde a v20 (quiz-01-pagina v19: aparece para todo mundo, ordem 17).
+    // No banco, nada muda
+    const NO_DATALAYER = { numeros: 'valores', chute: 'valores' };
     const noDataLayer = id => (id in NO_DATALAYER ? NO_DATALAYER[id] : id);
     const doBanco = Object.fromEntries(etapasA.filter(l => noDataLayer(l.etapa)).map(l => [noDataLayer(l.etapa), l]));
     conferir(JSON.stringify(qe.map(p => p.etapa_id)) === JSON.stringify(CAMINHO.map(noDataLayer).filter(Boolean))
       && etapasA.some(l => l.etapa === 'numeros') && etapasA.some(l => l.etapa === 'conversa')
       && qe.every(p => Object.keys(p).join() === 'event,etapa_id,etapa_ordem,segundos_desde_inicio' && !!doBanco[p.etapa_id] && p.etapa_ordem === doBanco[p.etapa_id].ordem && p.segundos_desde_inicio === doBanco[p.etapa_id].segundos),
-      'dataLayer · um quiz_etapa por etapa, na ordem em que foram vistas, com a ordem e os segundos gravados no banco; numeros vai como valores (ordem 11), e a conversa, que está no banco, não vai (' + qe.length + ')');
+      'dataLayer · um quiz_etapa por etapa, na ordem em que foram vistas, com a ordem e os segundos gravados no banco; numeros vai como valores (ordem 11), e a conversa vai como etapa 17 (v20; ' + qe.length + ', conversa ' + (qe.filter(p => p.etapa_id === 'conversa').map(p => p.etapa_ordem).join() || 'nenhuma') + ')');
     conferir(qb.length === 2 && qb.every((p, i) => Object.keys(p).join() === 'event,campo,motivo' && !!barreirasA[i] && p.campo === barreirasA[i].campo && p.motivo === barreirasA[i].motivo),
       'dataLayer · um quiz_barreira por campo barrado, só com o campo e o motivo (' + qb.map(p => p.campo + ':' + p.motivo).join(', ') + ')');
     const textoPushes = JSON.stringify([...qe, ...qb]);

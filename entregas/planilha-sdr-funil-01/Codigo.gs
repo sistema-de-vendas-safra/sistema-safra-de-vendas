@@ -1,7 +1,7 @@
 /*
  * ---
  * id: planilha-sdr-funil-01
- * versao: 5
+ * versao: 7
  * status: rascunho
  * aprovado_por:
  *   otavio: pendente
@@ -16,10 +16,12 @@
  *     versao: 1
  *   - id: banco-migracao-003
  *     versao: 1
+ *   - id: banco-migracao-007
+ *     versao: 2
  *   - id: regra-seguranca
  *     versao: 3
  *   - id: decisoes
- *     versao: 11
+ *     versao: 19
  * desatualizado: true
  * ---
  *
@@ -45,14 +47,44 @@
  *                       privada (GET /api/planilha/leads-novos) e acrescenta linhas no fim das duas
  *                       abas, a mesma pessoa nas duas, na mesma rodada
  *   desligar()          apaga o gatilho; não mexe nas abas nem nas propriedades
+ *   testarAvisoWhatsapp()  rodar à mão: manda um aviso de exemplo para os números de AVISO_NUMEROS
+ *   atualizarPedido27()    v7, o Otávio roda uma vez, logo depois de colar esta versão: põe o
+ *                       cabeçalho "qualificado" na aba fila, preenche essa coluna nas linhas que já
+ *                       existem (pela aba respostas) e faz a recuperação dos leads de 03/12/2026
  *
  * Propriedades do script (Configurações do projeto, Propriedades do script), nunca no código:
  *   GARCOM_URL          endereço do protótipo, com https:// e sem barra no fim
  *   CHAVE_PLANILHA      a mesma do segredo CHAVE_PLANILHA do Worker (pelo menos 32 caracteres)
- * O script guarda sozinho o cursor em CURSOR_GRAVADO_EM e CURSOR_ID_PESSOA (pergunta 24.3).
+ * O script guarda sozinho o cursor em CURSOR_GRAVADO_EM e CURSOR_ID_PESSOA (pergunta 24.3) e, desde
+ * a v7, a hora da recuperação em RECUPERACAO_ATE (atualizarPedido27).
+ * v6, aviso no WhatsApp (opcionais; sem elas, a busca segue igual e o aviso não sai):
+ *   EVOLUTION_KEY       a mesma chave da Evolution API do script do Raio-X da Soulstory
+ *   AVISO_NUMEROS       números da equipe, separados por vírgula (Brasil com DDD; fora do Brasil
+ *                       com + e o código do país, por exemplo +1 407 000 0000)
  *
  * Nada de dado pessoal no registro: só contagens e códigos.
  * A volta do status para o banco não existe ainda (não há porta para isso): não está aqui.
+ *
+ * Versão 7 (05/12/2026, pedido 27; decisão do Otávio #134): a partir da v6 que roda na planilha (a do
+ * aviso no WhatsApp). Com a migração 007 v2, o banco manda todo fim de quiz desde 03/12/2026, 12h40 UTC,
+ * de qualquer faixa, qualificado ou não; este código deixa de pular quem não é faixa a ou b ("fora
+ * da faixa"). Os leads de teste continuam entrando, marcados como antes. A aba fila ganha, no fim,
+ * a coluna "qualificado" (sim ou não), que vem do banco, só nas linhas novas; as 20 de antes não
+ * mudam. O aviso no WhatsApp sai para todo lead novo, com "Qualificado: sim" ou "Qualificado: não"
+ * na primeira linha. atualizarPedido27() faz, uma vez: o cabeçalho novo, a coluna "qualificado"
+ * das linhas que já existem (copiada da aba respostas, pelo id_pessoa, só nas células vazias) e a
+ * recuperação: o cursor volta a 03/12/2026 12h40 UTC e a hora em que rodou fica em
+ * RECUPERACAO_ATE. Quem já tem linha nas duas abas é pulado, como sempre. Dos leads gravados antes
+ * dessa hora, os de teste (nome TESTE e e-mail @teste.invalid, #102) ficam fora, e os reais entram
+ * sem um aviso cada um: uma mensagem só, com o total. A v6 do repositório do pedido 26 (entra quem
+ * é qualificado) nunca foi colada; esta a substitui.
+ *
+ * Versão 6 (03/12/2026, pedido do Otávio): a cada lead novo na aba fila, a equipe recebe uma
+ * mensagem no WhatsApp, pelo mesmo número do script do Raio-X (Evolution API, instância
+ * soulstory-raiox), com a nota do lead score, a faixa, o faturamento, o ticket médio, o anúncio de
+ * origem e o link da planilha. Sem nome, telefone ou e-mail: o dado pessoal fica só na planilha
+ * (regra 4). O aviso sai depois de as linhas estarem gravadas e fora da trava; se falhar, a busca
+ * não falha. Rodada com mais de 5 leads novos manda uma mensagem só, com a contagem.
  *
  * Versão 5 (18/11/2026, pedido do Otávio): só o aviso do topo, pela exceção da regra 4 (#114). O
  * código não mudou; colar de novo no Apps Script é opcional (o que roda lá é igual).
@@ -81,12 +113,17 @@ var COLUNAS = [
   'lead_score_faixa', 'lead_score_nota', 'respostas_a_confirmar',
   'entrou_em', 'tentativas_feitas', 'clique_fim_quiz',
   'estagio', 'estado', 'data_volta',
-  'canal', 'contato_em', 'reuniao_em', 'produto'
+  'canal', 'contato_em', 'reuniao_em', 'produto',
+  // v7 (#134): no fim, depois das do SDR, para ele ordenar; vem do banco, só na linha nova
+  'qualificado'
 ];
 
 // As que vêm do banco: as 16 primeiras (de id_pessoa a data_volta). estagio, estado e data_volta
 // vêm do banco só na linha nova; depois, quem muda é o SDR. Linha que já existe nunca é reescrita.
 var COLUNAS_DO_BANCO = COLUNAS.slice(0, 16);
+// v7: as 20 colunas de antes (até a v6) e a coluna nova do fim, que também vem do banco
+var COLUNAS_ATE_V6 = COLUNAS.slice(0, 20);
+var COLUNA_QUALIFICADO = COLUNAS.indexOf('qualificado') + 1;   // 21, a coluna U
 
 // Lista fechada (planilha-sdr.md, "Lista fechada de status"), com os nomes "Na planilha".
 var ESTAGIOS = ['captado', 'pré-qualificado', 'agendado', 'realizado', 'venda'];
@@ -158,6 +195,12 @@ var PROP_CHAVE = 'CHAVE_PLANILHA';
 var PROP_CURSOR_GRAVADO_EM = 'CURSOR_GRAVADO_EM';
 var PROP_CURSOR_ID_PESSOA = 'CURSOR_ID_PESSOA';
 
+// v7: a recuperação do pedido 27 (atualizarPedido27). O cursor volta ao corte da migração 007 v2,
+// com o menor id_pessoa possível; a hora em que a recuperação rodou fica nas propriedades.
+var PROP_RECUPERACAO_ATE = 'RECUPERACAO_ATE';
+var RECUPERAR_DESDE = '2026-12-03T12:40:00Z';
+var ID_PESSOA_ZERO = '00000000-0000-0000-0000-000000000000';
+
 var MENSAGENS = {
   'sem-propriedades': 'faltam as propriedades do script GARCOM_URL e CHAVE_PLANILHA, ou uma delas. Veja o README, passo 5.',
   'endereco-invalido': 'GARCOM_URL precisa começar com https:// (sem barra no fim). Veja o README, passo 5.',
@@ -191,13 +234,23 @@ function instalar() {
 
     // Cabeçalho: antes de criar ou mudar qualquer coisa, as abas que já existem com algo escrito
     // precisam ter o cabeçalho certo. Se uma tem outro, não mexe em nada (nem cria a outra aba).
+    var poeQualificado = false;
     for (var i = 0; i < abas.length; i++) {
+      // v7: a fila com o cabeçalho da v6 (20 colunas) ganha a coluna "qualificado", se a coluna 21
+      // estiver vazia (se não, para aqui, sem mudar nada); o resto, como antes
+      if (i === 0 && abas[i].aba && abas[i].aba.getLastRow() > 0 && cabecalhoDaV6_(abas[i].aba)) {
+        conferirColunaQualificado_(abas[i].aba);
+        poeQualificado = true;
+        continue;
+      }
       if (abas[i].aba && abas[i].aba.getLastRow() > 0 && !cabecalhoConfere_(abas[i].aba, abas[i].colunas)) {
         registrar_('instalar: cabecalho-diferente (' + abas[i].nome + ')');
         throw new Error('Planilha do SDR: a aba "' + abas[i].nome + '" já existe com outro cabeçalho na linha 1. Nada foi mudado. ' +
           'Renomeie essa aba (por exemplo, "' + abas[i].nome + ' antiga") e rode instalar() de novo: a aba nova recebe todos os leads desde o início.');
       }
     }
+
+    if (poeQualificado) escreverColunaQualificado_(abas[0].aba);
 
     // Abas que faltam: a fila na primeira posição, a respostas logo depois da fila.
     if (!abas[0].aba) {
@@ -267,6 +320,8 @@ function desligar() {
 // Falha vira erro (sem dado pessoal), para o Google mandar o aviso de falha do gatilho por e-mail.
 function buscarLeadsNovos() {
   var resultado = buscar_();
+  // v6: o aviso sai fora da trava e antes do erro, para os leads gravados antes de uma falha
+  avisarLeadsNovos_(resultado.novos, resultado.recuperados);
   if (resultado.situacao !== 'ok' && resultado.situacao !== 'ocupado') {
     throw new Error('Planilha do SDR: ' + MENSAGENS[resultado.situacao] +
       ' (acrescentadas antes do erro: ' + resultado.acrescentadas + ')');
@@ -276,7 +331,9 @@ function buscarLeadsNovos() {
 
 function buscar_() {
   // acrescentadas: linhas novas na fila; respostas_acrescentadas: na aba respostas
-  var resultado = { situacao: 'ok', acrescentadas: 0, respostas_acrescentadas: 0, repetidas: 0, fora_da_faixa: 0, voltas: 0, codigo: null, pode_ter_mais: false };
+  // v7: sem o "fora da faixa"; testes_de_antes: leads de teste gravados antes da recuperação (ficam
+  // fora); recuperados: os outros gravados antes dela (entram, com uma mensagem só no aviso)
+  var resultado = { situacao: 'ok', acrescentadas: 0, respostas_acrescentadas: 0, repetidas: 0, testes_de_antes: 0, voltas: 0, codigo: null, pode_ter_mais: false, novos: [], recuperados: [] };
 
   var trava = LockService.getScriptLock();
   if (!trava.tryLock(10000)) {
@@ -294,6 +351,7 @@ function buscar_() {
     }
     var endereco = propriedades.getProperty(PROP_URL).replace(/\/+$/, '') + ROTA;
     var chave = propriedades.getProperty(PROP_CHAVE);
+    var recuperacaoAte = instanteDe_(propriedades.getProperty(PROP_RECUPERACAO_ATE));   // v7; null antes dela
 
     var planilha = SpreadsheetApp.getActiveSpreadsheet();
     var aba = planilha.getSheetByName(NOME_ABA);
@@ -326,13 +384,21 @@ function buscar_() {
       }
 
       var linhas = [];
+      var qualificados = [];    // v7: a coluna "qualificado" de cada linha nova da fila
       var linhasRespostas = [];
+      var novosDaPagina = [];   // v6: o resumo de quem entra na fila, para o aviso
+      var recuperadosDaPagina = [];   // v7: os gravados antes da recuperação, para a mensagem única
       for (var i = 0; i < pagina.leads.length; i++) {
         var lead = pagina.leads[i];
         if (presentes[lead.id_pessoa] && presentesRespostas[lead.id_pessoa]) { resultado.repetidas++; continue; }
-        if (lead.lead_score_faixa !== 'a' && lead.lead_score_faixa !== 'b') { resultado.fora_da_faixa++; continue; }
+        // v7 (#134): entra todo lead que o banco manda, de qualquer faixa. Só os de teste gravados
+        // antes da recuperação ficam fora (pedido 27, item 2)
+        var deAntes = recuperacaoAte !== null && gravadoAntes_(lead.entrou_em, recuperacaoAte);
+        if (deAntes && ehLeadDeTeste_(lead)) { resultado.testes_de_antes++; continue; }
         if (!presentes[lead.id_pessoa]) {
           linhas.push(linhaDoLead_(lead));
+          qualificados.push([qualificadoEmTexto_(lead.qualificado)]);
+          (deAntes ? recuperadosDaPagina : novosDaPagina).push(resumoDoLead_(lead));
           presentes[lead.id_pessoa] = true;
         }
         if (!presentesRespostas[lead.id_pessoa]) {
@@ -341,7 +407,11 @@ function buscar_() {
         }
       }
 
-      if (linhas.length) acrescentarLinhas_(aba, linhas);
+      if (linhas.length) {
+        acrescentarLinhas_(aba, linhas, qualificados);
+        resultado.novos = resultado.novos.concat(novosDaPagina);   // só depois de gravadas
+        resultado.recuperados = resultado.recuperados.concat(recuperadosDaPagina);
+      }
       if (linhasRespostas.length) acrescentarLinhasRespostas_(abaRespostas, linhasRespostas);
       if (linhas.length || linhasRespostas.length) {
         SpreadsheetApp.flush();
@@ -360,8 +430,9 @@ function buscar_() {
       if (!pagina.pode_ter_mais || !pagina.leads.length) break;
     }
 
-    registrar_('busca: ' + resultado.acrescentadas + ' linha(s) nova(s), ' + resultado.repetidas +
-      ' repetida(s), ' + resultado.fora_da_faixa + ' fora da faixa, ' + resultado.voltas + ' volta(s)' +
+    registrar_('busca: ' + resultado.acrescentadas + ' linha(s) nova(s) (' + resultado.recuperados.length +
+      ' da recuperacao), ' + resultado.repetidas + ' repetida(s), ' + resultado.testes_de_antes +
+      ' teste(s) de antes da recuperacao, ' + resultado.voltas + ' volta(s)' +
       (resultado.pode_ter_mais ? ', continua na proxima' : '') +
       '; respostas: ' + resultado.respostas_acrescentadas + ' linha(s) nova(s)');
     return resultado;
@@ -454,7 +525,7 @@ function linhaDoLead_(lead) {
   return COLUNAS_DO_BANCO.map(function (nome) { return comoTexto_(valores[nome]); });
 }
 
-function acrescentarLinhas_(aba, linhas) {
+function acrescentarLinhas_(aba, linhas, qualificados) {
   var primeira = ultimaLinhaPreenchida_(aba, COLUNAS.length) + 1;
   var faltam = primeira + linhas.length - 1 - aba.getMaxRows();
   if (faltam > 0) {
@@ -462,8 +533,16 @@ function acrescentarLinhas_(aba, linhas) {
     aplicarValidacoes_(aba);
     aplicarFormatos_(aba);
   }
-  // Só as colunas do banco (1 a 16), só nas linhas novas. As do SDR (17 em diante) não são tocadas.
+  // Só as colunas do banco (1 a 16), só nas linhas novas. As do SDR (17 a 20) não são tocadas.
   aba.getRange(primeira, 1, linhas.length, COLUNAS_DO_BANCO.length).setValues(linhas);
+  // v7: e a coluna "qualificado" (21), também só nas linhas novas
+  aba.getRange(primeira, COLUNA_QUALIFICADO, linhas.length, 1).setValues(qualificados);
+}
+
+// v7: o qualificado do fim do quiz na planilha, como na aba respostas: "sim", "não" ou vazio (os fins
+// de quiz de antes de 18/11/2026 não têm o campo)
+function qualificadoEmTexto_(v) {
+  return v === true ? 'sim' : v === false ? 'não' : '';
 }
 
 // ··· Linha nova da aba respostas (v3) ···
@@ -590,7 +669,7 @@ function simOuNao_(v) {
   return '';
 }
 
-// respostas_a_confirmar vem como objeto (faixa b) ou vazio (faixa a): "chave: valor; chave: valor".
+// respostas_a_confirmar vem como objeto (faixa b; desde a migração 007, também c e eliminatorio) ou vazio (faixa a): "chave: valor; chave: valor".
 function respostasEmTexto_(v) {
   if (vazio_(v)) return '';
   if (typeof v !== 'object') return String(v);
@@ -631,7 +710,7 @@ function cabecalhoConfere_(aba, colunas) {
   return true;
 }
 
-// A última linha com algo nas colunas da aba (20 na fila, 24 na respostas). Anotação à direita
+// A última linha com algo nas colunas da aba (21 na fila desde a v7, 35 na respostas). Anotação à direita
 // delas não empurra os leads.
 function ultimaLinhaPreenchida_(aba, quantas) {
   var ultima = aba.getLastRow();
@@ -721,4 +800,294 @@ function lerCursor_(propriedades) {
   var idPessoa = propriedades.getProperty(PROP_CURSOR_ID_PESSOA);
   if (!gravadoEm || !idPessoa) return null;   // primeira vez (ou cursor pela metade: começa do início)
   return { depois_de_gravado_em: gravadoEm, depois_de_id_pessoa: idPessoa };
+}
+
+
+// ··· Pedido 27 (v7): a coluna "qualificado" e a recuperação ···
+// atualizarPedido27() · o Otávio roda uma vez, logo depois de colar esta versão (APLICAR-27). Faz, nesta
+// ordem, e depois roda a busca, como o gatilho:
+//   1. o cabeçalho "qualificado" na coluna U (a 21ª) da aba fila, se a coluna estiver vazia; se tiver
+//      qualquer coisa escrita, para sem mudar nada;
+//   2. a coluna "qualificado" das linhas que já existem: copiada da aba respostas, pelo id_pessoa, só nas
+//      células vazias; nenhuma outra coluna é tocada;
+//   3. a recuperação (pedido 27, item 2): o cursor volta a 03/12/2026, 12h40 UTC (o corte da migração
+//      007 v2: nada de antes dele que tinha ficado fora volta), e a hora de agora fica em
+//      RECUPERACAO_ATE. Quem já tem linha nas duas abas é pulado, como sempre.
+// Pode rodar de novo sem mal: o que já foi feito fica como está, e o cursor não volta outra vez.
+function atualizarPedido27() {
+  var feito = { cabecalho: '', preenchidas: 0, recuperacao: '' };
+  var trava = LockService.getScriptLock();
+  trava.waitLock(30000);
+  try {
+    var planilha = SpreadsheetApp.getActiveSpreadsheet();
+    var aba = planilha.getSheetByName(NOME_ABA);
+    var abaRespostas = planilha.getSheetByName(NOME_ABA_RESPOSTAS);
+    if (!aba || !abaRespostas) {
+      registrar_('pedido 27: sem-aba');
+      throw new Error('Planilha do SDR: ' + MENSAGENS['sem-aba']);
+    }
+    if (!cabecalhoConfere_(abaRespostas, COLUNAS_RESPOSTAS)) {
+      registrar_('pedido 27: cabecalho-diferente (' + NOME_ABA_RESPOSTAS + ')');
+      throw new Error('Planilha do SDR: ' + MENSAGENS['cabecalho-diferente']);
+    }
+    if (cabecalhoConfere_(aba, COLUNAS)) {
+      feito.cabecalho = 'ja estava';
+    } else if (cabecalhoDaV6_(aba)) {
+      conferirColunaQualificado_(aba);
+      escreverColunaQualificado_(aba);
+      feito.cabecalho = 'posto';
+    } else {
+      registrar_('pedido 27: cabecalho-diferente (' + NOME_ABA + ')');
+      throw new Error('Planilha do SDR: ' + MENSAGENS['cabecalho-diferente']);
+    }
+
+    feito.preenchidas = preencherQualificado_(aba, abaRespostas);
+
+    var propriedades = PropertiesService.getScriptProperties();
+    if (propriedades.getProperty(PROP_RECUPERACAO_ATE)) {
+      feito.recuperacao = 'ja feita';
+    } else {
+      var novo = {};
+      novo[PROP_CURSOR_GRAVADO_EM] = RECUPERAR_DESDE;
+      novo[PROP_CURSOR_ID_PESSOA] = ID_PESSOA_ZERO;
+      novo[PROP_RECUPERACAO_ATE] = new Date().toISOString();
+      propriedades.setProperties(novo);   // os três juntos, numa gravação só
+      feito.recuperacao = 'feita, o cursor voltou a 03/12 12h40 UTC';
+    }
+    SpreadsheetApp.flush();
+  } finally {
+    trava.releaseLock();
+  }
+  registrar_('pedido 27: cabecalho ' + feito.cabecalho + '; qualificado preenchido em ' + feito.preenchidas +
+    ' linha(s) antiga(s); recuperacao ' + feito.recuperacao);
+  var busca = buscarLeadsNovos();
+  feito.busca = { situacao: busca.situacao, acrescentadas: busca.acrescentadas, da_recuperacao: busca.recuperados.length,
+    repetidas: busca.repetidas, testes_de_antes: busca.testes_de_antes, pode_ter_mais: busca.pode_ter_mais };
+  return feito;
+}
+
+// A fila com o cabeçalho da v6: as 20 colunas de antes, sem a 21ª
+function cabecalhoDaV6_(aba) {
+  return cabecalhoConfere_(aba, COLUNAS_ATE_V6) && !cabecalhoConfere_(aba, COLUNAS);
+}
+
+// A coluna 21 (U) da fila precisa estar vazia para receber "qualificado"; se tiver qualquer coisa
+// escrita, para com um erro, sem mudar nada.
+function conferirColunaQualificado_(aba) {
+  if (aba.getMaxColumns() < COLUNA_QUALIFICADO || aba.getLastRow() < 1) return;
+  var valores = aba.getRange(1, COLUNA_QUALIFICADO, aba.getLastRow(), 1).getValues();
+  var ocupadas = 0;
+  for (var i = 0; i < valores.length; i++) if (valores[i][0] !== '' && valores[i][0] !== null) ocupadas++;
+  if (ocupadas) {
+    registrar_('pedido 27: coluna-ocupada (' + ocupadas + ')');
+    throw new Error('Planilha do SDR: a coluna U da aba "fila" (a 21ª) já tem ' + ocupadas + ' célula(s) escrita(s). ' +
+      'Nada foi mudado. Mova o que está nela para uma coluna mais à direita e rode de novo.');
+  }
+}
+
+// O cabeçalho "qualificado" na linha 1 da coluna 21 (depois de conferirColunaQualificado_).
+function escreverColunaQualificado_(aba) {
+  garantirColunas_(aba, COLUNAS.length);
+  aba.getRange(1, COLUNA_QUALIFICADO, 1, 1).setValues([['qualificado']]);
+}
+
+// A coluna "qualificado" das linhas que já existem, copiada da coluna qualificado da aba respostas
+// ("sim" ou "não"), pelo id_pessoa, só nas células vazias. Devolve quantas preencheu.
+function preencherQualificado_(aba, abaRespostas) {
+  var ultima = ultimaLinhaPreenchida_(aba, COLUNAS.length);
+  if (ultima < 2) return 0;
+  var doId = {};
+  var ultimaR = ultimaLinhaPreenchida_(abaRespostas, COLUNAS_RESPOSTAS.length);
+  if (ultimaR >= 2) {
+    var ids = abaRespostas.getRange(2, 1, ultimaR - 1, 1).getValues();
+    var qs = abaRespostas.getRange(2, COLUNAS_RESPOSTAS.indexOf('qualificado') + 1, ultimaR - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      var id = String(ids[i][0]), q = String(qs[i][0]).trim();
+      if (id && (q === 'sim' || q === 'não') && !Object.prototype.hasOwnProperty.call(doId, id)) doId[id] = q;
+    }
+  }
+  var idsFila = aba.getRange(2, 1, ultima - 1, 1).getValues();
+  var atuais = aba.getRange(2, COLUNA_QUALIFICADO, ultima - 1, 1).getValues();
+  var preenchidas = 0;
+  for (var j = 0; j < idsFila.length; j++) {
+    if (atuais[j][0] !== '' && atuais[j][0] !== null) continue;
+    var idFila = String(idsFila[j][0]);
+    if (!idFila || !Object.prototype.hasOwnProperty.call(doId, idFila)) continue;
+    aba.getRange(j + 2, COLUNA_QUALIFICADO, 1, 1).setValues([[doId[idFila]]]);
+    preenchidas++;
+  }
+  return preenchidas;
+}
+
+// Horário do banco ou das propriedades em milissegundos; null se vazio ou ilegível. Os microssegundos
+// do banco (.123456) ficam em milissegundos (.123).
+function instanteDe_(v) {
+  if (vazio_(v)) return null;
+  var t = new Date(String(v).replace(/(\.\d{3})\d+/, '$1')).getTime();
+  return isNaN(t) ? null : t;
+}
+
+function gravadoAntes_(entrouEm, instante) {
+  var t = instanteDe_(entrouEm);
+  return t !== null && t < instante;
+}
+
+// Lead de teste com as duas marcas do #102, como na limpeza dos leads de teste: o nome começando
+// por TESTE e o e-mail terminado em @teste.invalid.
+function ehLeadDeTeste_(lead) {
+  return /^TESTE/i.test(String(lead.nome || '').trim()) && /@teste\.invalid$/i.test(String(lead.email || '').trim());
+}
+
+// ··· Aviso no WhatsApp (v6) ···
+// A cada lead novo na aba fila, a equipe recebe uma mensagem com a nota, o faturamento e o ticket
+// médio, pelo mesmo número do script do Raio-X. Sem nome, telefone ou e-mail: o dado pessoal fica
+// só na planilha (regra 4). Nada disso vai para o registro, que segue só com contagens e códigos.
+var AVISO_EVOLUTION_URL = 'https://wa.soulstory.com.br';
+var AVISO_INSTANCIA = 'soulstory-raiox';
+var PROP_AVISO_CHAVE = 'EVOLUTION_KEY';
+var PROP_AVISO_NUMEROS = 'AVISO_NUMEROS';
+var AVISO_MAXIMO_INDIVIDUAL = 5;   // acima disso, uma mensagem só, com a contagem
+var AVISO_PAUSA_MS = 1500;         // entre um envio e outro
+
+// O que o aviso precisa de cada lead, tirado na hora em que a linha entra na fila.
+function resumoDoLead_(lead) {
+  var r = lead.respostas;
+  if (!r || typeof r !== 'object' || Array.isArray(r)) r = {};
+  return {
+    qualificado: lead.qualificado,   // v7
+    teste: /^TESTE/i.test(String(lead.nome || '').trim()),
+    faixa: lead.lead_score_faixa,
+    nota: lead.lead_score_nota,
+    faturamento: r['faturamento'],
+    ticket: r['valor-medio'],
+    anuncio: lead.utm_content
+  };
+}
+
+// Nunca derruba a busca: qualquer falha fica só no registro, sem dado de pessoa.
+// v7: os recuperados (gravados antes da recuperação do pedido 27) vão numa mensagem só, com o total.
+function avisarLeadsNovos_(novos, recuperados) {
+  novos = novos || [];
+  recuperados = recuperados || [];
+  if (!novos.length && !recuperados.length) return;
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var chave = props.getProperty(PROP_AVISO_CHAVE);
+    var numeros = numerosDoAviso_(props.getProperty(PROP_AVISO_NUMEROS));
+    if (!chave || !numeros.length) {
+      registrar_('aviso: sem EVOLUTION_KEY ou AVISO_NUMEROS; ' + (novos.length + recuperados.length) + ' lead(s) sem aviso');
+      return;
+    }
+    var link = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+    var textos = [];
+    if (recuperados.length) {
+      textos.push(textoDoResumo_(recuperados, recuperados.length + (recuperados.length === 1 ? ' lead recuperado' : ' leads recuperados') +
+        ' na planilha do SDR', 'Os que tinham ficado de fora desde 03/12, 9h40 de Brasília.', link));
+    }
+    if (novos.length > AVISO_MAXIMO_INDIVIDUAL) {
+      textos.push(textoDoResumo_(novos, novos.length + ' leads novos na planilha do SDR', '', link));
+    } else {
+      for (var i = 0; i < novos.length; i++) textos.push(textoDoAviso_(novos[i], link));
+    }
+    var enviados = 0, falhas = 0;
+    for (var t = 0; t < textos.length; t++) {
+      for (var n = 0; n < numeros.length; n++) {
+        if (enviarWhatsapp_(chave, numeros[n], textos[t])) enviados++; else falhas++;
+        Utilities.sleep(AVISO_PAUSA_MS);
+      }
+    }
+    registrar_('aviso: ' + enviados + ' envio(s), ' + falhas + ' falha(s)');
+  } catch (e) {
+    registrar_('aviso: erro inesperado');
+  }
+}
+
+function textoDoAviso_(l, link) {
+  var nota = (typeof l.nota === 'number' && isFinite(l.nota)) ? String(l.nota) : 'sem nota';
+  var faixa = l.faixa ? ' (faixa ' + String(l.faixa).toUpperCase() + ')' : '';
+  var linhas = [
+    'Qualificado: ' + qualificadoDoAviso_(l.qualificado),   // v7 (#134): logo na primeira linha
+    (l.teste ? '[TESTE] ' : '') + '*Caiu um lead na planilha do SDR*',
+    '',
+    'Lead score: ' + nota + faixa,
+    'Faturamento: ' + valorDoAviso_(l.faturamento),
+    'Ticket médio: ' + ticketDoAviso_(l.ticket)
+  ];
+  if (!vazio_(l.anuncio)) linhas.push('Anúncio: ' + String(l.anuncio));
+  linhas.push('', link);
+  return linhas.join('\n');
+}
+
+function qualificadoDoAviso_(v) {
+  return v === true ? 'sim' : v === false ? 'não' : 'não informado';
+}
+
+// v7: a mensagem única (a rodada com mais de 5 leads novos, ou os recuperados), com a contagem do
+// qualificado na primeira linha.
+function textoDoResumo_(lista, titulo, nota, link) {
+  var sim = 0, nao = 0;
+  for (var i = 0; i < lista.length; i++) {
+    if (lista[i].qualificado === true) sim++;
+    else if (lista[i].qualificado === false) nao++;
+  }
+  var linhas = ['Qualificado: sim em ' + sim + ', não em ' + nao, '*' + titulo + '*'];
+  if (nota) linhas.push(nota);
+  linhas.push('', link);
+  return linhas.join('\n');
+}
+
+function valorDoAviso_(v) {
+  var texto = textoDaResposta_(v, ', ').trim();
+  return texto === '' ? 'não informado' : texto;
+}
+
+// O valor médio vem como "R$ 15.000" (texto da página) ou como número.
+function ticketDoAviso_(v) {
+  if (typeof v === 'number' && isFinite(v)) {
+    return 'R$ ' + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  return valorDoAviso_(v);
+}
+
+// "11 99999-0000, +1 407 000 0000" vira ["5511999990000", "14070000000"].
+// Sem +, número de 10 ou 11 dígitos ganha o 55 do Brasil.
+function numerosDoAviso_(valor) {
+  var lista = [];
+  var partes = String(valor || '').split(',');
+  for (var i = 0; i < partes.length; i++) {
+    var bruto = partes[i].trim();
+    var so = bruto.replace(/\D/g, '');
+    if (!so) continue;
+    if (bruto.charAt(0) !== '+' && (so.length === 10 || so.length === 11)) so = '55' + so;
+    if (so.length < 11 || so.length > 15) continue;
+    if (lista.indexOf(so) < 0) lista.push(so);
+  }
+  return lista;
+}
+
+function enviarWhatsapp_(chave, numero, texto) {
+  try {
+    var resposta = UrlFetchApp.fetch(AVISO_EVOLUTION_URL + '/message/sendText/' + AVISO_INSTANCIA, {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { 'apikey': chave },
+      payload: JSON.stringify({ number: numero, text: texto }),
+      muteHttpExceptions: true
+    });
+    var codigo = resposta.getResponseCode();
+    if (codigo >= 200 && codigo < 300) return true;
+    registrar_('aviso: a Evolution respondeu ' + codigo);
+    return false;
+  } catch (e) {
+    registrar_('aviso: erro de rede com a Evolution');
+    return false;
+  }
+}
+
+// Rodar à mão: manda um aviso de exemplo para os números de AVISO_NUMEROS. Não mexe na planilha.
+function testarAvisoWhatsapp() {
+  avisarLeadsNovos_([{
+    qualificado: true, teste: true, faixa: 'a', nota: 96,
+    faturamento: 'exemplo de faixa de faturamento', ticket: 'R$ 15.000', anuncio: 'c01-v4'
+  }]);
 }

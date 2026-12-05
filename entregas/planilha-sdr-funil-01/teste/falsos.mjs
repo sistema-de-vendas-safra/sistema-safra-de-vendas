@@ -1,5 +1,7 @@
 // Falsos do Google Apps Script para rodar Codigo.gs no Node, sem Google e sem rede.
-// Parte de entregas/planilha-sdr-funil-01/ (id planilha-sdr-funil-01, v3, rascunho; ver README.md).
+// Parte de entregas/planilha-sdr-funil-01/ (id planilha-sdr-funil-01, v7, rascunho; ver README.md).
+// v7 (pedido 27): getUrl() da planilha e Utilities.sleep(), que o aviso no WhatsApp (v6) usa; o
+// sleep não espera, só anota em estado.pausas. evolutionFalsa(), a Evolution API de mentira.
 // v3: insertSheet(nome, posição) e getIndex(), como no Google, para conferir a ordem das abas
 // (fila e respostas), e apagarAba, só para o teste.
 //
@@ -11,6 +13,9 @@
 //                                             devolve o contexto (instalar, buscarLeadsNovos, ...)
 //   garcomFalso({ chave, leads })             um garçom de mentira no formato da porta privada
 //                                             (entregas/garcom/README.md), para o urlFetch
+//   evolutionFalsa({ codigo })                a Evolution API de mentira (o aviso no WhatsApp):
+//                                             guarda cada mensagem e responde com o código dado
+//   URL_EVOLUTION                             o endereço da Evolution no Codigo.gs
 //   criarUrlFetchSincrono({ traduzir })       um urlFetch que faz HTTP de verdade, mas só para um
 //                                             endereço local (127.0.0.1), de forma síncrona,
 //                                             como o UrlFetchApp do Google; o servidor tem de
@@ -26,6 +31,8 @@ import vm from 'node:vm';
 import { Worker } from 'node:worker_threads';
 
 const CAMINHO_CODIGO = fileURLToPath(new URL('../Codigo.gs', import.meta.url));
+export const URL_EVOLUTION = 'https://wa.soulstory.com.br';   // AVISO_EVOLUTION_URL do Codigo.gs (v6)
+export const URL_DA_PLANILHA = 'https://planilha.teste.invalid/fila';
 
 // ··· Planilha de mentira ···
 class AbaFalsa {
@@ -128,6 +135,7 @@ export function criarFalsos({ propriedades = {}, urlFetch = null } = {}) {
     flushes: 0,
     travaDeOutro: false,     // true: outra execução está com a trava
     travaPresa: false,
+    pausas: [],              // cada Utilities.sleep(ms), sem esperar
     proximoGatilho: 1
   };
   const registrar = (...a) => estado.registros.push(a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '));
@@ -147,6 +155,7 @@ export function criarFalsos({ propriedades = {}, urlFetch = null } = {}) {
       return aba;
     },
     getSheets: () => estado.abas.slice(),
+    getUrl: () => URL_DA_PLANILHA,
     // só para o teste: imita renomear e apagar a aba na planilha
     renomearAba: (de, para) => { estado.abas.find(a => a.nome === de).nome = para; },
     apagarAba: (nome) => { estado.abas.splice(estado.abas.findIndex(a => a.nome === nome), 1); }
@@ -215,6 +224,7 @@ export function criarFalsos({ propriedades = {}, urlFetch = null } = {}) {
   };
 
   const Utilities = {
+    sleep: (ms) => { estado.pausas.push(ms); },
     formatDate: (data, fuso, padrao) => {
       if (padrao !== 'yyyy-MM-dd HH:mm:ss') throw new Error('falso: só yyyy-MM-dd HH:mm:ss');
       const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
@@ -274,6 +284,20 @@ export function garcomFalso({ chave, leads }) {
     };
   };
   return { atender, pedidos };
+}
+
+// ··· Evolution API de mentira (o aviso no WhatsApp, v6) ···
+// Guarda cada envio: { url, apikey, numero, texto }. codigo: o que ela responde (201, como a de
+// verdade, ou 500 para simular falha); 'rede' faz o fetch lançar erro.
+export function evolutionFalsa({ codigo = 201 } = {}) {
+  const mensagens = [];
+  const atender = (url, opcoes) => {
+    const corpo = JSON.parse(opcoes.payload || '{}');
+    mensagens.push({ url, metodo: opcoes.method, apikey: (opcoes.headers || {}).apikey, numero: corpo.number, texto: corpo.text });
+    if (codigo === 'rede') throw new Error('Address unavailable');
+    return { codigo, corpo: '{}' };
+  };
+  return { atender, mensagens, mudarCodigo: (c) => { codigo = c; } };
 }
 
 // ··· urlFetch síncrono, por HTTP local, para o ensaio da etapa 25 ···

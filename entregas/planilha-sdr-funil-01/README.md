@@ -1,6 +1,6 @@
 ---
 id: planilha-sdr-funil-01
-versao: 5
+versao: 7
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -13,14 +13,22 @@ depende_de:
     versao: 5
   - id: banco-migracao-002
     versao: 1
+  - id: banco-migracao-003
+    versao: 1
+  - id: banco-migracao-007
+    versao: 2
   - id: regra-seguranca
     versao: 3
   - id: decisoes
-    versao: 11
+    versao: 19
 desatualizado: true
 ---
 
 # Planilha do SDR do funil-01 · Apps Script
+
+**Versão 7 (05/12/2026, pedido 27, decisão do Otávio #134).** Parte da v6 que roda na planilha (a do aviso no WhatsApp, abaixo), não da v6 do pedido 26. Todo lead que terminar o quiz entra na planilha, qualificado ou não, de qualquer faixa e origem: o código deixa de pular quem não é faixa a ou b ("fora da faixa"), e a migração 007 v2 (dados/banco/migracoes/007-planilha-com-todos-os-leads.sql) passa a mandar todo fim de quiz desde 03/12/2026, 12h40 UTC. Os leads de teste continuam entrando, marcados como antes. A aba **fila** ganha a coluna 21, **qualificado** (sim, não, ou vazio nos fins de quiz de antes de 18/11/2026, que não têm o campo), no fim, depois das do SDR, para ele ordenar; as 20 de antes não mudam de lugar. O **aviso no WhatsApp** sai para todo lead novo, com "Qualificado: sim" ou "Qualificado: não" na primeira linha (na mensagem única de mais de 5 leads, "Qualificado: sim em X, não em Y"). A função nova **`atualizarPedido27()`**, que o Otávio roda uma vez logo depois de colar o código, põe o cabeçalho "qualificado" (só se a coluna 21 estiver vazia; se não, para sem mudar nada), preenche essa coluna nas linhas que já existem, copiando da coluna qualificado da aba respostas pelo id_pessoa, só nas células vazias, e faz a **recuperação**: o cursor volta a 03/12/2026, 12h40 UTC, e a hora em que ela rodou fica na propriedade RECUPERACAO_ATE. Dos leads gravados antes dessa hora, os de teste (nome TESTE e e-mail @teste.invalid, #102) ficam fora, e os reais entram nas duas abas com uma mensagem só no WhatsApp, com o total. Quem já tem linha nas duas abas é pulado, como sempre, e não duplica. Rodar de novo não volta o cursor nem reescreve nada. Publicação: entregas/prototipo-funil-01/APLICAR-27.md, parte A. Teste: **85 de 85**.
+
+**Versão 6 (03/12/2026, a do Otávio, que roda na planilha).** A cada lead novo na aba fila, a equipe recebe uma mensagem no WhatsApp, pelo mesmo número do script do Raio-X (Evolution API, instância soulstory-raiox), com a nota do lead score, a faixa, o faturamento, o ticket médio e o anúncio de origem, e o link da planilha; nada de nome, telefone ou e-mail. Mais de 5 leads numa rodada: uma mensagem só, com a contagem. Duas propriedades novas e opcionais: EVOLUTION_KEY (a chave, só nas propriedades do script) e AVISO_NUMEROS. Uma falha no aviso nunca derruba a busca. `testarAvisoWhatsapp()` manda um exemplo. Esta versão foi escrita pelo Otávio e só entrou no repositório em 05/12/2026 (pedido 27, commit 27.4). A v6 do pedido 26 (PR #11: entrava só o qualificado) **nunca foi colada**; a v7 a substitui.
 
 **Versão 5 (18/11/2026).** Pedido do Otávio, depois da publicação do APLICAR-22: o aviso do topo deste README e do Codigo.gs passa a dizer a exceção da regra 4 (#114), no lugar de "só dados de teste até a decisão". Correção de forma: o código não mudou, e colar de novo no Apps Script é opcional.
 
@@ -49,10 +57,10 @@ O código que faz a planilha do SDR pedir ao garçom, a cada 5 minutos, os leads
 
 | Arquivo | O que é |
 |---|---|
-| Codigo.gs | O Apps Script (JavaScript V8, sem bibliotecas): `instalar()`, `buscarLeadsNovos()` e `desligar()` |
+| Codigo.gs | O Apps Script (JavaScript V8, sem bibliotecas): `instalar()`, `buscarLeadsNovos()`, `desligar()`, `testarAvisoWhatsapp()` (v6) e `atualizarPedido27()` (v7, uso único) |
 | APLICAR-PLANILHA-V3.md | O roteiro do Otávio para levar a v3 à planilha que já existe: a limpeza dos leads de teste no banco, a migração 002, o código novo e as abas recriadas |
 | appsscript.json | O manifesto: fuso de São Paulo, V8 e só três permissões (ver "Permissões") |
-| teste/falsos.mjs | O Google de mentira (SpreadsheetApp, PropertiesService, UrlFetchApp, LockService, ScriptApp, Logger, Utilities e console), um garçom de mentira e um UrlFetchApp que fala com um endereço local. O ensaio da etapa 25 usa os mesmos. Desde a v3, a aba nasce na posição pedida (insertSheet com posição) e diz a posição dela (getIndex), como no Google |
+| teste/falsos.mjs | O Google de mentira (SpreadsheetApp, PropertiesService, UrlFetchApp, LockService, ScriptApp, Logger, Utilities e console), um garçom de mentira e um UrlFetchApp que fala com um endereço local. O ensaio da etapa 25 usa os mesmos. Desde a v3, a aba nasce na posição pedida (insertSheet com posição) e diz a posição dela (getIndex), como no Google. Desde a v7, o link da planilha (getUrl), a pausa entre envios (Utilities.sleep, que só anota) e uma Evolution API de mentira (evolutionFalsa) |
 | teste/testar-planilha.mjs | O teste local |
 
 ## O que faz
@@ -61,7 +69,7 @@ O código que faz a planilha do SDR pedir ao garçom, a cada 5 minutos, os leads
   1. Antes de tudo, confere o cabeçalho das abas **fila** e **respostas** que já existem com algo escrito. Se uma delas tem outro cabeçalho, não mexe em nada (nem cria a outra aba) e avisa.
   2. Cria a aba **fila** na primeira posição e a aba **respostas** logo depois dela, se faltarem (ou usa as que já existem, sem apagar nada).
   3. Se criou qualquer uma das duas agora, apaga o cursor guardado (de uma aba antiga renomeada ou apagada), para as abas receberem todos os leads desde o início; a conferência do id_pessoa, aba por aba, evita duplicata (a aba que já tinha os leads não recebe de novo).
-  4. Numa aba vazia, escreve na linha 1 os cabeçalhos. Na fila, as 20 colunas de planilha-sdr.md, na ordem: id_pessoa, nome, telefone, email, empresa, consentimento_whatsapp, consentimento_email, lead_score_faixa, lead_score_nota, respostas_a_confirmar, entrou_em, tentativas_feitas, clique_fim_quiz, estagio, estado, data_volta, canal, contato_em, reuniao_em, produto. Na respostas, as 24 de "A aba respostas", abaixo. Se a aba já tem esse cabeçalho, deixa.
+  4. Numa aba vazia, escreve na linha 1 os cabeçalhos. Na fila, as 20 colunas de planilha-sdr.md, na ordem: id_pessoa, nome, telefone, email, empresa, consentimento_whatsapp, consentimento_email, lead_score_faixa, lead_score_nota, respostas_a_confirmar, entrou_em, tentativas_feitas, clique_fim_quiz, estagio, estado, data_volta, canal, contato_em, reuniao_em, produto, e, desde a v7, a 21ª, qualificado. Na respostas, as 35 de "A aba respostas", abaixo. Se a aba já tem esse cabeçalho, deixa. Uma fila com o cabeçalho da v6 (as 20, sem a 21ª) ganha só o cabeçalho "qualificado", se a coluna 21 estiver vazia; se tiver algo escrito, para sem mudar nada.
   5. Congela a primeira linha das duas.
   6. Põe formato de texto simples nas colunas nome, telefone, email, empresa e respostas_a_confirmar da fila e nas colunas de texto da respostas (ver abaixo), para o Google não transformar "00123", "TRUE", "1" ou "1/2" em número, verdadeiro ou data (24.12).
   7. Põe lista fechada (sem aceitar valor de fora) em três colunas da fila, com os nomes "Na planilha" de planilha-sdr.md: **estagio** (captado, pré-qualificado, agendado, realizado, venda), **estado** (conversando, tentativa, abandonado, stand-by, perdido) e **canal** (telefone, whatsapp). produto fica sem lista, porque está fora da lista fechada até a decisão de 5.3. A aba respostas não tem lista: ninguém edita nela.
@@ -71,14 +79,17 @@ O código que faz a planilha do SDR pedir ao garçom, a cada 5 minutos, os leads
   1. Lê GARCOM_URL e CHAVE_PLANILHA das propriedades do script. Nunca estão no código.
   2. Chama `GET <GARCOM_URL>/api/planilha/leads-novos` com o cabeçalho `X-Chave-Planilha`, o cursor salvo (com `encodeURIComponent`) e `limite=200`. Na primeira vez, sem cursor. Não segue redirecionamento (a chave não vai para outro endereço).
   3. Com 401, erro do garçom, falha de rede ou resposta fora do formato `{ leads, cursor_seguinte, pode_ter_mais }` (entregas/garcom/README.md, "Porta privada"), não grava nada daquela página e não mexe no cursor. Sem a aba fila ou a aba respostas, ou com o cabeçalho de uma delas mexido, não chama o garçom e não grava nada.
-  4. Acrescenta as linhas **no fim** da fila (depois da última linha com algo nas 20 colunas da fila; uma anotação à direita delas não empurra os leads), só nas 16 colunas que vêm do banco (de id_pessoa a data_volta), na ordem da planilha. Nunca apaga, nunca reescreve uma linha que já existe, nunca escreve em canal, contato_em, reuniao_em nem produto.
+  4. Acrescenta as linhas **no fim** da fila (depois da última linha com algo nas 21 colunas da fila; uma anotação à direita delas não empurra os leads), só nas 16 colunas que vêm do banco (de id_pessoa a data_volta), na ordem da planilha, e, desde a v7, na 21ª (qualificado). Nunca apaga, nunca reescreve uma linha que já existe, nunca escreve em canal, contato_em, reuniao_em nem produto.
   5. Na mesma rodada, acrescenta a linha do mesmo lead no fim da aba **respostas** (depois da última linha com algo nas 24 colunas dela), nas 24 colunas.
   6. Nunca duplica: além do cursor, não acrescenta um id_pessoa que já está na aba (21.6), aba por aba. Se o cursor se perder, pede desde o início e só entra quem falta em cada aba.
   7. Salva o `cursor_seguinte` nas propriedades **depois** de gravar as linhas das duas abas. Se a gravação falhar, o cursor fica onde estava e a próxima rodada pede de novo (sem duplicar, pelo item 6).
   8. Repete enquanto `pode_ter_mais` for true, até 10 páginas (2.000 leads) por execução; o resto fica para a rodada seguinte.
   9. Usa a trava do script (LockService): duas rodadas não se cruzam. Se outra estiver rodando, sai sem fazer nada.
   10. Se der erro, a função termina com uma mensagem em português, sem dado pessoal, para o Google mandar o aviso de falha do gatilho por e-mail ao Otávio.
+  11. (v6) Manda o aviso no WhatsApp dos leads que entraram na fila, fora da trava e antes do erro, se houver. Desde a v7, a primeira linha diz "Qualificado: sim", "Qualificado: não" ou, sem o campo, "Qualificado: não informado"; os recuperados (gravados antes de RECUPERACAO_ATE) vão numa mensagem só, com o total.
 - **`desligar()`** apaga o gatilho. Não mexe nas abas nem nas propriedades.
+- **`testarAvisoWhatsapp()`** (v6), rodar à mão: manda um aviso de exemplo para os números de AVISO_NUMEROS. Não mexe na planilha.
+- **`atualizarPedido27()`** (v7), uso único, logo depois de colar a v7: o cabeçalho "qualificado", a coluna preenchida nas linhas antigas pela aba respostas e a recuperação desde 03/12/2026, 12h40 UTC; depois roda a busca, como o gatilho. Rodar de novo não volta o cursor nem reescreve nada.
 
 **Como cada valor entra na linha nova:**
 
@@ -89,11 +100,12 @@ O código que faz a planilha do SDR pedir ao garçom, a cada 5 minutos, os leads
 | data_volta | Como veio (AAAA-MM-DD) ou vazio |
 | consentimento_whatsapp e consentimento_email | sim ou não (o banco escreve "nao", sem acento) |
 | entrou_em | No horário de Brasília, como AAAA-MM-DD HH:MM:SS (o banco manda em UTC) |
-| respostas_a_confirmar | Na faixa b, "valor-medio: ...; vendedores: ..."; na faixa a, vazio (21.8) |
+| respostas_a_confirmar | Nas faixas b, c e eliminatorio (migração 007), "valor-medio: ...; vendedores: ..."; na faixa a, vazio (21.8) |
+| qualificado (21ª, v7) | sim ou não, do fim do quiz, como na aba respostas; vazio no fim de quiz de antes de 18/11/2026. Só na linha nova; nas antigas, `atualizarPedido27()` copia da aba respostas |
 | lead_score_nota e tentativas_feitas | Número |
 | Todas | Valor que começa por = + - @ (ou tabulação, retorno ou apóstrofo) vai como texto, com um apóstrofo na frente que não aparece na célula: ninguém injeta fórmula pelo nome ou pela empresa do quiz. O telefone, que começa com +, também vai como texto |
 
-Lead que viesse em faixa fora de a e b (o banco não manda) não entra, em nenhuma das duas abas, e o cursor segue.
+Quem entra (v7): todo lead que o banco manda, de qualquer faixa, qualificado ou não (o banco já tira quem não aceitou o WhatsApp). A única exceção é a da recuperação: lead de teste gravado antes de RECUPERACAO_ATE fica fora. Até a v6, entrava só quem vinha nas faixas a e b (o resto era "fora da faixa", e o cursor seguia).
 
 ## A aba respostas
 
@@ -104,7 +116,7 @@ A segunda aba (v3; funis/funil-01/planilha-sdr.md v3, "Aba respostas"). Uma linh
 | 1 | id_pessoa | (do banco) | Como na fila |
 | 2 | nome | (do banco) | Como na fila, em texto simples |
 | 3 | entrou_em | (do banco) | Como na fila: horário de Brasília, AAAA-MM-DD HH:MM:SS |
-| 4 | lead_score_faixa | (do banco) | a ou b |
+| 4 | lead_score_faixa | (do banco) | a, b, c ou eliminatorio (v7; até a v6, a ou b) |
 | 5 | lead_score_nota | (do banco) | Número |
 | 6 | ramo | ramo | Texto |
 | 7 | faturamento | faturamento | Texto |
@@ -127,7 +139,7 @@ A segunda aba (v3; funis/funil-01/planilha-sdr.md v3, "Aba respostas"). Uma linh
 - **Fórmula não entra:** o mesmo apóstrofo da fila em todo valor que começa por = + - @ (ou tabulação, retorno ou apóstrofo).
 - **Ninguém edita a aba.** Ela não tem colunas do SDR nem lista fechada, e nada dela volta para o banco.
 
-**Registro sem dado pessoal.** O registro do Apps Script (Execuções) recebe só contagens e códigos, como `[planilha] busca: 3 linha(s) nova(s), 0 repetida(s), 0 fora da faixa, 1 volta(s); respostas: 3 linha(s) nova(s)` ou `[planilha] busca: nao-autorizado (401)`. Nunca nome, telefone, e-mail, id_pessoa, cursor, endereço nem chave. Nas propriedades, além das duas que o Otávio guarda, o script guarda só o cursor (CURSOR_GRAVADO_EM e CURSOR_ID_PESSOA; o id_pessoa é dado pessoal indireto, pergunta 24.3).
+**Registro sem dado pessoal.** O registro do Apps Script (Execuções) recebe só contagens e códigos, como `[planilha] busca: 3 linha(s) nova(s) (0 da recuperacao), 0 repetida(s), 0 teste(s) de antes da recuperacao, 1 volta(s); respostas: 3 linha(s) nova(s)`, `[planilha] aviso: 6 envio(s), 0 falha(s)` ou `[planilha] busca: nao-autorizado (401)`. Nunca nome, telefone, e-mail, id_pessoa, cursor, endereço, número de WhatsApp nem chave. Nas propriedades, além das que o Otávio guarda (GARCOM_URL, CHAVE_PLANILHA e, da v6, EVOLUTION_KEY e AVISO_NUMEROS), o script guarda só o cursor (CURSOR_GRAVADO_EM e CURSOR_ID_PESSOA; o id_pessoa é dado pessoal indireto, pergunta 24.3) e, desde a v7, a hora da recuperação (RECUPERACAO_ATE).
 
 ## Permissões
 
@@ -163,6 +175,16 @@ Para o teste de amanhã, só com leads de mentira. Leva uns 10 minutos. Antes, o
    *Deu certo se:* o Registro de execução, embaixo, termina com `[planilha] instalar: aba criada; respostas criada; gatilho criado` e "Execução concluída".
 8. **Fazer o quiz com um lead de mentira** (TESTE no nome, e-mail @teste.invalid) e esperar até uns 6 minutos (1 minuto de margem do banco, 21.6, mais os 5 do gatilho). Para não esperar o gatilho, escolha `buscarLeadsNovos` e clique em Executar.
 
+## Atualizar da versão 6 para a 7
+
+Pelo roteiro entregas/prototipo-funil-01/APLICAR-27.md, parte A, **logo depois da migração 007 v2 e antes da página do quiz v19**:
+
+1. No Apps Script da planilha (Extensões, Apps Script), confira que o código que está lá tem o aviso no WhatsApp (procure `avisarLeadsNovos_`). Apague o código do arquivo Código.gs, cole o Codigo.gs v7 inteiro e salve. O manifesto (appsscript.json) e as propriedades não mudam.
+2. **Não rode `instalar`.** Escolha `atualizarPedido27` na lista de funções e clique em Executar.
+3. Se, entre colar e rodar, o gatilho rodar uma vez, ele falha com "o cabeçalho ... não é o esperado" e o Google manda um e-mail de falha: pode ignorar; nada foi gravado e o cursor não mudou.
+
+*Deu certo se:* o registro de execução mostra `[planilha] pedido 27: cabecalho posto; qualificado preenchido em N linha(s) antiga(s); recuperacao feita, o cursor voltou a 03/12 12h40 UTC`, depois `[planilha] busca: ...` e "Execução concluída"; a aba fila tem "qualificado" na coluna U; e o WhatsApp da equipe recebe uma mensagem "N leads recuperados na planilha do SDR" (se houver algum). Se aparecer "a coluna U da aba "fila" (a 21ª) já tem ... célula(s) escrita(s)", nada foi mudado: mova o que está na coluna U para uma coluna mais à direita e rode `atualizarPedido27` de novo.
+
 ## Atualizar da versão 2
 
 A planilha do protótipo roda a versão 2 desde 09/11/2026 (aba fila, com 20 colunas, e a aba fila antiga, da versão 1). O roteiro inteiro, com a limpeza dos leads de teste no banco e a migração 002, é o **APLICAR-PLANILHA-V3.md**, nesta pasta. Em resumo:
@@ -190,7 +212,7 @@ A planilha de teste do protótipo foi instalada com a versão 1 (19 colunas). Co
 
 ## Como saber que deu certo
 
-- A planilha tem a aba **fila**, a primeira, com os 20 cabeçalhos na linha 1, congelada; estagio, estado e canal mostram a setinha da lista. Logo depois dela, a aba **respostas**, com os 24 cabeçalhos, congelada.
+- A planilha tem a aba **fila**, a primeira, com os 21 cabeçalhos na linha 1 (desde a v7), congelada; estagio, estado e canal mostram a setinha da lista. Logo depois dela, a aba **respostas**, com os 35 cabeçalhos, congelada.
 - No Apps Script, Acionadores (o relógio, à esquerda): um acionador só, `buscarLeadsNovos`, "Baseado no tempo", a cada 5 minutos.
 - Depois do quiz de teste: uma linha nova na fila, com o nome TESTE..., estagio **captado** e canal, contato_em, reuniao_em e produto vazios; e uma linha nova na aba respostas, com o mesmo id_pessoa e as respostas do quiz.
 - Em Execuções (a lista, à esquerda): rodadas de `buscarLeadsNovos` a cada 5 minutos, concluídas, com `[planilha] busca: 1 linha(s) nova(s)...` e, nas seguintes, `0 linha(s) nova(s)`.
@@ -236,6 +258,13 @@ node entregas/planilha-sdr-funil-01/teste/testar-planilha.mjs
 Precisa só do Node (18 ou mais novo; conferido no 26), sem instalar nada. O teste carrega Codigo.gs num contexto separado do Node (módulo `vm`) com o Google de mentira de teste/falsos.mjs e um garçom de mentira no formato da porta privada. Só leads de mentira (TESTE..., @teste.invalid), endereço do garçom em `.invalid` e uma chave de mentira montada em tempo de execução. O último caso de busca fala por HTTP com um servidorzinho em 127.0.0.1, que só existe durante o teste; nada sai para a rede. Ao fim, confere que nenhum nome, e-mail, telefone, id_pessoa, cursor, endereço ou chave apareceu no registro nem nas mensagens de erro.
 
 O Google de mentira imita o que importa aqui: célula com apóstrofo na frente vira texto (e o apóstrofo some), "=" na frente vira fórmula, escrever fora do tamanho da aba dá erro, a trava pode estar com outra execução, gatilhos só com 1, 5, 10, 15 ou 30 minutos. O que só o Google de verdade confirma está na pergunta 24.13.
+
+### Resultado do teste (05/12/2026, versão 7)
+
+**85 de 85.** O teste parte do de main (o da v5, 70 casos), porque a v6 que roda é a v5 com o aviso; o da v6 do pedido 26 (71 casos) foi deixado de lado com ela. Mudaram quatro casos: o cabeçalho tem 21 colunas; a primeira busca e as colunas do SDR esperam a escrita da coluna 21 à parte; a anotação à direita passou para a coluna 22; e "lead fora das faixas a e b (defesa)" virou "v7 (#134): todo lead que o banco manda entra, de qualquer faixa; a coluna qualificado em sim, não ou vazia". Casos novos:
+
+- **pedido 27**: instalar numa fila da v6 põe só o cabeçalho; com algo na coluna 21, para sem mudar nada; entre colar a v7 e rodar atualizarPedido27, o gatilho falha sem chamar o garçom nem mexer no cursor; atualizarPedido27 numa planilha como a de 05/12 (cabeçalho, 4 linhas antigas preenchidas pela aba respostas, o cursor no corte de 03/12 12h40 UTC com o menor id_pessoa, 2 recuperados, 3 repetidos, 1 lead de teste fora, um lead de antes do corte fora, e uma mensagem só com o total); quem já está nas duas abas não duplica nem gera aviso, nem com o cursor perdido; rodar de novo não volta o cursor nem reescreve o que o SDR mudou; com a coluna 21 ocupada, para sem mudar nada; depois da recuperação, lead de qualquer faixa entra com aviso um por um, e o de teste entra com [TESTE].
+- **aviso no WhatsApp**: o envio (endereço, instância, chave no cabeçalho apikey, um por número, pausa de 1,5 s); mais de 5 leads numa mensagem só, com "Qualificado: sim em X, não em Y"; sem EVOLUTION_KEY ou AVISO_NUMEROS, a busca segue sem envio; a Evolution fora (500 ou rede) não derruba a busca; nenhum lead novo, nenhum envio; `testarAvisoWhatsapp()`; e nenhum nome, telefone, e-mail, empresa ou id_pessoa nos textos do aviso.
 
 ### Resultado do teste (15/11/2026, versão 3)
 
@@ -332,23 +361,24 @@ const falsos = criarFalsos({
   propriedades: { GARCOM_URL: 'https://garcom.teste.invalid', CHAVE_PLANILHA: CHAVE_DE_MENTIRA },
   urlFetch: http.urlFetch
 });
-const gs = carregarCodigo(falsos);   // o contexto: gs.instalar(), gs.buscarLeadsNovos(), gs.buscar_(), gs.desligar()
+const gs = carregarCodigo(falsos);   // o contexto: gs.instalar(), gs.buscarLeadsNovos(), gs.buscar_(), gs.desligar(), gs.atualizarPedido27()
 gs.instalar();
 gs.buscarLeadsNovos();               // lança erro com mensagem em português se der errado
 const aba = falsos.estado.abas.find(a => a.getName() === 'fila');
-aba.linha(2, 20);                    // os 20 valores da primeira linha de dados
+aba.linha(2, 21);                    // os 21 valores da primeira linha de dados (v7)
 const respostas = falsos.estado.abas.find(a => a.getName() === 'respostas');   // v3: a segunda aba
-respostas.linha(2, 24);              // os 24 valores da mesma pessoa na aba respostas
+respostas.linha(2, 35);              // os 35 valores da mesma pessoa na aba respostas
 falsos.estado.registros;             // tudo o que foi para o registro (confira: sem dado pessoal)
 falsos.estado.propriedades;          // GARCOM_URL, CHAVE_PLANILHA e o cursor salvo
 http.fechar();
 ```
 
 - `GARCOM_URL` precisa começar com https://; por isso o ensaio usa um endereço de mentira em https e o `traduzir` troca para o 127.0.0.1. `criarUrlFetchSincrono` só aceita 127.0.0.1 ou localhost depois da tradução.
-- `buscar_()` devolve o resumo sem lançar erro: `{ situacao, acrescentadas, respostas_acrescentadas, repetidas, fora_da_faixa, voltas, codigo, pode_ter_mais }` (acrescentadas é a fila; respostas_acrescentadas, desde a v3, a aba respostas), com situacao ok, ocupado, sem-propriedades, endereco-invalido, chave-curta, sem-aba, cabecalho-diferente, nao-autorizado, erro-garcom, erro-rede, resposta-ilegivel ou resposta-fora-do-formato.
+- `buscar_()` devolve o resumo sem lançar erro: `{ situacao, acrescentadas, respostas_acrescentadas, repetidas, testes_de_antes, voltas, codigo, pode_ter_mais, novos, recuperados }` (acrescentadas é a fila; respostas_acrescentadas, desde a v3, a aba respostas; novos e recuperados, o resumo de cada lead para o aviso; desde a v7, testes_de_antes no lugar de fora_da_faixa), com situacao ok, ocupado, sem-propriedades, endereco-invalido, chave-curta, sem-aba, cabecalho-diferente, nao-autorizado, erro-garcom, erro-rede, resposta-ilegivel ou resposta-fora-do-formato.
 - O banco só entrega fins de quiz gravados há mais de 1 minuto (21.6). O ensaio precisa esperar esse minuto, ou gravar os leads de teste com o relógio atrasado, sem mexer no esquema.
 - A CHAVE_PLANILHA do ensaio, nas propriedades e no garçom, precisa ter pelo menos 32 caracteres (22.4) e ser de mentira, montada em tempo de execução.
 - `garcomFalso({ chave, leads })` é um garçom de mentira que segue o formato da porta privada, para conferir sem o garçom de verdade.
+- Sem EVOLUTION_KEY e AVISO_NUMEROS nas propriedades, o aviso no WhatsApp não sai (só o registro). Para conferir o texto do aviso, ponha as duas, de mentira, e mande o endereço da Evolution (`URL_EVOLUTION`) para `evolutionFalsa()`; nada sai para a rede.
 
 ## O que falta para funcionar
 

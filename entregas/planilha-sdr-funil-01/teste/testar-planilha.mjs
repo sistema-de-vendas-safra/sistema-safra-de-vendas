@@ -1,5 +1,10 @@
 // Teste local de Codigo.gs (planilha do SDR do funil-01), sem Google e sem rede.
-// Parte de entregas/planilha-sdr-funil-01/ (id planilha-sdr-funil-01, v4, rascunho; ver README.md).
+// Parte de entregas/planilha-sdr-funil-01/ (id planilha-sdr-funil-01, v7, rascunho; ver README.md).
+// v7 (#134, pedido 27): parte da v6 que roda na planilha (a do aviso no WhatsApp). Todo lead que o banco
+// manda entra, de qualquer faixa; a fila ganha a coluna 21, "qualificado"; o aviso sai para todo lead
+// novo com "Qualificado: sim" ou "Qualificado: não" na primeira linha; atualizarPedido27() faz o
+// cabeçalho, preenche o qualificado das linhas antigas e a recuperação desde 03/12/2026 12h40 UTC.
+// Os casos novos estão em "pedido 27" e "aviso no WhatsApp", antes do caso do registro.
 // v4 (#121): a aba respostas ganha onze colunas no fim, com a origem e os ids do lead (migração 003).
 // v3: os casos da aba respostas (a segunda aba, com as respostas completas do quiz) estão no fim,
 // em "aba respostas". Os casos de antes continuam; só o de "instalar duas vezes" passou a contar
@@ -12,15 +17,20 @@
 // último caso, com um servidorzinho em 127.0.0.1 que só existe durante o teste.
 
 import { Worker } from 'node:worker_threads';
-import { criarFalsos, carregarCodigo, garcomFalso, criarUrlFetchSincrono } from './falsos.mjs';
+import { criarFalsos, carregarCodigo, garcomFalso, criarUrlFetchSincrono, evolutionFalsa, URL_EVOLUTION, URL_DA_PLANILHA } from './falsos.mjs';
 
 const URL_GARCOM = 'https://garcom.teste.invalid';
 const CHAVE = ['mentira', 'planilha', '0123456789abcdef'.repeat(3)].join('-');     // 66 caracteres, de mentira
 const CHAVE_ERRADA = ['mentira', 'errada', 'fedcba9876543210'.repeat(3)].join('-');
+const CHAVE_EVOLUTION = ['mentira', 'evolution', '0123456789abcdef'.repeat(2)].join('-');   // de mentira
+// v6: as propriedades do aviso (números de mentira)
+const AVISO = { EVOLUTION_KEY: CHAVE_EVOLUTION, AVISO_NUMEROS: '11 90000-0001, +1 407 000 0002' };
+const NUMEROS_DO_AVISO = ['5511900000001', '14070000002'];
 
 const COLUNAS = ['id_pessoa', 'nome', 'telefone', 'email', 'empresa', 'consentimento_whatsapp', 'consentimento_email',
   'lead_score_faixa', 'lead_score_nota', 'respostas_a_confirmar', 'entrou_em', 'tentativas_feitas', 'clique_fim_quiz',
-  'estagio', 'estado', 'data_volta', 'canal', 'contato_em', 'reuniao_em', 'produto'];
+  'estagio', 'estado', 'data_volta', 'canal', 'contato_em', 'reuniao_em', 'produto',
+  'qualificado'];   // v7
 const COL = Object.fromEntries(COLUNAS.map((c, i) => [c, i + 1]));
 const COLUNAS_RESPOSTAS = ['id_pessoa', 'nome', 'entrou_em', 'lead_score_faixa', 'lead_score_nota',
   'ramo', 'faturamento', 'vendedores', 'quem marca a conversa', 'valor médio da venda',
@@ -86,17 +96,27 @@ function lead(n, extra = {}) {
 const leads = (de, ate) => Array.from({ length: ate - de + 1 }, (_, i) => lead(de + i));
 
 // ··· montagem ···
-function montar({ propriedades = { GARCOM_URL: URL_GARCOM, CHAVE_PLANILHA: CHAVE }, base = leads(1, 3), instalar = true } = {}) {
-  const garcom = garcomFalso({ chave: CHAVE, leads: base });
-  const falsos = criarFalsos({ propriedades, urlFetch: garcom.atender });
-  const gs = carregarCodigo(falsos);
-  if (instalar) gs.instalar();
-  const aba = () => falsos.estado.abas.find(a => a.nome === 'fila');
-  return { garcom, falsos, gs, aba, estado: falsos.estado };
+// v7: o urlFetch manda o que é da Evolution para a Evolution de mentira (se o caso tiver uma) e o
+// resto para o garçom de mentira
+function montar({ propriedades = { GARCOM_URL: URL_GARCOM, CHAVE_PLANILHA: CHAVE }, base = leads(1, 3), instalar = true, evolution = null } = {}) {
+  const m = { garcom: garcomFalso({ chave: CHAVE, leads: base }), evolution };
+  m.rotear = (url, opcoes) => {
+    if (String(url).startsWith(URL_EVOLUTION + '/')) {
+      if (!m.evolution) throw new Error('Address unavailable');
+      return m.evolution.atender(url, opcoes);
+    }
+    return m.garcom.atender(url, opcoes);
+  };
+  m.falsos = criarFalsos({ propriedades, urlFetch: m.rotear });
+  m.gs = carregarCodigo(m.falsos);
+  if (instalar) m.gs.instalar();
+  m.aba = () => m.falsos.estado.abas.find(a => a.nome === 'fila');
+  m.estado = m.falsos.estado;
+  return m;
 }
 function trocarBase(m, base) {
   m.garcom = garcomFalso({ chave: CHAVE, leads: base });
-  m.falsos.trocarUrlFetch(m.garcom.atender);
+  m.falsos.trocarUrlFetch(m.rotear);
 }
 
 // ··· conferências ···
@@ -122,6 +142,7 @@ function erroDe(fn) {
 }
 function guardarRegistros(m) { todosOsRegistros.push(...m.estado.registros); }
 function linhasDeDados(aba) { return aba.getLastRow() - 1; }
+const abaR = (m) => m.estado.abas.find(a => a.nome === 'respostas');
 function cursorSalvo(m) { return [m.estado.propriedades.CURSOR_GRAVADO_EM || null, m.estado.propriedades.CURSOR_ID_PESSOA || null]; }
 
 // ························· instalação ·························
@@ -130,7 +151,7 @@ await caso('instalar sem propriedades: cria a aba, não cria gatilho e avisa em 
   const msg = erroDe(() => m.gs.instalar());
   certo(/GARCOM_URL/.test(msg) && /CHAVE_PLANILHA/.test(msg) && /gatilho não foi criado/.test(msg), 'mensagem: ' + msg);
   certo(m.aba(), 'aba não criada');
-  igual(m.aba().linha(1, 20), COLUNAS, 'cabeçalho');
+  igual(m.aba().linha(1, 21), COLUNAS, 'cabeçalho');
   igual(m.estado.gatilhos.length, 0, 'gatilhos');
   guardarRegistros(m);
   return 'gatilhos 0; mensagem com os nomes das propriedades';
@@ -162,14 +183,15 @@ await caso('instalar com CHAVE_PLANILHA curta (menos de 32): recusa e não cria 
   return 'gatilhos 0';
 });
 
-await caso('instalar: aba "fila", 20 cabeçalhos na ordem de planilha-sdr.md, primeira linha congelada', () => {
+await caso('instalar: aba "fila", 21 cabeçalhos (os 20 de planilha-sdr.md e "qualificado" no fim, v7), primeira linha congelada', () => {
   const m = montar();
   const aba = m.aba();
-  igual(aba.linha(1, 20), COLUNAS, 'cabeçalho');
+  igual(aba.linha(1, 21), COLUNAS, 'cabeçalho');
+  igual(aba.valor(1, 22), '', 'nada depois da 21');
   igual(aba.getFrozenRows(), 1, 'linhas congeladas');
   igual(linhasDeDados(aba), 0, 'linhas de dados');
   guardarRegistros(m);
-  return '20 colunas, congelada 1';
+  return '21 colunas, congelada 1';
 });
 
 await caso('instalar: lista fechada em estagio, estado e canal, com os valores exatos e sem aceitar valor de fora', () => {
@@ -298,7 +320,7 @@ await caso('instalar com a aba já existente não apaga o cursor', () => {
 });
 
 // ························· busca ·························
-await caso('primeira busca: acrescenta os 3 leads na ordem, só nas colunas do banco', () => {
+await caso('primeira busca: acrescenta os 3 leads na ordem, só nas colunas do banco (1 a 16 e, desde a v7, a 21)', () => {
   const m = montar();
   const r = m.gs.buscarLeadsNovos();
   const aba = m.aba();
@@ -306,10 +328,10 @@ await caso('primeira busca: acrescenta os 3 leads na ordem, só nas colunas do b
   igual(linhasDeDados(aba), 3, 'linhas');
   igual([2, 3, 4].map(n => aba.valor(n, COL.id_pessoa)), leads(1, 3).map(l => l.id_pessoa), 'ordem');
   const escritasDoScript = aba.escritas.filter(e => e.quem === 'script' && e.linha > 1);
-  igual(escritasDoScript.map(e => [e.linha, e.coluna, e.linhas, e.colunas]), [[2, 1, 3, 16]], 'escritas');
+  igual(escritasDoScript.map(e => [e.linha, e.coluna, e.linhas, e.colunas]), [[2, 1, 3, 16], [2, 21, 3, 1]], 'escritas');
   for (let n = 2; n <= 4; n++) for (let c = COL.canal; c <= COL.produto; c++) igual(aba.valor(n, c), '', 'coluna do SDR ' + c);
   guardarRegistros(m);
-  return 'linhas 3; uma escrita, colunas 1 a 16';
+  return 'linhas 3; duas escritas, colunas 1 a 16 e 21';
 });
 
 await caso('valores da linha: captado no estágio vazio, não com acento, horário de Brasília, respostas da faixa b', () => {
@@ -576,28 +598,29 @@ await caso('colunas do SDR preenchidas à mão não são tocadas; linhas antigas
   aba.escreverAMao(2, COL.reuniao_em, '2026-11-10 10:00');
   aba.escreverAMao(3, COL.data_volta, '2026-11-20');
   aba.escreverAMao(3, COL.estado, 'stand-by');
-  const antes = [2, 3, 4].map(n => aba.linha(n, 20));
+  const antes = [2, 3, 4].map(n => aba.linha(n, 21));
   const escritasAntes = aba.escritas.length;
   trocarBase(m, leads(1, 6));
   m.gs.buscarLeadsNovos();
-  igual([2, 3, 4].map(n => aba.linha(n, 20)), antes, 'linhas antigas');
+  igual([2, 3, 4].map(n => aba.linha(n, 21)), antes, 'linhas antigas');
   const novas = aba.escritas.slice(escritasAntes).filter(e => e.quem === 'script');
-  igual(novas.map(e => [e.linha, e.coluna, e.linhas, e.colunas]), [[5, 1, 3, 16]], 'escritas novas');
+  // v7: as 16 do banco e, à parte, a 21 (qualificado); as do SDR (17 a 20) não
+  igual(novas.map(e => [e.linha, e.coluna, e.linhas, e.colunas]), [[5, 1, 3, 16], [5, 21, 3, 1]], 'escritas novas');
   for (let n = 5; n <= 7; n++) for (let c = COL.canal; c <= COL.produto; c++) igual(aba.valor(n, c), '', 'coluna do SDR na linha nova');
   guardarRegistros(m);
-  return 'linhas 2 a 4 iguais; escrita só em 5 a 7, colunas 1 a 16';
+  return 'linhas 2 a 4 iguais; escrita só em 5 a 7, colunas 1 a 16 e 21';
 });
 
-await caso('anotação à direita das 20 colunas não empurra os leads para baixo', () => {
+await caso('anotação à direita das 21 colunas não empurra os leads para baixo', () => {
   const m = montar();
   m.gs.buscarLeadsNovos();
   const aba = m.aba();
-  aba.escreverAMao(40, 21, 'anotacao');
+  aba.escreverAMao(40, 22, 'anotacao');
   trocarBase(m, leads(1, 5));
   m.gs.buscarLeadsNovos();
   igual([5, 6].map(n => aba.valor(n, 1)), leads(4, 5).map(l => l.id_pessoa), 'linhas 5 e 6');
   igual(aba.valor(41, 1), '', 'nada depois da anotação');
-  igual(aba.valor(40, 21), 'anotacao', 'anotação intacta');
+  igual(aba.valor(40, 22), 'anotacao', 'anotação intacta');
   guardarRegistros(m);
   return 'leads nas linhas 5 e 6';
 });
@@ -643,13 +666,25 @@ await caso('estágio e estado do banco: pre-qualificado vira pré-qualificado; v
   return 'mapa conferido';
 });
 
-await caso('lead fora das faixas a e b (defesa): não entra, mas o cursor avança', () => {
-  const m = montar({ base: [lead(1), lead(2, { lead_score_faixa: 'c' }), lead(3, { lead_score_faixa: 'eliminatorio' })] });
+await caso('v7 (#134): todo lead que o banco manda entra, de qualquer faixa; a coluna qualificado em sim, não ou vazia', () => {
+  const m = montar({ base: [
+    lead(1, { qualificado: true }),                                                         // faixa a, qualificado
+    lead(2, { lead_score_faixa: 'c', lead_score_nota: 24, qualificado: false }),            // faixa c, não qualificado
+    lead(3, { lead_score_faixa: 'eliminatorio', lead_score_nota: 66, qualificado: false }), // eliminatório
+    lead(4, { lead_score_faixa: 'c', lead_score_nota: 30, qualificado: true }),             // faixa c, qualificado pelo critério novo
+    lead(5)                                                                                 // sem o campo (antes de 18/11/2026)
+  ] });
   const r = m.gs.buscarLeadsNovos();
-  igual([r.acrescentadas, r.fora_da_faixa, linhasDeDados(m.aba())], [1, 2, 1], 'resultado');
-  igual(cursorSalvo(m)[1], lead(3).id_pessoa, 'cursor');
+  const aba = m.aba();
+  igual([r.acrescentadas, r.respostas_acrescentadas, r.testes_de_antes, r.recuperados.length, linhasDeDados(aba)], [5, 5, 0, 0, 5], 'resultado');
+  certo(!('fora_da_faixa' in r), 'o "fora da faixa" saiu');
+  igual([2, 3, 4, 5, 6].map(l => aba.valor(l, COL.id_pessoa)), leads(1, 5).map(l => l.id_pessoa), 'todos, na ordem');
+  igual([2, 3, 4, 5, 6].map(l => aba.valor(l, COL.lead_score_faixa)), ['a', 'c', 'eliminatorio', 'c', 'a'], 'a faixa como veio');
+  igual([2, 3, 4, 5, 6].map(l => aba.valor(l, COL.qualificado)), ['sim', 'não', 'não', 'sim', ''], 'coluna qualificado');
+  igual([2, 3, 4, 5, 6].map(l => abaR(m).valor(l, CR.qualificado)), ['sim', 'não', 'não', 'sim', ''], 'a mesma da aba respostas');
+  igual(cursorSalvo(m)[1], lead(5).id_pessoa, 'cursor');
   guardarRegistros(m);
-  return 'linhas 1; fora da faixa 2';
+  return 'linhas 5 (a, c, eliminatório, c qualificado e sem o campo); qualificado sim, não, não, sim e vazio';
 });
 
 // ························· HTTP local síncrono (o caminho do ensaio da etapa 25) ·························
@@ -689,7 +724,7 @@ await caso('urlFetch síncrono por HTTP local: a busca inteira contra um servido
 
 
 // ························· aba respostas (v3) ·························
-const abaR = (m) => m.estado.abas.find(a => a.nome === 'respostas');
+// abaR está lá em cima, com as conferências (o caso v7 da busca também usa)
 
 await caso('aba respostas · instalar: as duas abas na ordem (fila 1ª, respostas 2ª), mesmo com outra aba antes', () => {
   const m = montar({ instalar: false });
@@ -922,10 +957,307 @@ await caso('aba respostas · muitos leads: 1200 numa rodada, a aba cresce e o te
   return 'respostas 1200 em ' + r.voltas + ' voltas';
 });
 
+// ························· pedido 27 (v7) ·························
+// "Lead real" de mentira: sem as duas marcas do #102 juntas (nome sem TESTE e e-mail fora de
+// @teste.invalid), para o caminho dos leads reais. Continua de mentira: domínio .invalid, telefone zerado.
+function leadReal(n, extra = {}) {
+  return lead(n, { nome: 'Pessoa de mentira ' + n, email: 'pessoa' + n + '@real.invalid', ...extra });
+}
+// fim de quiz gravado num horário dado (o mesmo no entrou_em e no cursor, como no banco)
+const em = (iso) => ({ entrou_em: iso, cursor_gravado_em: iso });
+const todosOsAvisos = [];   // os textos de todo aviso, para a conferência do fim (sem dado pessoal)
+function guardarAvisos(evolution) { if (evolution) todosOsAvisos.push(...evolution.mensagens.map(x => x.texto)); }
+// textos distintos, na ordem (cada texto vai para os dois números)
+function textosDoAviso(evolution) {
+  const r = [];
+  for (const x of evolution.mensagens) if (!r.includes(x.texto)) r.push(x.texto);
+  return r;
+}
+// a fila como ficou na v6: as 20 colunas, sem a 21 (nem o cabeçalho, nem os valores)
+function comoNaV6(aba) { for (const k of [...aba.celulas.keys()]) if (k.endsWith(',21')) aba.celulas.delete(k); }
+function contar(aba, id) { let n = 0; for (let l = 2; l <= aba.getLastRow(); l++) if (aba.valor(l, 1) === id) n++; return n; }
+
+// A planilha de hoje (05/12/2026), com a v6 e o que se sabe dela:
+//   L1 e L2: de antes do corte (03/12 12h40 UTC), na planilha; L2 de antes de 18/11, sem o campo qualificado
+//   R2: real, faixa a, depois do corte, entrou pela v6
+//   J1 e J2: depois do corte, já nas duas abas, com o id_pessoa na coluna A (faixa c e
+//            eliminatório, não qualificados)
+//   o cursor da v6 já passou de R1, R3 e T1, que ela pulou como "fora da faixa"
+// e o banco com a 007 v2, que manda, depois do cursor:
+//   P1: de antes do corte, faixa b (a 007 v2 manda a e b de antes do corte), que não está na planilha:
+//       o cursor da recuperação, no corte, não o traz (o resto de antes do corte o banco nem manda)
+//   R1 e R3: reais, depois do corte, não qualificados, nunca entraram: são recuperados
+//   T1: de teste (#102), depois do corte e antes da recuperação: fica fora
+const P27 = {
+  L1: lead(101, { ...em('2026-12-03T10:00:00.123456+00:00'), qualificado: true }),
+  L2: lead(102, { ...em('2026-12-03T11:00:00.123456+00:00') }),
+  P1: leadReal(103, { ...em('2026-12-03T12:39:59.999999+00:00'), lead_score_faixa: 'b', lead_score_nota: 55, qualificado: false }),
+  R1: leadReal(104, { ...em('2026-12-03T13:10:00.123456+00:00'), lead_score_faixa: 'c', lead_score_nota: 31, qualificado: false }),
+  R2: leadReal(105, { ...em('2026-12-04T09:00:00.123456+00:00'), lead_score_faixa: 'a', lead_score_nota: 92, qualificado: true }),
+  J1: leadReal(106, { ...em('2026-12-04T15:00:00.123456+00:00'), lead_score_faixa: 'c', lead_score_nota: 28, qualificado: false }),
+  T1: lead(107, { ...em('2026-12-04T18:00:00.123456+00:00'), lead_score_faixa: 'c', lead_score_nota: 25, qualificado: false }),
+  J2: leadReal(108, { ...em('2026-12-05T13:00:00.123456+00:00'), lead_score_faixa: 'eliminatorio', lead_score_nota: 60, qualificado: false }),
+  R3: leadReal(109, { ...em('2026-12-05T14:00:00.123456+00:00'), lead_score_faixa: 'eliminatorio', lead_score_nota: 70, qualificado: false })
+};
+const P27_BANCO = Object.values(P27);
+function planilhaDeHoje({ evolution = evolutionFalsa(), propriedades = {} } = {}) {
+  const ja = [P27.L1, P27.L2, P27.R2, P27.J1, P27.J2];
+  const m = montar({ base: ja, evolution: null, propriedades: { GARCOM_URL: URL_GARCOM, CHAVE_PLANILHA: CHAVE, ...propriedades } });
+  m.gs.buscarLeadsNovos();                 // as duas abas com as linhas de hoje
+  comoNaV6(m.aba());                       // a fila sem a coluna 21, como na v6
+  m.estado.propriedades.CURSOR_GRAVADO_EM = '2026-12-05T14:30:00.000000Z';   // a v6 já tinha passado de R1, T1 e R3
+  m.estado.propriedades.CURSOR_ID_PESSOA = '00000000-0000-4000-8000-ffffffffffff';
+  m.estado.registros.length = 0;
+  m.evolution = evolution;
+  Object.assign(m.estado.propriedades, AVISO);
+  trocarBase(m, P27_BANCO);
+  return m;
+}
+
+await caso('pedido 27 · instalar numa fila da v6 (20 colunas, com leads): põe "qualificado" na coluna 21 e não mexe nas linhas', () => {
+  const m = planilhaDeHoje();
+  const aba = m.aba();
+  const antes = [2, 3, 4, 5, 6].map(n => aba.linha(n, 20));
+  const r = m.gs.instalar();
+  igual(r.aba, 'mantida', 'aba');
+  igual(aba.linha(1, 21), COLUNAS, 'cabeçalho');
+  igual([2, 3, 4, 5, 6].map(n => aba.linha(n, 21)), antes.map(l => [...l, '']), 'linhas iguais, a 21 vazia');
+  igual(cursorSalvo(m)[0], '2026-12-05T14:30:00.000000Z', 'cursor não muda');
+  certo(!m.estado.propriedades.RECUPERACAO_ATE, 'instalar não faz a recuperação');
+  m.gs.instalar();
+  igual(aba.linha(1, 22), [...COLUNAS, ''], 'instalar de novo não mexe');
+  guardarRegistros(m);
+  return 'cabeçalho com 21; linhas 2 a 6 iguais';
+});
+
+await caso('pedido 27 · instalar com algo escrito na coluna 21 da fila da v6: para sem mudar nada', () => {
+  const m = planilhaDeHoje();
+  const aba = m.aba();
+  aba.escreverAMao(4, 21, 'nota do SDR');
+  const celulas = JSON.stringify([...aba.celulas]);
+  const gatilhos = m.estado.gatilhos.length;
+  const msg = erroDe(() => m.gs.instalar());
+  certo(/coluna U da aba "fila" \(a 21ª\) já tem 1 célula/.test(msg) && /Nada foi mudado/.test(msg), msg);
+  igual(JSON.stringify([...aba.celulas]), celulas, 'células');
+  igual(m.estado.gatilhos.length, gatilhos, 'gatilhos');
+  guardarRegistros(m);
+  return 'erro: coluna ocupada; nada mudou';
+});
+
+await caso('pedido 27 · entre colar a v7 e rodar atualizarPedido27, o gatilho falha sem chamar o garçom nem mexer no cursor', () => {
+  const m = planilhaDeHoje();
+  const cursor = cursorSalvo(m);
+  const celulas = JSON.stringify([...m.aba().celulas]);
+  const msg = erroDe(() => m.gs.buscarLeadsNovos());
+  certo(/^Planilha do SDR: /.test(msg), msg);
+  igual([m.garcom.pedidos.length, m.evolution.mensagens.length], [0, 0], 'chamadas ao garçom e à Evolution');
+  igual(cursorSalvo(m), cursor, 'cursor');
+  igual(JSON.stringify([...m.aba().celulas]), celulas, 'células');
+  guardarRegistros(m);
+  return 'cabecalho-diferente; chamadas 0; nada mudou';
+});
+
+await caso('pedido 27 · atualizarPedido27: cabeçalho, qualificado das linhas antigas pela aba respostas, recuperação desde 03/12 12h40 UTC', () => {
+  const m = planilhaDeHoje();
+  const aba = m.aba();
+  // uma linha que o SDR digitou à mão, sem par na aba respostas: o qualificado dela fica vazio
+  aba.escreverAMao(7, 1, 'linha-do-sdr');
+  const antes = Date.now();
+  const r = m.gs.atualizarPedido27();
+  igual([r.cabecalho, r.preenchidas, r.recuperacao], ['posto', 4, 'feita, o cursor voltou a 03/12 12h40 UTC'], 'feito');
+  igual(r.busca, { situacao: 'ok', acrescentadas: 2, da_recuperacao: 2, repetidas: 3, testes_de_antes: 1, pode_ter_mais: false }, 'busca');
+  igual(aba.valor(1, 21), 'qualificado', 'cabeçalho');
+  // L1 sim, L2 vazio (sem o campo), R2 sim, J1 e J2 não, a linha do SDR vazia; R1 e R3 (recuperados) não
+  igual([2, 3, 4, 5, 6, 7].map(n => aba.valor(n, 21)), ['sim', '', 'sim', 'não', 'não', ''], 'qualificado das linhas antigas');
+  igual([8, 9].map(n => aba.valor(n, 1)), [P27.R1.id_pessoa, P27.R3.id_pessoa], 'os recuperados, no fim, na ordem');
+  igual([8, 9].map(n => aba.valor(n, 21)), ['não', 'não'], 'qualificado dos recuperados');
+  igual(aba.valor(10, 1), '', 'só eles');
+  // o primeiro pedido ao garçom: o corte da 007 v2, com o menor id_pessoa possível
+  const p = new URLSearchParams(m.garcom.pedidos[0].busca);
+  igual([p.get('depois_de_gravado_em'), p.get('depois_de_id_pessoa')], ['2026-12-03T12:40:00Z', '00000000-0000-0000-0000-000000000000'], 'cursor da recuperação');
+  // fora: P1 (antes do corte) e T1 (teste, antes da recuperação), nas duas abas
+  for (const x of [P27.P1, P27.T1]) igual([contar(aba, x.id_pessoa), contar(abaR(m), x.id_pessoa)], [0, 0], 'fora: ' + x.id_pessoa.slice(-3));
+  const ate = Date.parse(m.estado.propriedades.RECUPERACAO_ATE);
+  certo(ate >= antes - 1000 && ate <= Date.now() + 1000, 'RECUPERACAO_ATE é a hora em que rodou: ' + m.estado.propriedades.RECUPERACAO_ATE);
+  igual(cursorSalvo(m), ['2026-12-05T14:00:00.123456Z', P27.R3.id_pessoa], 'cursor no fim');
+  // o aviso: uma mensagem só, com o total, para cada número
+  const textos = textosDoAviso(m.evolution);
+  igual(textos, ['Qualificado: sim em 0, não em 2\n*2 leads recuperados na planilha do SDR*\nOs que tinham ficado de fora desde 03/12, 9h40 de Brasília.\n\n' + URL_DA_PLANILHA], 'texto do aviso');
+  igual(m.evolution.mensagens.map(x => x.numero), NUMEROS_DO_AVISO, 'um por número');
+  guardarRegistros(m); guardarAvisos(m.evolution);
+  return 'cabeçalho posto; 4 preenchidas; 2 recuperados; 3 repetidos; 1 teste fora; 1 aviso com o total';
+});
+
+await caso('pedido 27 · quem já está nas duas abas (id_pessoa na coluna A) não duplica nem gera aviso', () => {
+  const m = planilhaDeHoje();
+  m.gs.atualizarPedido27();
+  // e nem com o cursor perdido, que pede tudo desde o início (sem P1, para o caso olhar só J1 e J2)
+  trocarBase(m, P27_BANCO.filter(x => x !== P27.P1));
+  delete m.estado.propriedades.CURSOR_GRAVADO_EM;
+  delete m.estado.propriedades.CURSOR_ID_PESSOA;
+  const r = m.gs.buscarLeadsNovos();
+  igual([r.acrescentadas, r.repetidas, r.testes_de_antes], [0, 7, 1], 'segunda busca');
+  for (const x of [P27.J1, P27.J2]) {
+    igual([contar(m.aba(), x.id_pessoa), contar(abaR(m), x.id_pessoa)], [1, 1], 'uma linha em cada aba: ' + x.id_pessoa.slice(-3));
+  }
+  const textos = textosDoAviso(m.evolution);
+  igual(textos.length, 1, 'só o aviso dos recuperados');
+  certo(textos[0].includes('*2 leads recuperados'), 'R1 e R3, não J1 e J2');
+  guardarRegistros(m); guardarAvisos(m.evolution);
+  return 'J1 e J2: 1 linha em cada aba; nenhum aviso deles';
+});
+
+await caso('pedido 27 · rodar atualizarPedido27 de novo: o cursor não volta, nada é reescrito, nenhum aviso', () => {
+  const m = planilhaDeHoje();
+  m.gs.atualizarPedido27();
+  const aba = m.aba();
+  aba.escreverAMao(3, 21, 'sim');       // o SDR preencheu a de L2 (estava vazia)
+  aba.escreverAMao(4, 21, 'revisar');   // e mudou a de R2
+  const ate = m.estado.propriedades.RECUPERACAO_ATE;
+  const cursor = cursorSalvo(m);
+  const avisos = m.evolution.mensagens.length;
+  const pedidos = m.garcom.pedidos.length;
+  const r = m.gs.atualizarPedido27();
+  igual([r.cabecalho, r.preenchidas, r.recuperacao, r.busca.acrescentadas], ['ja estava', 0, 'ja feita', 0], 'feito');
+  igual([aba.valor(3, 21), aba.valor(4, 21)], ['sim', 'revisar'], 'o que o SDR escreveu fica');
+  igual(m.estado.propriedades.RECUPERACAO_ATE, ate, 'RECUPERACAO_ATE igual');
+  igual(cursorSalvo(m), cursor, 'cursor igual');
+  igual(new URLSearchParams(m.garcom.pedidos[pedidos].busca).get('depois_de_id_pessoa'), cursor[1], 'pede depois do cursor salvo');
+  igual(m.evolution.mensagens.length, avisos, 'nenhum aviso novo');
+  guardarRegistros(m);
+  return 'ja estava; 0 preenchidas; ja feita; 0 novas';
+});
+
+await caso('pedido 27 · atualizarPedido27 com algo na coluna 21: para sem mudar nada e sem chamar o garçom', () => {
+  const m = planilhaDeHoje();
+  const aba = m.aba();
+  aba.escreverAMao(1, 21, 'faixa');
+  aba.escreverAMao(5, 21, 'x');
+  const celulas = JSON.stringify([...aba.celulas]);
+  const props = JSON.stringify(m.estado.propriedades);
+  const msg = erroDe(() => m.gs.atualizarPedido27());
+  certo(/já tem 2 célula/.test(msg) && /Nada foi mudado/.test(msg), msg);
+  igual(JSON.stringify([...aba.celulas]), celulas, 'células');
+  igual(JSON.stringify(m.estado.propriedades), props, 'propriedades (cursor e RECUPERACAO_ATE)');
+  igual([m.garcom.pedidos.length, m.evolution.mensagens.length, m.estado.travaPresa], [0, 0, false], 'chamadas e trava');
+  guardarRegistros(m);
+  return 'erro: coluna ocupada; nada mudou';
+});
+
+await caso('pedido 27 · depois da recuperação: lead novo de qualquer faixa entra com aviso um por um; o de teste entra, com [TESTE]', () => {
+  const m = planilhaDeHoje();
+  m.gs.atualizarPedido27();
+  const depois = Date.parse(m.estado.propriedades.RECUPERACAO_ATE);
+  const quando = (s) => new Date(depois + s * 1000).toISOString().replace('Z', '123+00:00');
+  const N1 = lead(201, { ...em(quando(60)), lead_score_faixa: 'a', lead_score_nota: 96, qualificado: true, utm_content: 'c01-v4',
+    respostas: { faturamento: 'R$ 150 mil a R$ 500 mil', 'valor-medio': 'R$ 15.000' } });
+  const N2 = leadReal(202, { ...em(quando(120)), lead_score_faixa: 'c', lead_score_nota: 22, qualificado: false,
+    respostas: { faturamento: 'Até R$ 50 mil', 'valor-medio': 8000 } });
+  const N3 = leadReal(203, { ...em(quando(180)), lead_score_faixa: 'b', lead_score_nota: 50 });   // sem o campo
+  const avisos = m.evolution.mensagens.length;
+  trocarBase(m, [...P27_BANCO, N1, N2, N3]);
+  const r = m.gs.buscarLeadsNovos();
+  igual([r.acrescentadas, r.recuperados.length, r.testes_de_antes], [3, 0, 0], 'resultado');
+  igual([9, 10, 11].map(n => [m.aba().valor(n, 1), m.aba().valor(n, 21)]), [[N1.id_pessoa, 'sim'], [N2.id_pessoa, 'não'], [N3.id_pessoa, '']], 'linhas novas');
+  const novos = m.evolution.mensagens.slice(avisos);
+  const textos = [];
+  for (const x of novos) if (!textos.includes(x.texto)) textos.push(x.texto);
+  igual(novos.length, 6, 'três avisos, cada um para os dois números');
+  igual(textos[0], ['Qualificado: sim', '[TESTE] *Caiu um lead na planilha do SDR*', '', 'Lead score: 96 (faixa A)',
+    'Faturamento: R$ 150 mil a R$ 500 mil', 'Ticket médio: R$ 15.000', 'Anúncio: c01-v4', '', URL_DA_PLANILHA].join('\n'), 'aviso do lead de teste');
+  igual(textos[1], ['Qualificado: não', '*Caiu um lead na planilha do SDR*', '', 'Lead score: 22 (faixa C)',
+    'Faturamento: Até R$ 50 mil', 'Ticket médio: R$ 8.000', '', URL_DA_PLANILHA].join('\n'), 'aviso do não qualificado');
+  igual(textos[2].split('\n')[0], 'Qualificado: não informado', 'sem o campo');
+  guardarRegistros(m); guardarAvisos(m.evolution);
+  return 'linhas 3; avisos com Qualificado: sim, não e não informado na primeira linha';
+});
+
+// ························· aviso no WhatsApp (v6, com a primeira linha da v7) ·························
+await caso('aviso · o envio: Evolution, instância soulstory-raiox, chave no cabeçalho apikey, um por número, pausa entre envios', () => {
+  const evolution = evolutionFalsa();
+  const m = montar({ base: [lead(1, { qualificado: true })], evolution, propriedades: { GARCOM_URL: URL_GARCOM, CHAVE_PLANILHA: CHAVE, ...AVISO } });
+  m.gs.buscarLeadsNovos();
+  igual(evolution.mensagens.map(x => [x.url, x.metodo, x.apikey, x.numero]), NUMEROS_DO_AVISO.map(n =>
+    [URL_EVOLUTION + '/message/sendText/soulstory-raiox', 'post', CHAVE_EVOLUTION, n]), 'envios');
+  igual(m.estado.pausas, [1500, 1500], 'pausas');
+  certo(m.estado.registros.some(t => t === 'Planilha do SDR · aviso: 2 envio(s), 0 falha(s)' || /aviso: 2 envio\(s\), 0 falha\(s\)/.test(t)), 'registro do aviso');
+  guardarRegistros(m); guardarAvisos(evolution);
+  return 'envios 2; pausas 2';
+});
+
+await caso('aviso · mais de 5 leads novos numa rodada: uma mensagem só, com a contagem do qualificado na primeira linha', () => {
+  const evolution = evolutionFalsa();
+  const base = leads(1, 7).map((l, i) => ({ ...l, qualificado: i < 3 }));
+  base[6] = { ...base[6], qualificado: undefined };
+  const m = montar({ base, evolution, propriedades: { GARCOM_URL: URL_GARCOM, CHAVE_PLANILHA: CHAVE, ...AVISO } });
+  m.gs.buscarLeadsNovos();
+  igual(textosDoAviso(evolution), ['Qualificado: sim em 3, não em 3\n*7 leads novos na planilha do SDR*\n\n' + URL_DA_PLANILHA], 'texto');
+  igual(evolution.mensagens.length, 2, 'um por número');
+  guardarRegistros(m); guardarAvisos(evolution);
+  return '1 mensagem para 7 leads';
+});
+
+await caso('aviso · sem EVOLUTION_KEY ou sem AVISO_NUMEROS: a busca segue e nada vai para a Evolution', () => {
+  for (const props of [{ AVISO_NUMEROS: AVISO.AVISO_NUMEROS }, { EVOLUTION_KEY: CHAVE_EVOLUTION }, { EVOLUTION_KEY: CHAVE_EVOLUTION, AVISO_NUMEROS: 'abc, 12' }]) {
+    const evolution = evolutionFalsa();
+    const m = montar({ evolution, propriedades: { GARCOM_URL: URL_GARCOM, CHAVE_PLANILHA: CHAVE, ...props } });
+    const r = m.gs.buscarLeadsNovos();
+    igual([r.situacao, r.acrescentadas, evolution.mensagens.length], ['ok', 3, 0], 'resultado');
+    certo(m.estado.registros.some(t => /aviso: sem EVOLUTION_KEY ou AVISO_NUMEROS; 3 lead\(s\) sem aviso/.test(t)), 'registro');
+    guardarRegistros(m);
+  }
+  return '3 jeitos; linhas 3; envios 0';
+});
+
+await caso('aviso · Evolution fora (500 ou rede): a busca não cai, as linhas e o cursor ficam', () => {
+  for (const codigo of [500, 'rede']) {
+    const evolution = evolutionFalsa({ codigo });
+    const m = montar({ evolution, propriedades: { GARCOM_URL: URL_GARCOM, CHAVE_PLANILHA: CHAVE, ...AVISO } });
+    const r = m.gs.buscarLeadsNovos();
+    igual([r.situacao, r.acrescentadas, linhasDeDados(m.aba()), cursorSalvo(m)[1]], ['ok', 3, 3, lead(3).id_pessoa], 'busca com ' + codigo);
+    certo(m.estado.registros.some(t => /aviso: 0 envio\(s\), 6 falha\(s\)/.test(t)), 'registro das falhas com ' + codigo);
+    guardarRegistros(m);
+  }
+  return '500 e rede; linhas 3; 6 falhas no registro';
+});
+
+await caso('aviso · nenhum lead novo: nada vai para a Evolution', () => {
+  const evolution = evolutionFalsa();
+  const m = montar({ evolution, propriedades: { GARCOM_URL: URL_GARCOM, CHAVE_PLANILHA: CHAVE, ...AVISO } });
+  m.gs.buscarLeadsNovos();
+  const n = evolution.mensagens.length;
+  m.gs.buscarLeadsNovos();
+  igual(evolution.mensagens.length, n, 'segunda busca sem envio');
+  guardarRegistros(m);
+  return 'segunda busca: envios 0';
+});
+
+await caso('aviso · testarAvisoWhatsapp(): o exemplo, com "Qualificado: sim" na primeira linha e [TESTE], sem mexer na planilha', () => {
+  const evolution = evolutionFalsa();
+  const m = montar({ evolution, propriedades: { GARCOM_URL: URL_GARCOM, CHAVE_PLANILHA: CHAVE, ...AVISO } });
+  const celulas = JSON.stringify([...m.aba().celulas]);
+  m.gs.testarAvisoWhatsapp();
+  const textos = textosDoAviso(evolution);
+  igual(textos.length, 1, 'um texto');
+  igual(textos[0].split('\n').slice(0, 2), ['Qualificado: sim', '[TESTE] *Caiu um lead na planilha do SDR*'], 'primeiras linhas');
+  igual(JSON.stringify([...m.aba().celulas]), celulas, 'planilha igual');
+  igual(m.garcom.pedidos.length, 0, 'garçom não chamado');
+  guardarRegistros(m); guardarAvisos(evolution);
+  return 'exemplo enviado aos 2 números';
+});
+
+await caso('aviso · nenhum nome, telefone, e-mail, empresa ou id_pessoa nos textos do aviso', () => {
+  const proibidos = ['TESTE Pessoa', 'Pessoa de mentira', 'TESTE Empresa', '@', '+55', '00000-', '00000000-0000-4000'];
+  certo(todosOsAvisos.length >= 10, 'poucos avisos capturados: ' + todosOsAvisos.length);
+  for (const t of todosOsAvisos) for (const p of proibidos) if (t.includes(p)) throw new Error('achado no aviso: ' + JSON.stringify(t).slice(0, 80));
+  return 'avisos ' + todosOsAvisos.length + ', nenhum achado';
+});
+
 // ························· registro sem dado pessoal ·························
 await caso('nenhum dado pessoal, cursor, endereço ou chave no registro nem nas mensagens de erro', () => {
-  const proibidos = [CHAVE, CHAVE_ERRADA, 'teste.invalid', 'garcom.teste', '127.0.0.1', 'TESTE', '+55', '00000-',
-    '00000000-0000-4000', '2026-11-08T', '@'];
+  const proibidos = [CHAVE, CHAVE_ERRADA, CHAVE_EVOLUTION, 'teste.invalid', 'real.invalid', 'garcom.teste', '127.0.0.1', 'TESTE',
+    'Pessoa de mentira', '+55', '00000-', '00000000-0000-4000', '2026-11-08T', '2026-12-0', '5511900000001', '14070000002',
+    'soulstory', '@'];
   const textos = [...todosOsRegistros, ...todosOsErros];
   certo(todosOsRegistros.length > 50, 'poucos registros capturados: ' + todosOsRegistros.length);
   for (const t of textos) for (const p of proibidos) if (t.includes(p)) throw new Error('achado no registro: ' + JSON.stringify(t).slice(0, 80));
