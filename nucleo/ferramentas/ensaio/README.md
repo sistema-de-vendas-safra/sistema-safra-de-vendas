@@ -1,6 +1,6 @@
 ---
 id: ensaio-prototipo-funil-01
-versao: 19
+versao: 20
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -16,9 +16,9 @@ depende_de:
   - id: banco-migracao-006
     versao: 1
   - id: banco-migracao-007
-    versao: 1
+    versao: 2
   - id: banco-conferir
-    versao: 7
+    versao: 8
   - id: banco-ler-funil-do-quiz
     versao: 1
   - id: banco-catalogo-prototipo
@@ -28,15 +28,15 @@ depende_de:
   - id: prototipo-funil-01
     versao: 22
   - id: quiz-01-pagina
-    versao: 18
+    versao: 19
   - id: landing-page-02
     versao: 8
   - id: planilha-sdr-funil-01
-    versao: 6
+    versao: 7
   - id: lead-score
-    versao: 4
+    versao: 7
   - id: decisoes
-    versao: 17
+    versao: 19
   - id: regra-seguranca
     versao: 3
   - id: aviso-de-cookies
@@ -47,6 +47,8 @@ desatualizado: true
 ---
 
 # Ensaio geral do protótipo do funil-01
+
+**Versão 20 (05/12/2026, pedido 27, decisão do Otávio #134; migração 007 v2, conferir.sql v8, Codigo.gs v7, quiz-01-pagina v19).** Os dois leads de teste que o pedido manda, os dois entrando na planilha com o aviso. (1) A migração 007 é a v2: todos os fins de quiz desde 03/12/2026, 12h40 UTC, entram na planilha; antes disso, só as faixas a e b. Os dados de antes do ensaio passam a ser datados de 09/11/2026, antes do corte, como os de verdade (até a v19, eram gravados na hora do ensaio): as faixas a de antes continuam entrando e o eliminatório de antes continua fora. (2) A planilha é o Codigo.gs v7 (a v6 do Otávio, com o aviso no WhatsApp, mais a coluna qualificado na 21 e a recuperação): a Evolution API de mentira mora no processo da planilha, confere a chave e o número das propriedades de mentira e anota cada aviso; nada sai de 127.0.0.1. Na primeira busca, os 3 leads de antes entram com 3 avisos, "Qualificado: não informado" na primeira linha (o fim de quiz de antes não tem a marca) e a marca [TESTE]. (3) **O TESTE Paulo Ensaio** (paulo.ensaio@teste.invalid; "Menos de R$ 50 mil", eliminatório, nota 81, não qualificado) passa pela conversa gratuita com a pergunta de quem não se qualificou, responde "Sim, eu quero", lê "Fechou, Paulo. Alguém do meu time chama você no WhatsApp." (opção b, sem prazo), e o clique quero-conversa chega ao banco; "Ver meu diagnóstico" abre o relatório de não qualificado, só com o WhatsApp da Safra. Na planilha, entra na ordem de chegada, com qualificado = não, faixa eliminatorio, nota 81 e o clique quero-conversa, e o aviso sai com "Qualificado: não" na primeira linha e "Lead score: 81 (faixa ELIMINATORIO)". (4) **A TESTE Carla Ensaio** (faixa c, nota 24, qualificada) passa pela conversa com a pergunta do qualificado, lê "Fechou, Carla. Em alguns minutos..." e entra na planilha com qualificado = sim e o aviso "Qualificado: sim", "Lead score: 24 (faixa C)". (5) Na segunda busca, 4 linhas novas (o lead A, o Paulo, a Carla e a faixa b), na ordem de chegada, nenhuma "fora da faixa", e 4 avisos com a primeira linha sim, não, sim, sim; nenhum aviso leva nome, e-mail, telefone, empresa ou a chave. Rodar de novo não repete linha nem aviso (7 e 7), e o cursor perdido dá 7 repetidas e nenhum aviso a mais. A porta privada do garçom devolve 7 leads, entre eles o Paulo, com qualificado = false. (6) As cinco pessoas da seção 6 passam pela conversa (a faixa b e a desmarcada respondem "Sim"); o desfecho da seção 12 aceita os quatro relatórios depois da conversa; e a etapa conversa volta ao dataLayer, uma vez, com a ordem 17.
 
 **Versão 19 (04/12/2026, pedido 26, decisão do Otávio #132; migração 007, conferir.sql v7, Codigo.gs v6, quiz-01-pagina v18).** Os dois leads de teste que o pedido manda. (1) A migração 007 entra depois da 006, duas vezes, com os dados de antes iguais e o esquema igual na segunda vez; entre a 006 e a 007, o conferir.sql v7 avisa só na linha 23 ("22 de 23"); no fim, "23 de 23" (nos passos de antes, as contas passam a ser de 23, com a linha 23 em false até a 007). (2) **A TESTE Carla Ensaio** (carla.ensaio@teste.invalid; faixa c, nota 24, fatura de R$ 50 mil a R$ 150 mil com 1 vendedor, que até a v17 do quiz ia para o relatório de não qualificado) agora vai para a conversa gratuita, responde "Sim, eu quero" e abre o relatório do qualificado pelo botão; no banco, faixa c, nota 24, qualificado = true, id_qualificado no formato e o clique quero-conversa; no dataLayer, quiz_iniciado, quiz_enviado e quiz_qualificado, com os ids do banco; na planilha, entra na fila (entre o lead A e a faixa b, pela ordem de chegada), com as respostas a confirmar e o clique, e a porta privada do garçom passa a devolver 6 leads. (3) **O TESTE Paulo Ensaio** (faturamento "Menos de R$ 50 mil") continua não qualificado: relatório de não qualificado, qualificado = false, sem id_qualificado nem quiz_qualificado, fora da planilha. (4) A planilha tem 6 leads no fim da seção 7 (eram 5), e o quiz da seção 12 conta a faixa c no desfecho da conversa.
 
@@ -178,6 +180,21 @@ Nas duas rodadas finais, o vigia externo (lsof a cada meio segundo nos processos
 Mudaram de valor esperado, sem ficar mais fracas: o conferir.sql antes das migrações (11 de 19, com a linha 19 nas falsas) e depois delas e no fim (19 de 19, no lugar de 18 de 18); a chamada direta de leads_para_planilha na seção 3, que agora confere também a coluna respostas; o instalar da seção 7, que confere as duas abas criadas; e as conferências "rodar de novo" e "cursor perdido", que contam as duas abas. O ensaio aplica a 002 com o mesmo arquivo que o roteiro APLICAR-PLANILHA-V3.md manda o Otávio rodar. O SQL de limpeza dos leads de teste não entra no ensaio: ele é conferido em dados/banco/testar-migracao.mjs, seção 7.
 
 ## Resultado do ensaio
+
+**v20 (05/12/2026, pedido 27).** Rodado inteiro, com o wrangler dev (sem a variável CLOUDFLARE_API_TOKEN no ambiente e com WRANGLER_SEND_METRICS=false), numa máquina Linux na nuvem: **385 de 385**, em 309 segundos, com o código de saída 0. São as 377 da v19, com os valores esperados novos (7 leads na planilha e na porta privada, a conversa para todos, o clique quero-conversa do eliminatório), mais 8. A primeira rodada deu 377 de 385; as 8 falhas eram do próprio ensaio, não do que vai ao ar: os dados de antes eram gravados na hora do ensaio, depois do corte da 007 v2, e por isso um eliminatório de antes entrava (passaram a ser datados de 09/11/2026); o ensaio ainda esperava o clique tenho-interesse do eliminatório (agora é o quero-conversa da conversa); a planilha de mentira chamava só a busca, sem o aviso (passou a chamar os dois, como buscarLeadsNovos); e uma conferência dos dados de antes comparava uma foto que a própria seção 7 muda (passou a contar). Corrigidas, a segunda rodada deu 385 de 385. O aviso do TESTE Paulo Ensaio, como a Evolution de mentira recebeu (sem nome, e-mail, telefone, empresa nem chave):
+
+```
+Qualificado: não
+[TESTE] *Caiu um lead na planilha do SDR*
+
+Lead score: 81 (faixa ELIMINATORIO)
+Faturamento: Menos de R$ 50 mil
+Ticket médio: R$ 10.000
+
+https://planilha.teste.invalid/fila
+```
+
+O teste do quiz rodou antes, sozinho: 984 de 984.
 
 **v19 (04/12/2026, pedido 26).** Rodado inteiro, com o wrangler dev (sem a variável CLOUDFLARE_API_TOKEN no ambiente e com WRANGLER_SEND_METRICS=false), numa máquina Linux na nuvem: **377 de 377**, com o código de saída 0. São as 368 da v18 com os valores esperados novos (as contas do conferir.sql em 23; a faixa c na conversa, no banco qualificada, no dataLayer com quiz_qualificado e na planilha; 6 leads na planilha e na porta privada), mais 9. A primeira rodada deu 376 de 377: a única falha era a conta da porta privada do garçom, que o ensaio ainda esperava com 5 leads; corrigida, a segunda rodada deu 377 de 377.
 
