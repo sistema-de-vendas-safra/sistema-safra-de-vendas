@@ -1,9 +1,9 @@
 ---
 id: lead-score
-versao: 4
+versao: 5
 status: pendente-aprovacao
 aprovado_por:
-  otavio: 2026-12-04
+  otavio: 2026-12-05
   junior: pendente
   euclides: pendente
 depende_de:
@@ -12,7 +12,7 @@ depende_de:
   - id: persona
     versao: 4
   - id: decisoes
-    versao: 17
+    versao: 18
   - id: lacunas
     versao: 10
 desatualizado: true
@@ -32,7 +32,7 @@ A proposta de critério de qualificação do Safra (#98), escrita pelo Otávio e
 
 ## Para que serve
 
-Ordenar a fila do SDR e proteger a agenda do Júnior. Cada lead que termina o quiz ganha uma nota de 0 a 100 e uma faixa. Desde a #132, quem entra na fila é decidido pelo critério de qualificação (ficha-de-fatos#criterio-de-qualificacao), e não por esta nota.
+Ordenar a fila do SDR e proteger a agenda do Júnior. Cada lead que termina o quiz ganha uma nota de 0 a 100 e uma faixa. Desde a #132, quem entra na fila é decidido pelo critério de qualificação (ficha-de-fatos#criterio-de-qualificacao), e não por esta nota. Desde a #134 (05/12/2026), todo lead que termina o quiz entra na planilha do SDR, qualificado ou não, com a faixa e o "qualificado" em colunas próprias, para o SDR ordenar.
 
 ## Eliminatórios
 
@@ -44,7 +44,7 @@ Marcam a faixa "eliminatorio", seja qual for o resto:
 
 **Motivo:** são os mínimos da versão mais generosa entre as cinco versões de critério que existiam (ficha-de-fatos#criterio-de-qualificacao, histórico), então nenhum documento anterior é atropelado.
 
-**Desde a #132:** os dois primeiros são o próprio critério de qualificação: quem cai neles não é qualificado, recebe o diagnóstico normalmente, fica fora da fila do SDR e vai para a nutrição. O terceiro (valor médio abaixo de R$ 5 mil) deixa de barrar: com faturamento a partir de R$ 50 mil e pelo menos um vendedor, o lead é qualificado e entra na fila, com a faixa "eliminatorio" e a nota (abaixo, "Faixas"). Até a #132, os três tiravam da fila.
+**Desde a #132:** os dois primeiros são o próprio critério de qualificação: quem cai neles não é qualificado, recebe o diagnóstico normalmente e vai para a nutrição; desde a #134, entra na planilha do SDR marcado como não qualificado (ver "Faixas"). O terceiro (valor médio abaixo de R$ 5 mil) deixa de barrar: com faturamento a partir de R$ 50 mil e pelo menos um vendedor, o lead é qualificado e entra na fila, com a faixa "eliminatorio" e a nota (abaixo, "Faixas"). Até a #132, os três tiravam da fila.
 
 A nota também é calculada e guardada para quem cai num eliminatório, com a faixa "eliminatorio": ajuda a rever as faixas depois das 50 primeiras respostas (14.8; decisão do Otávio, 09/11/2026; base/decisoes.md, #114).
 
@@ -67,14 +67,16 @@ O custo mensal da implementação não é escrito aqui em reais: sai do preço d
 
 ## Faixas
 
-Na fila do SDR, só para quem é qualificado (ficha-de-fatos#criterio-de-qualificacao). A nota ordena: primeiro a A, depois a B, depois a C e o eliminatório só pelo valor médio.
+Na fila do SDR, o caminho de cada faixa vale para quem é qualificado (ficha-de-fatos#criterio-de-qualificacao). A nota ordena: primeiro a A, depois a B, depois a C e o eliminatório só pelo valor médio.
+
+**Desde a #134 (05/12/2026):** todo lead que termina o quiz entra na planilha do SDR, qualificado ou não, com as colunas "qualificado" (sim ou não) e a faixa, e o aviso no WhatsApp diz "Qualificado: sim" ou "Qualificado: não" na primeira linha. O que o SDR faz com quem não é qualificado não está decidido; até a decisão, vale o caminho mais restritivo: não marca com o Júnior e, se falar com ele, usa a fala de funis/funil-01/roteiros-sdr.md, "Quem caiu nos eliminatórios" (pergunta do pedido 27).
 
 | Faixa | Nota | O que o SDR faz |
 |---|---|---|
 | A | de 70 a 100 | Liga em até 1 hora útil e marca com o Júnior |
 | B | de 50 a 69 | Liga no mesmo dia, confirma por telefone o que o quiz deixou em dúvida (valor da venda, time, histórico) e só então marca |
 | C | abaixo de 50 | Desde a #132, o mesmo caminho da B: liga no mesmo dia, confirma por telefone o que o quiz deixou em dúvida e só então marca. Até a #132: nutrição, sem ocupar a agenda do Júnior |
-| eliminatorio só pelo valor médio | qualquer nota | Desde a #132, o mesmo caminho da B. Os outros eliminatórios não são qualificados e não chegam à fila |
+| eliminatorio só pelo valor médio | qualquer nota | Desde a #132, o mesmo caminho da B. Os outros eliminatórios não são qualificados: até a #134, não chegavam à planilha; desde a #134, entram nela marcados como não qualificados, sem marcar com o Júnior até a decisão (acima) |
 
 O caminho da B para a C e para o eliminatório só pelo valor médio foi a recomendação da resposta do pedido 26 (pergunta 3), seguida por palavra do Otávio (04/12/2026; #132). A planilha do SDR manda, para essas três, o "respostas a confirmar" (valor da venda, vendedores, leads por mês e CRM).
 
