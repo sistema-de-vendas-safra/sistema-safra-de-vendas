@@ -1,6 +1,6 @@
 ---
 id: lacunas
-versao: 9
+versao: 10
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -132,6 +132,7 @@ Cada item traz: **o que é**, **valores e fontes**, **quem decide** e **o que de
 - **Quem decide:** ver conflito-01.
 - **O que destrava:** o filtro do quiz-01 e o texto "Para quem é" da landing-page-01.
 - **Situação em 08/11/2026:** proposta registrada em base/lead-score.md (#98), pendente do Júnior e do Euclides.
+- **Resolvido em parte (#132, 04/12/2026):** o filtro do quiz-01 é o corte do Júnior, decidido pelo Otávio (ficha-de-fatos#criterio-de-qualificacao), pendente do Júnior e do Euclides. Continua em aberto o texto "Para quem é" da landing-page-01 (conflito-01).
 - **Ver também:** conflito-01.
 
 ### lacuna-13
@@ -252,6 +253,7 @@ Cada item traz: **o que é**, **valores e fontes**, **quem decide** e **o que de
 - **Quem decide:** o Otávio com o Júnior e o Euclides (Doc Mestre online, decisão 9; a regra do quiz é do Júnior na E.M.V.).
 - **O que destrava:** o filtro `qualificado` do quiz-01, o texto "Para quem é" e o FAQ da landing-page-01, e o público dos criativos.
 - **Situação em 08/11/2026:** proposta registrada em base/lead-score.md, pendente do Júnior e do Euclides (#98). Até a aprovação, o campo segue em conflito e o lead score só serve como rascunho.
+- **Resolvido em parte (#132, 04/12/2026):** o filtro `qualificado` do quiz-01 é o corte do Júnior (fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor), decidido pelo Otávio e pendente do Júnior e do Euclides (ficha-de-fatos#criterio-de-qualificacao); o lead score continua como nota e ordem da fila do SDR. Continuam em aberto o texto "Para quem é" e o FAQ da landing-page-01 e o público dos criativos, que a #132 não trata.
 - **Ver também:** lacuna-12, conflito-16.
 
 ### conflito-02
@@ -389,6 +391,7 @@ Cada item traz: **o que é**, **valores e fontes**, **quem decide** e **o que de
 - **O que destrava:** o caminho do fim do quiz-01 (oferta do plano, relatório com "Tenho interesse" ou nutrição) e a fila do SDR.
 - **Bloqueado para entrega até a decisão.** A copy do quiz-01 traz os dois lados escritos, sem escolher.
 - **Regra provisória (14.2, #114, 09/11/2026):** até a reunião, o quiz usa o mais restritivo dos dois cortes (o do Júnior e o da nota), numa versão nova da página, antes de testar com pessoas reais. Não escolhe lado: o conflito continua para o Júnior e o Euclides.
+- **Resolvido pela #132 (04/12/2026), pelo lado 1:** "Lead qualificado passa a ser quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor. O lead score sai do critério: as faixas c e eliminatório deixam de barrar." Decisão do Otávio, pendente do Júnior e do Euclides, que vai ao ar com a página do quiz v18 (prompts/26-criterio-de-lead-qualificado.md). A regra provisória 14.2 deixa de valer na publicação. O caminho do fim do quiz: qualificado com alguma etapa abaixo da meta, a conversa gratuita; não qualificado, o relatório com "Tenho interesse", com a nota de sempre ("Seu interesse fica registrado com o seu diagnóstico.", sem prometer ligação). Na fila do SDR, entra todo qualificado; a faixa C e o eliminatório só pelo valor médio seguem o caminho da faixa B (base/lead-score.md v4).
 - **Ver também:** conflito-01, lacuna-12.
 
 ### conflito-17
