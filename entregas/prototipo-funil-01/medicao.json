@@ -19,6 +19,7 @@
     "quiz_qualificado": {
       "desde": "quiz-01-pagina v10",
       "quando": "logo depois do quiz_enviado, so se qualificado",
+      "regra": "qualificado pela regra do fim do quiz (CRITERIO_DO_FIM da pagina): da v10 a v17, o mais restritivo (corte do Junior e faixas a e b do lead score); desde a quiz-01-pagina v18 (pedido 26, decisao do Otavio #132, 04/12/2026), so o corte do Junior: fatura a partir de R$ 50 mil por mes e tem pelo menos um vendedor. A quebra e a hora da publicacao da v18 (log.md). O nome do evento e o parametro nao mudam",
       "parametros": [
         "id_qualificado"
       ]
