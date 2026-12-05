@@ -1,6 +1,6 @@
 ---
 id: prototipo-funil-01
-versao: 25
+versao: 26
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -8,7 +8,7 @@ depende_de:
   - id: garcom
     versao: 8
   - id: quiz-01-pagina
-    versao: 17
+    versao: 19
   - id: landing-page-02
     versao: 8
   - id: banco-rascunho
@@ -27,6 +27,8 @@ desatualizado: true
 ---
 
 # Protótipo do funil-01 · site de teste
+
+**Versão 26 (05/12/2026).** Só registra a publicação de 05/12/2026, 19h56 (f3410d86), pelo APLICAR-27, na tabela "Publicações". A versão de volta é a d7e6f3af.
 
 **Versão 25 (04/12/2026).** Só registra a publicação de 04/12/2026, 20h12 (d7e6f3af), pelo APLICAR-25, na tabela "Publicações". A versão de volta é a c0d8e464.
 
@@ -71,6 +73,7 @@ O site de teste do funil-01 num Worker só da Cloudflare, o safra-prototipo-funi
 | 04/12/2026, 01h16, 01h18 e 01h44 | 61ee164e-f846-4ea6-8aa3-d4005b319fa6, 590a349c-cc36-4f94-a60e-63f82b1997d2 e 26ddecea-7967-4094-a3c3-281d3863bcfb | Sem mensagem; o que cada uma levou não está registrado no repositório | Pela API da Cloudflare, não pelo wrangler do repositório; lidas pelo Claude em 04/12/2026, só leitura, com `wrangler deployments list` (pedido 25, resposta 2) |
 | 04/12/2026, 02h03 | c0d8e464-aec6-4248-8539-da9d86a58b87 | "Safra · convite para WhatsApp no diagnóstico final": o quiz-01 v16 (/analise/ diz versao 16), o envio agendado ao Triad CRM com SAFRA_CRM_ENABLED e a flag fetch_redirect_error. **A versão de volta do APLICAR-25** | Pela API da Cloudflare; lida do mesmo jeito da de cima |
 | 04/12/2026, 20h12 | d7e6f3af-99db-4f00-b7fa-1e89e39d96e0 | Esta pasta na v24, pelo APLICAR-25 v5, parte B (pedido 25): o garçom v8 (a porta POST /api/medicao), o quiz-01 v17 (as etapas, as barreiras do contato e a escolha dos cookies no banco; quiz_etapa e quiz_barreira no dataLayer) e a política de privacidade v11 (as etapas do diagnóstico, 14 meses), do commit 9856366 do branch claude/sleepy-sagan-mgaosk (pull request #10: a main mais a política v11, a ficha de fatos v9 e os registros); a migração 006 rodada antes pelo Otávio (conferir.sql 22 de 22, 19h51) | Claude Code online, com o wrangler 4.171.0 do repositório e a chave de publicação na variável CLOUDFLARE_API_TOKEN do ambiente (nenhum segredo de rede de api.cloudflare.com; uma chave falsa recusada pela Cloudflare, a da variável aceita, vence em 28/02/2027); o whoami confirmou "User API Token" na conta do Safra. Antes: c0d8e464 com 100% do tráfego. Montagem "Tudo certo"; 2 arquivos enviados (/analise/ e /politica-de-privacidade/), 333 já no ar; os três limitadores, SAFRA_CRM_ENABLED "true", o envio agendado e os dois endereços na saída. Conferido no ar como aparelho da equipe, sem envio de contato (log.md, entrada de 04/12/2026, publicação do APLICAR-25). Versão anterior, para voltar atrás: c0d8e464 |
+| 05/12/2026, 19h56min03s (22h56min03s UTC) | f3410d86-dc05-4adb-9463-dc03351b6eaf | O quiz-01 v19, pelo APLICAR-27, parte B (pedidos 26 e 27): o critério novo de qualificado (#132; CRITERIO_DO_FIM = 'junior') e a conversa gratuita para todo mundo, com o texto de quem não se qualificou (#134, opção b), e a conversa como etapa 17 no dataLayer; do commit 6f0bb7d do branch claude/sleepy-sagan-mgaosk (pull request #12); a migração 007 v2 e o Codigo.gs v7 aplicados antes pelo Otávio (conferir.sql 23 de 23; atualizarPedido27 às 19h52) | Claude Code online, com o wrangler 4.171.0 do repositório e a chave na variável CLOUDFLARE_API_TOKEN (uma chave falsa recusada pela Cloudflare, a da variável aceita, ativa, vence em 28/02/2027). Antes: d7e6f3af com 100% do tráfego. Montagem "Tudo certo"; 1 arquivo enviado (/analise/), 334 já no ar; os três limitadores, SAFRA_CRM_ENABLED "true", o envio agendado e os dois endereços na saída. A Cloudflare registra a versão às 22:56:03 UTC; o comando terminou às 22:56:05 UTC. Conferido no ar como aparelho da equipe, sem envio de contato (log.md, entrada de 05/12/2026, publicação do APLICAR-27). Versão anterior, para voltar atrás: d7e6f3af |
 
 **Conferido no ar em 12/11/2026, depois da e344fcdd** (navegador sem tela, em 1440 e em 375 pixels como celular, com os envios ao garçom bloqueados, salvo uma visita e um início do quiz):
 
