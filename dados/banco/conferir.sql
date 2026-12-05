@@ -1,7 +1,14 @@
--- Conferência do banco do funil-01, depois de esquema.sql e das migrações 001 a 006 (Postgres, no Supabase)
--- id: banco-conferir · versao 6 · rascunho · otavio: pendente
--- depende_de: banco-rascunho v8, banco-migracao-001 v1, banco-migracao-002 v1, banco-migracao-003 v1, banco-migracao-004 v1, banco-migracao-006 v1, planta-do-banco v5, decisoes v15
+-- Conferência do banco do funil-01, depois de esquema.sql e das migrações 001 a 007 (Postgres, no Supabase)
+-- id: banco-conferir · versao 7 · rascunho · otavio: pendente
+-- depende_de: banco-rascunho v8, banco-migracao-001 v1, banco-migracao-002 v1, banco-migracao-003 v1, banco-migracao-004 v1, banco-migracao-006 v1, banco-migracao-007 v1, planta-do-banco v5, decisoes v17
 -- desatualizado: true (banco-rascunho e as migrações 001 a 004 continuam marcados; regra 11.1)
+--
+-- Versão 7 (04/12/2026, pedido 26; #132): entra a linha 23, da migração 007
+-- (dados/banco/migracoes/007-planilha-pelo-qualificado.sql): a função da planilha v6, que escolhe quem entra pelo
+-- qualificado do fim do quiz (sem o campo, pelas faixas a e b) e manda o "respostas a confirmar" também nas faixas c
+-- e eliminatorio. Num banco com a 006 e sem a 007, só a linha 23 dá false ("22 de 23"): é o aviso de que falta rodar
+-- a 007. E a linha 17 passa a mostrar, no encontrado, os valores novos que achou em cada lista, e não os nomes das
+-- restrições (ponto do Otávio, 04/12/2026); o ok não muda.
 --
 -- Versão 6 (04/12/2026, pedido 25): entra a linha 22, da migração 006
 -- (dados/banco/migracoes/006-etapas-do-quiz.sql): as cinco tabelas da medição do quiz, com as 17 restrições,
@@ -52,7 +59,7 @@
 -- padrão desse papel.
 
 with
--- nomes que o esquema v2 e as migrações 001 a 006 criam
+-- nomes que o esquema v2 e as migrações 001 a 007 criam
 tabelas(nome) as (values ('entregas'), ('pessoas'), ('eventos'), ('investimento')),
 funcoes(nome) as (values ('registrar_fim_quiz'), ('registrar_evento'), ('leads_para_planilha'), ('registrar_recusa'), ('registrar_medicao')),
 
@@ -304,9 +311,16 @@ conferencias(n, conferencia, esperado, encontrado, ok) as (
   -- 17. Migração 001 · os valores novos estão nas listas: interesse_pos_relatorio nos tipos e
   --     em quem grava (garçom), nutricao nos estados, iasv e essencial no produto.
   union all
+  --     Desde a v7, o encontrado mostra os valores achados em cada lista, e não os nomes das restrições.
   select 17, 'valores novos nas listas',
-         'interesse_pos_relatorio, nutricao, iasv e essencial',
-         coalesce((select pg_catalog.string_agg(k.conname, ', ' order by k.conname)
+         'interesse_pos_relatorio nos tipos, interesse_pos_relatorio em quem grava, nutricao nos estados, iasv e essencial no produto',
+         coalesce((select pg_catalog.string_agg(case k.conname
+                                                  when 'eventos_tipo_lista' then 'interesse_pos_relatorio nos tipos'
+                                                  when 'eventos_quem_grava' then 'interesse_pos_relatorio em quem grava'
+                                                  when 'eventos_estado_lista' then 'nutricao nos estados'
+                                                  else 'iasv e essencial no produto' end, ', '
+                                                order by case k.conname when 'eventos_tipo_lista' then 1 when 'eventos_quem_grava' then 2
+                                                                        when 'eventos_estado_lista' then 3 else 4 end)
                      from checks_eventos k
                     where (k.conname in ('eventos_tipo_lista', 'eventos_quem_grava') and k.def like '%interesse_pos_relatorio%')
                        or (k.conname = 'eventos_estado_lista' and k.def like '%nutricao%')
@@ -439,6 +453,23 @@ conferencias(n, conferencia, esperado, encontrado, ok) as (
          and exists (select 1 from pg_catalog.pg_constraint c
                       where c.conrelid = pg_catalog.to_regclass('public.recusas') and c.conname = 'recusas_porta_lista'
                         and pg_catalog.pg_get_constraintdef(c.oid) like '%''medicao''%')
+
+  -- 23. Migração 007 · quem entra na planilha (pedido 26; #132): a função da planilha v6 escolhe o primeiro fim de
+  --     quiz com qualificado verdadeiro (sem o campo, as faixas a e b) e manda o "respostas a confirmar" também nas
+  --     faixas c e eliminatorio. Quem pode executar fica nas linhas 6 e 8.
+  union all
+  select 23, 'quem entra na planilha (migração 007)',
+         'leads_para_planilha v6: pelo qualificado, com o respostas a confirmar nas faixas b, c e eliminatorio',
+         coalesce((select 'leads_para_planilha '
+                            || case when p.prosrc like '%ev.qualificado is true%' then 'pelo qualificado' else 'pelas faixas a e b (v5 ou antes)' end
+                            || ', respostas a confirmar '
+                            || case when p.prosrc like '%''b'', ''c'', ''eliminatorio''%' then 'nas faixas b, c e eliminatorio' else 'só na faixa b' end
+                     from pg_catalog.pg_proc p
+                    where p.pronamespace = 'public'::regnamespace and p.proname = 'leads_para_planilha'), 'não existe'),
+         exists (select 1 from pg_catalog.pg_proc p
+                  where p.pronamespace = 'public'::regnamespace and p.proname = 'leads_para_planilha'
+                    and p.prosrc like '%ev.qualificado is true%'
+                    and p.prosrc like '%''b'', ''c'', ''eliminatorio''%')
 )
 
 select n, conferencia, esperado, encontrado, ok from conferencias
