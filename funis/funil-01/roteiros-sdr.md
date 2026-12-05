@@ -1,18 +1,18 @@
 ---
 id: funil-01-roteiros-sdr
-versao: 2
+versao: 3
 status: pendente-aprovacao
 aprovado_por:
-  otavio: 2026-11-09
+  otavio: pendente
   junior: pendente
   euclides: pendente
 depende_de:
   - id: funil-01
-    versao: 3
+    versao: 6
   - id: funil-01-planilha-sdr
-    versao: 2
+    versao: 5
   - id: lead-score
-    versao: 3
+    versao: 9
   - id: tom-de-voz
     versao: 4
   - id: glossario
@@ -22,15 +22,15 @@ depende_de:
   - id: metodo
     versao: 4
   - id: ficha-de-fatos
-    versao: 4
+    versao: 11
   - id: provas-e-conformidade
     versao: 4
   - id: decisoes
-    versao: 5
+    versao: 21
   - id: lacunas
-    versao: 6
+    versao: 11
   - id: quiz-01-copy
-    versao: 2
+    versao: 8
   - id: planta-do-banco
     versao: 4
 desatualizado: true
@@ -38,11 +38,13 @@ desatualizado: true
 
 # Roteiros do SDR · funil-01
 
-O que quem liga diz aos leads do funil-01: o primeiro contato da faixa A e da faixa B, por WhatsApp e por ligação, as tentativas até o abandono, as respostas às situações mais comuns e o que dizer a quem caiu nos eliminatórios. As colunas e a lista de status que cada passo marca estão em `funil-01-planilha-sdr`.
+O que quem liga diz aos leads do funil-01: o primeiro contato da faixa A e da faixa B (que vale também para a C e para o eliminatório só pelo valor médio, qualificados desde a #132), por WhatsApp e por ligação, as tentativas até o abandono, as respostas às situações mais comuns e o que dizer a quem não é qualificado. As colunas e a lista de status que cada passo marca estão em `funil-01-planilha-sdr`.
 
 **Status.** Pendente de aprovação. Serve ao funil-01, pendente do Júnior e do Euclides (#90), e usa o lead score, também pendente (#98); a postura do "vendedor chato" depende de confirmação do Júnior (#26; lacuna-20), e o número de tentativas, também (ficha-de-fatos#tentativas-ate-abandonado). Segue a mesma aprovação do funil-01: o Otávio aprovou em 09/11/2026, e o Júnior e o Euclides aprovam junto com o item 1 da pauta (decisão do Otávio, 09/11/2026, 5.1 com 15.1; base/decisoes.md, #111).
 
 **Continua desatualizado.** A versão 2 aplica as decisões de 09/11/2026, mas se apoia em `quiz-01-copy` e em `funil-01-planilha-sdr`, que continuam marcados por cadeia; pela regra de versionamento, só sai da marca quando nenhuma base estiver marcada (11.1; #114).
+
+**Versão 3 (05/12/2026, pedido 28).** A cascata da #132 e da #134 e das respostas do Otávio de 05/12/2026 (prompts/28-cascata-nos-documentos-do-funil.md), com o mesmo critério da `funil-01-planilha-sdr` v5. A seção "Quem caiu nos eliminatórios" vira "Quem não é qualificado", com a decisão do Otávio: não marca a Call de Direcionamento com o Júnior, e o time conversa com ele pelo WhatsApp. A primeira mensagem dessa conversa é proposta, para o Otávio aprovar. A faixa B vale também para a C e para o eliminatório só pelo valor médio. "Antes de qualquer contato" passa a olhar o qualificado e o clique, que a planilha já traz. Como muda o sentido, a data do Otávio voltou para pendente (nucleo/regras/versionamento.md).
 
 **Como ler.** Fatos pelo id do campo em `ficha-de-fatos`; decisões por #n; pendências pelo id de `lacunas`. Texto entre aspas é o que o SDR diz ou escreve. Entre colchetes, o que o SDR troca pelo dado da linha da planilha: [nome], [empresa], [seu nome], [dia], [hora]. {{ficha-de-fatos#campo}} é o valor do campo da ficha, dito como está lá; {{a definir: ...}} é o que a base não decide; {{BLOQUEADO: ...}} é campo ou trecho em conflito. Tudo marcado **proposta** está em prompts/07-fila-perguntas.md (15.1 a 15.16).
 
@@ -67,11 +69,11 @@ O que quem liga diz aos leads do funil-01: o primeiro contato da faixa A e da fa
 ## Antes de qualquer contato
 
 1. **Confira o aceite na planilha.** O quiz tem uma caixa de aceite só, que cobre o diagnóstico e o contato da equipe por WhatsApp (mensagem e ligação) e por e-mail (`quiz-01-copy`, seção 7; #104). Quem aceitou (consentimento_whatsapp = sim, que com a caixa única é igual a consentimento_email) pode ser contatado por WhatsApp, por ligação no número do WhatsApp e por e-mail (decisão do Otávio, 09/11/2026, 16.12 com 15.8 e 21.4; base/decisoes.md, #105). Quem não aceitou não chega à planilha. As mensagens por e-mail de quem liga ainda não estão escritas: até lá, o contato é por ligação e WhatsApp (prompts/11-fila-perguntas.md).
-2. **Confira a faixa** (lead_score_faixa) e o prazo da faixa (`lead-score`, "Faixas"; ordem em `funil-01-planilha-sdr`, "Ordem da fila").
-3. **Olhe as respostas** que a linha traz. Na faixa B, são as que você vai confirmar.
+2. **Confira se o lead é qualificado** (coluna qualificado), **a faixa** (lead_score_faixa) e o prazo da faixa (`lead-score`, "Faixas"; ordem em `funil-01-planilha-sdr`, "Ordem da fila"). Quem não é qualificado vai por "Quem não é qualificado", abaixo.
+3. **Olhe as respostas** que a linha traz. Nas faixas B, C e eliminatório, quando o lead é qualificado, são as que você vai confirmar.
 4. **Horário:** {{a definir: janela de contato, 15.9}}. Proposta: evitar a noite e o horário de almoço, que a persona cita como incômodo (`persona`, RA-26).
-5. **Olhe o que o lead clicou** no fim do quiz, na coluna clique_fim_quiz (18.4, com 15.16; #114; `funil-01-planilha-sdr`). A coluna só vem preenchida depois que o quiz, o banco e o garçom passarem a gravar o clique (etapas 32 a 34); até lá, você não sabe o que o lead clicou, e as falas abaixo servem para quem pediu a conversa e para quem não pediu. Para quem pediu, use a abertura "Quem pediu a conversa", na faixa A.
-6. **Canal primeiro:** ligação primeiro; sem resposta, WhatsApp no mesmo dia (15.10; #114). A nota do quiz para quem pediu a conversa ("alguém da nossa equipe chama você no WhatsApp para marcar o horário", `quiz-01-copy`, M26) continua verdadeira, porque a confirmação vai pelo WhatsApp.
+5. **Olhe o que o lead clicou** no fim do quiz, na coluna clique_fim_quiz (18.4, com 15.16; #114; `funil-01-planilha-sdr`). A coluna vem preenchida quando o lead clicou antes de a planilha buscar a linha (entre 1 e 6 minutos depois do fim do quiz); um clique depois disso fica fora, porque a linha não é reescrita (resposta do Otávio, 05/12/2026). Coluna vazia não quer dizer que ele não clicou: as falas abaixo servem para quem pediu a conversa e para quem não pediu. Para quem pediu, use a abertura "Quem pediu a conversa", na faixa A.
+6. **Canal primeiro:** para quem é qualificado, ligação primeiro; sem resposta, WhatsApp no mesmo dia (15.10; #114). Quem não é qualificado: o time conversa com ele pelo WhatsApp (decisão do Otávio, 05/12/2026). A nota do quiz para quem pediu a conversa ("alguém da nossa equipe chama você no WhatsApp para marcar o horário", `quiz-01-copy`, M26) continua verdadeira, porque a confirmação vai pelo WhatsApp.
 
 Cada contato feito vira uma linha de contato na planilha (canal e contato_em), e cada mudança de situação, um novo estado (`funil-01-planilha-sdr`, "O que volta para o banco").
 
@@ -121,7 +123,7 @@ O lembrete na véspera e algumas horas antes está no próprio diagnóstico do q
 
 ## Faixa B · primeiro contato
 
-O que a base manda: ligar no prazo da faixa B, confirmar por telefone o que o quiz deixou em dúvida (valor da venda, time, histórico) e só então marcar (`lead-score`, "Faixas"). A confirmação é por telefone; o WhatsApp só serve para combinar a ligação.
+O que a base manda: ligar no prazo da faixa B, confirmar por telefone o que o quiz deixou em dúvida (valor da venda, time, histórico) e só então marcar (`lead-score`, "Faixas"). Vale também para a faixa C e para o eliminatório só pelo valor médio, que são qualificados desde a #132 e seguem o caminho da B. A confirmação é por telefone; o WhatsApp só serve para combinar a ligação.
 
 ### Ligação
 
@@ -140,7 +142,7 @@ Se pode:
 
 Se as respostas confirmam o que o quiz mostrou, siga como na faixa A, a partir de "O próximo passo é a {{ficha-de-fatos#nome-call-de-venda}} com o Junior".
 
-Se alguma resposta cai num eliminatório de `lead-score` ("Eliminatórios"), não marque. Use o fechamento de "Quem caiu nos eliminatórios", abaixo. Na planilha, o estágio fica captado e o estado, nutrição (5.3, com 15.11; #114).
+Se alguma resposta cai num eliminatório de `lead-score` ("Eliminatórios"), não marque. Use o fechamento de "Quem não é qualificado", abaixo ("Se a conversa chegar à Call com o Junior"). Na planilha, o estágio fica captado e o estado, nutrição (5.3, com 15.11; #114).
 
 Se a dúvida continua (nem confirma nem elimina), não marque: o estágio fica captado e o estado, nutrição (15.11; #114).
 
@@ -209,23 +211,27 @@ Na planilha: abandonado. Se o lead responder depois, o estado volta a conversand
 
 ---
 
-## Quem caiu nos eliminatórios
+## Quem não é qualificado
 
-**Bloqueado para entrega até a decisão** (conflito-16). Os dois lados, sem escolha:
+**Decidido pelo Otávio (05/12/2026).** Quem não é qualificado (qualificado = não na planilha: os eliminatórios pelo faturamento e pelos vendedores, `lead-score`, "Eliminatórios") entra na planilha desde a #134, e o SDR chama depois de todos os qualificados: primeiro quem disse "Sim" na conversa do quiz, depois pela nota (`funil-01-planilha-sdr`, "Ordem da fila"). **Não marca a Call de Direcionamento com o Júnior; o time conversa com ele pelo WhatsApp** ("Fica como está: quem não é qualificado não marca com o Júnior, e o time conversa com ele pelo WhatsApp."; prompts/28-cascata-nos-documentos-do-funil.md).
 
-| Lado | Quem recebe contato do SDR | Fonte |
-|---|---|---|
-| 1 · O corte do Júnior | Quem não se encaixa e clica "Tenho interesse" recebe a nota "Alguém da nossa equipe vai chamar você no WhatsApp" | `quiz-01-copy`, 10.3, M27; conflito-16 |
-| 2 · O lead score | Ninguém: eliminatórios e faixa C vão para a nutrição, fora da fila do SDR; a nota diz só "Seu interesse fica registrado com o seu diagnóstico" | `lead-score`, "Eliminatórios"; `funil-01`; `quiz-01-copy`, M27 |
+**O que ele leu no quiz** (`quiz-01-pagina` v19; `quiz-01-copy`, 10.1b): "Quer conversar com o meu time sobre o seu diagnóstico? É gratuito, e a gente olha com você por onde começar com o que você já tem." Quem respondeu "Sim, eu quero" leu "Fechou, [nome]. Alguém do meu time chama você no WhatsApp.", sem prazo. A conversa pelo WhatsApp cumpre isso. Ele recebeu o diagnóstico normalmente (`lead-score`, "Eliminatórios").
 
-Nos dois lados, o eliminatório recebeu o diagnóstico normalmente (`lead-score`, "Eliminatórios"). A nutrição não tem canal nem conteúdo definidos (5.3): nenhuma fala promete conteúdo, contato futuro ou data.
+### WhatsApp · primeira mensagem (proposta, para o Otávio aprovar)
 
-Situações em que o SDR fala com quem caiu nos eliminatórios, mesmo no lado 2:
+Para quem disse "Sim, eu quero" (clique_fim_quiz = quero-conversa):
 
-- o lead escreve no WhatsApp por conta própria;
-- a confirmação da faixa B mostra um eliminatório (ver "Faixa B").
+> "Oi, [nome]. Aqui é [seu nome], da equipe do Junior. Você pediu para a gente conversar sobre o diagnóstico das vendas da [empresa]. Vamos olhar juntos por onde começar com o que vocês já têm?"
 
-O que dizer (proposta, 15.12):
+Para os outros:
+
+> "Oi, [nome]. Aqui é [seu nome], da equipe do Junior. Vi o diagnóstico que você fez das vendas da [empresa]. Se quiser, a gente olha com você, por aqui, por onde começar com o que vocês já têm. É gratuito."
+
+O que o time diz na conversa, depois da primeira mensagem: {{a definir: roteiro da conversa com quem não é qualificado}}.
+
+### Se a conversa chegar à Call com o Junior
+
+Quando ele pede a conversa com o Junior, ou quando a confirmação de um qualificado mostra um eliminatório (ver "Faixa B"). O que dizer (proposta, 15.12):
 
 > "Obrigado por contar, [nome]. Pelo que você me disse sobre a [empresa], a conversa com o Junior ainda não é o melhor próximo passo para vocês agora. Ela é feita para um momento em que o time de vendas já está rodando com mais volume."
 
@@ -233,14 +239,16 @@ O que dizer (proposta, 15.12):
 
 > "Se a [empresa] mudar de momento, é só me chamar por aqui."
 
-Regras desta fala:
+Regras destas falas:
 
-- Não dizer qual corte o lead não passou, nem número de faturamento, de valor da venda ou de vendedores (o corte está em conflito e é regra interna; conflito-16, conflito-01).
+- Não marcar a Call de Direcionamento (decisão do Otávio, 05/12/2026).
+- Não dizer qual corte o lead não passou, nem número de faturamento, de valor da venda ou de vendedores (o corte é regra interna; ficha-de-fatos#criterio-de-qualificacao).
 - Não dizer "não qualificado", "eliminado", "reprovado" nem "faixa".
 - Não oferecer o plano de ação de 90 dias nem a Implementação Essencial: o plano está em conflito (conflito-10, conflito-19) e a Essencial só é oferecida a quem disse não à IASV (ficha-de-fatos#downsell-desenho).
+- Nenhuma fala promete conteúdo, contato futuro ou data além desta conversa: a nutrição não tem canal nem conteúdo definidos (5.3).
 - A frase "momento em que o time de vendas já está rodando com mais volume" não diz o corte, mas aponta para ele; se o Otávio preferir uma fala sem motivo nenhum, sai a segunda metade da primeira mensagem (15.12).
 
-Na planilha: o eliminatório não tem linha (só faixas A e B entram). O lead da faixa B que caiu no eliminatório na confirmação fica como está em "Faixa B" (15.11).
+Na planilha: desde a #134, ele tem linha, com qualificado = não. O estágio fica captado, porque ele não passa pela porta (#132); cada contato é uma linha de contato (canal whatsapp e contato_em), e o estado segue a lista fechada. Até a #134, o eliminatório não tinha linha. O qualificado que cai num eliminatório na confirmação fica como está em "Faixa B" (15.11).
 
 ---
 
@@ -250,8 +258,7 @@ Na planilha: o eliminatório não tem linha (só faixas A e B entram). O lead da
 |---|---|---|
 | Número e intervalo de tentativas, janela de horário, lembretes | O Otávio; o número, o Júnior | ficha-de-fatos#tentativas-ate-abandonado; 5.3; 15.9 |
 | Mensagens por e-mail de quem liga | O Otávio | #105; prompts/11-fila-perguntas.md |
-| Quem caiu nos eliminatórios recebe contato ou não | O Otávio com o Júnior e o Euclides | conflito-16; 15.12 |
-| A coluna clique_fim_quiz preenchida | Etapas 32 a 34 | 18.4; 15.16 |
+| A primeira mensagem do WhatsApp para quem não é qualificado (proposta) e o roteiro da conversa | O Otávio | #134; prompts/28-cascata-nos-documentos-do-funil-resposta.md |
 | Quem é o SDR; nome da agência | Não registrado; o Júnior e o Euclides | ficha-de-fatos#quem-agenda; conflito-07 |
 | Postura do "vendedor chato" | O Júnior | #26; lacuna-20 |
 | Aprovação deste documento | O Júnior e o Euclides, com o item 1 da pauta (o Otávio aprovou em 09/11/2026) | 15.1; #111 |
@@ -260,14 +267,15 @@ Na planilha: o eliminatório não tem linha (só faixas A e B entram). O lead da
 
 ## Fontes
 
-- funis/funil-01/funil.md (v3): "Caminho do lead", "Porta de qualificação", "Status do SDR"; funis/funil-01/planilha-sdr.md (v2).
-- base/lead-score.md (v3): "Eliminatórios", "Faixas".
+- funis/funil-01/funil.md (v6): "Caminho do lead", "Porta de qualificação", "Status do SDR"; funis/funil-01/planilha-sdr.md (v5): "Ordem da fila".
+- base/lead-score.md (v9): "Eliminatórios", "Faixas".
+- Otávio, 04 e 05/12/2026: #132 e #134; prompts/28-cascata-nos-documentos-do-funil.md; entregas/quizzes/quiz-01/pagina/index.html (`quiz-01-pagina` v19, a conversa de quem não é qualificado).
 - dados/planta/planta.md (v4): consentimento_retirado_em, a caixa de aceite única, clique_fim_quiz.
 - base/tom-de-voz.md (v4): "A voz", "A regra de vocabulário (22/10)", "A língua do comprador", "A postura: o 'vendedor chato'", "Frases e alegações que não entram em peça".
 - base/persona.md (v4): "Palavras queimadas"; RA-26. GLOSSARY.md (v4): verbetes Etapas, Estado, Perdido.
 - base/metodo.md (v4): "As seis regras", "Detalhes das regras de estado".
-- base/ficha-de-fatos.md (v4): quem-agenda, quem-faz-a-reuniao, tentativas-ate-abandonado, nome-call-de-venda, duracao-call-de-venda, nome-agencia, grafia-junior, downsell-desenho.
-- base/provas-e-conformidade.md (v4): "Sem garantia", "LGPD". base/decisoes.md (v5): #26, #39, #67, #90, #92, #98, #104, #105, #107, #111, #114. base/lacunas.md (v6): conflito-07, conflito-10, conflito-16, conflito-19, lacuna-20.
+- base/ficha-de-fatos.md (v11): criterio-de-qualificacao, quem-agenda, quem-faz-a-reuniao, tentativas-ate-abandonado, nome-call-de-venda, duracao-call-de-venda, nome-agencia, grafia-junior, downsell-desenho.
+- base/provas-e-conformidade.md (v4): "Sem garantia", "LGPD". base/decisoes.md (v21): #26, #39, #67, #90, #92, #98, #104, #105, #107, #111, #114, #132, #134. base/lacunas.md (v11): conflito-07, conflito-10, conflito-16 (resolvido pela #132), conflito-19, lacuna-20.
 - entregas/quizzes/quiz-01/copy.md (v2): seções 7 e 10; M7, M21, M25, M26, M27.
 - prompts/11-decisoes-de-09-11.md; prompts/11-respostas.md.
 - prompts/05-fila-perguntas.md, 5.2 a 5.4; prompts/06-para-o-otavio.md; prompts/07-fila-perguntas.md, 13.1, 13.7, 14.15; prompts/07-fila-da-noite.md, "Etapa 15".

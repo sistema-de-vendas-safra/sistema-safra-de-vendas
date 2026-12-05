@@ -1,18 +1,18 @@
 ---
 id: planta-do-banco
-versao: 6
+versao: 7
 status: rascunho
 aprovado_por:
   otavio: pendente
 depende_de:
   - id: funil-01
-    versao: 3
+    versao: 6
   - id: lead-score
-    versao: 3
+    versao: 9
   - id: ficha-de-fatos
-    versao: 4
+    versao: 11
   - id: decisoes
-    versao: 5
+    versao: 21
   - id: metodo
     versao: 4
   - id: provas-e-conformidade
@@ -20,7 +20,7 @@ depende_de:
   - id: regra-seguranca
     versao: 3
   - id: lacunas
-    versao: 6
+    versao: 11
 desatualizado: true
 ---
 
@@ -29,6 +29,8 @@ desatualizado: true
 O desenho do banco de dados dos leads do funil-01: o que se guarda, em que gaveta, com que nome, quem grava e quem lê. Só a descrição. Nada aqui é implementação, nenhum dado é real e nenhuma chave aparece neste documento: onde cada chave mora está em conexoes.md, e as regras, em nucleo/regras/seguranca.md.
 
 **Status.** Rascunho, pendente do Otávio. A planta, o banco e o garçom são só dele para aprovar, depois da atualização em cascata (6.1; base/decisoes.md, #114). A planta serve ao funil-01, que o Otávio aprovou em 09/11/2026 e está pendente do Júnior e do Euclides (#90; #111), e usa o lead score, também pendente (#98). A versão 4 segue as decisões de 09/11/2026 (prompts/11-decisoes-de-09-11.md): caixa de aceite única (#104), canais (#105), prazo de guarda (#106), clique no fim do quiz, visita e início do quiz (18.4, 18.5, 10.6, 10.8), as colunas a mais da planilha (15.3, 15.4), a regra do estágio e do estado atuais (21.9), a nutrição e o produto vendido (5.3) e a contagem das análises gratuitas (5.7). O que muda no banco entra por migração nova sobre o esquema v2, sem apagar nada (etapa 32; 21.11), e no garçom, na versão nova dele (etapa 33); até lá, o esquema v2 e o garçom v3 ainda não fazem o que esta versão desenha nesses pontos. A versão 3 seguiu as decisões #99 e #100 (projeto do Supabase criado e duas chaves no garçom, uma por porta) e o esquema v2 (dados/banco/esquema.sql): muda quem lê o catálogo de entregas, a chave do garçom e da leitura da planilha, e a pessoa passa a ser única por telefone e por e-mail (prompts/08-fila-perguntas.md, Etapa 21).
+
+**Versão 7 (05/12/2026, pedido 28).** A cascata da #132 e da #134, decisões do Otávio (prompts/28-cascata-nos-documentos-do-funil.md), sem mexer no banco nem no que está no ar. Muda só o que a planilha do SDR lê e o campo qualificado, para a planta dizer o que o banco já faz: desde 03/12/2026, 12h40 UTC, entra na planilha o primeiro fim de quiz de cada pessoa com aceite, de qualquer faixa, qualificado ou não; antes disso, só as faixas A e B (dados/banco/migracoes/007-planilha-com-todos-os-leads.sql, v2); o "respostas a confirmar" vai também para as faixas C e eliminatório (pedido 26, pergunta 3); o campo qualificado segue o critério de qualificação (#132), desde a página v18. O resto da planta não foi revisto nesta versão e continua desatualizado.
 
 **Como ler.** Fatos pelo id do campo em `ficha-de-fatos`; decisões por #n; pendências pelo id de `lacunas`. Tudo marcado **proposta** é escolha provisória e está em prompts/05-fila-perguntas.md (6.1 a 6.9) ou em prompts/11-fila-perguntas.md. As propostas 6.2, 6.4, 6.5 e 6.6 foram aceitas pelo Otávio em 09/11/2026 (#114) e deixaram de ser proposta. Os exemplos são fictícios de propósito: nomes como "Maria Exemplo", telefones só com zeros, e-mails no domínio exemplo.com.
 
@@ -56,7 +58,7 @@ Cada uso tem a sua chave, com a menor permissão que resolve (nucleo/regras/segu
 | Quem | Grava | Lê | Chave |
 |---|---|---|---|
 | **Garçom · porta pública** (função na Cloudflare entre a página e o banco; funil-01, "Caminho do dado") | pessoas e eventos vindos da landing e do quiz, só pela função registrar_fim_quiz; a visita, o início do quiz e o clique no fim do quiz entram pela mesma porta, com as mesmas travas, numa versão nova do banco e do garçom (etapas 32 e 33) | Nada. O catálogo de entregas é conferido pelo próprio banco (18.8) | A chave publicável do Supabase (papel anon), que só executa registrar_fim_quiz: nenhuma tabela, nenhuma visão, nenhuma outra função (#100) |
-| **Planilha do SDR · leitura** | Nada | Só os leads da fila (faixas A e B de `lead-score`) e só os campos da lista "O que sai do banco", abaixo, pela função leads_para_planilha | A planilha não guarda chave do Supabase: guarda a CHAVE_PLANILHA, que só abre a porta privada do garçom. Lá, o garçom chama leads_para_planilha com a chave secreta do Supabase (papel service_role), que só executa essa função (#100) |
+| **Planilha do SDR · leitura** | Nada | Desde 03/12/2026, 12h40 UTC, todos os leads com aceite, qualificados ou não (#134; antes, só as faixas A e B de `lead-score`), e só os campos da lista "O que sai do banco", abaixo, pela função leads_para_planilha | A planilha não guarda chave do Supabase: guarda a CHAVE_PLANILHA, que só abre a porta privada do garçom. Lá, o garçom chama leads_para_planilha com a chave secreta do Supabase (papel service_role), que só executa essa função (#100) |
 | **Planilha do SDR · volta do status** | Só eventos dos tipos do SDR (contato_sdr, mudanca_status, reuniao_marcada, reuniao_realizada, venda, perda), com valores da lista fechada; valor fora da lista não entra | Nada | Outra chave, só de gravação desses eventos, com o seu papel, numa versão nova do banco, registrada em conexoes.md (6.6; #114). Pendência até existir a volta do status |
 | **Painel** | Nada | Só números agregados, sem identificar ninguém (nucleo/regras/seguranca.md, regra 4) | A do painel, que só lê, com o seu papel, numa versão nova do banco (nucleo/regras/seguranca.md, regra 2; 6.6). Pendência até existir o painel |
 | **Contador de escassez** | Nada | Só a contagem de análises gratuitas usadas (ver "Contagem das análises gratuitas") | Outra chave, que só lê essa contagem, com o seu papel, numa versão nova do banco (6.6). Pendência até existir o contador |
@@ -167,7 +169,7 @@ Os eventos que não acontecem numa página (os do SDR, da Call de Direcionamento
 | fbp, fbc | (v5; #121) Os cookies da Meta (_fbp e _fbc), no formato fb.N.N.xxx. **Vazios até o Pixel existir**, o que depende do pacote v7 (política, aviso de cookies e texto de consentimento) | fim_quiz | fb.1.1700000000000.123 | Sim, ligado à pessoa (identificador de navegador) |
 | id_lead | (v5; #121) O código do envio do fim do quiz, criado pela página: lead-<milissegundos>-<sorte>. Único: o mesmo id_lead de novo não grava outra linha | fim_quiz | lead-1763500000000-abc12345 | Indireto |
 | id_qualificado | (v5; #121) O código do envio de quem passou no corte, criado pela página: qualificado-<milissegundos>-<sorte>; só com qualificado verdadeiro | fim_quiz | qualificado-1763500000000-abc12345 | Indireto |
-| qualificado | (v5; #121) Verdadeiro ou falso: o resultado do corte do fim do quiz (CRITERIO_DO_FIM da página; conflito-16); vazio nos fins de quiz gravados antes da v5 | fim_quiz | verdadeiro | Sim, ligado à pessoa |
+| qualificado | (v5; #121) Verdadeiro ou falso: o resultado do corte do fim do quiz (o critério de qualificação, ficha-de-fatos#criterio-de-qualificacao, #132, desde a página v18; até a v17, o mais restritivo dos dois cortes, 14.2); vazio nos fins de quiz gravados antes da v5 | fim_quiz | verdadeiro | Sim, ligado à pessoa |
 
 O evento perda não guarda motivo: um texto livre do SDR pode trazer dado pessoal que não precisa estar ali. Se o motivo da perda for útil, ele entra como lista fechada nova, nunca texto livre, e nada de texto livre na planilha inteira (6.5, com 15.7; #114).
 
@@ -225,13 +227,13 @@ O número de análises gratuitas estava em ficha-de-fatos#analises-gratuitas, e 
 
 ## O que sai do banco
 
-**Para a planilha do SDR** (6.6; #114): só os leads das faixas A e B, com id_pessoa, nome, telefone, email, empresa, consentimento_whatsapp, consentimento_email, lead_score_nota, lead_score_faixa, as respostas que o SDR precisa confirmar na faixa B (`lead-score`, "Faixas": valor da venda, time e histórico; o histórico são as respostas de leads por mês e de CRM do quiz, 15.4), entrou_em, tentativas_feitas, o que a pessoa clicou no fim do quiz (clique_fim_quiz, só de leitura; 18.4, com 15.16), o estágio e o estado atuais e a data_volta. Lead que retirou o consentimento não vai para a planilha.
+**Para a planilha do SDR** (6.6; #114; #134): desde 03/12/2026, 12h40 UTC, todos os leads com aceite, de qualquer faixa, qualificados ou não; antes disso, só os das faixas A e B (migração 007 v2). Com id_pessoa, nome, telefone, email, empresa, consentimento_whatsapp, consentimento_email, lead_score_nota, lead_score_faixa, qualificado (o resultado do critério, #132, que o SDR usa para chamar primeiro os qualificados; `funil-01-planilha-sdr`), as respostas que o SDR precisa confirmar nas faixas B, C e eliminatório (pedido 26, pergunta 3; `lead-score`, "Faixas": valor da venda, time e histórico; o histórico são as respostas de leads por mês e de CRM do quiz, 15.4), entrou_em, tentativas_feitas, o que a pessoa clicou no fim do quiz (clique_fim_quiz, só de leitura; 18.4, com 15.16), o estágio e o estado atuais e a data_volta. Lead que retirou o consentimento não vai para a planilha.
 
 - **entrou_em** é a hora em que o banco recebeu o fim do quiz de entrada (o gravado_em desse fim_quiz, o mesmo horário do cursor); **tentativas_feitas** conta os eventos contato_sdr da pessoa (15.3, com 21.7 e 21.16; #114).
-- **Estágio, estado e data_volta atuais** (21.9, com 24.4; #114): o estágio é o último estágio preenchido nos eventos da pessoa, e o estado, o último estado preenchido; a data_volta vem do mesmo evento que deu o estado. Enquanto não houver evento de status, a função manda os três vazios, e o lead chega à planilha como captado: quem escreve captado na linha nova é a planilha. Quem liga marca pré-qualificado nas duas faixas (15.5).
+- **Estágio, estado e data_volta atuais** (21.9, com 24.4; #114): o estágio é o último estágio preenchido nos eventos da pessoa, e o estado, o último estado preenchido; a data_volta vem do mesmo evento que deu o estado. Enquanto não houver evento de status, a função manda os três vazios, e o lead chega à planilha como captado: quem escreve captado na linha nova é a planilha. Quem liga marca pré-qualificado em quem passa pela porta (15.5; `funil-01`, "Porta de qualificação").
 - **Quem retira o consentimento depois de entrar na planilha** continua na aba até o Otávio apagar a linha à mão, quando registrar a retirada; o caminho automático entra junto com a volta do status (21.10; #114).
 
-Quem entrega é a função leads_para_planilha (dados/banco/esquema.sql), no máximo 200 leads por pedido, em ordem, a partir de um cursor (#100). Cada pessoa entra uma vez, pelo primeiro fim de quiz dela em faixa A ou B, e quem refaz o quiz não volta (21.5; #114). A função só devolve quem tem consentimento_whatsapp = sim (21.4); com a caixa única (#104), isso é o mesmo que ter aceitado. Hoje a função devolve das respostas só valor da venda e vendedores; as duas respostas do histórico (15.4) e o clique no fim do quiz (18.4) entram na migração da etapa 32.
+Quem entrega é a função leads_para_planilha (dados/banco/esquema.sql), no máximo 200 leads por pedido, em ordem, a partir de um cursor (#100). Cada pessoa entra uma vez, pelo primeiro fim de quiz dela (desde o corte, de qualquer faixa; antes, em faixa A ou B), e quem refaz o quiz não volta (21.5; #114; resposta 2 do Otávio ao pedido 27). A função só devolve quem tem consentimento_whatsapp = sim (21.4); com a caixa única (#104), isso é o mesmo que ter aceitado. Hoje a função devolve das respostas só valor da venda e vendedores; as duas respostas do histórico (15.4) e o clique no fim do quiz (18.4) entram na migração da etapa 32.
 
 **Para o painel:** só números agregados, por safra, por etapa, por faixa, por origem e por entrega e versão. Por exemplo: quantos captados, pré-qualificados, agendados, realizados e vendas no mês; quantos vieram de cada origem; quantos de cada versão da landing terminaram o quiz. Nenhum nome, telefone, e-mail, resposta nem id_pessoa. As metas por etapa que o painel compara estão em ficha-de-fatos#metas-por-etapa (funil-01, "Metas por etapa").
 
@@ -268,6 +270,7 @@ Os dados de cada lead se guardam pelo prazo de ficha-de-fatos#prazo-de-guarda, c
 ## Fontes
 
 - funis/funil-01/funil.md (v3): caminho do dado, status do SDR, origens e links, contador de escassez.
+- Versão 7: funis/funil-01/funil.md (v6), base/decisoes.md (v21; #132, #134), base/lead-score.md (v9), base/ficha-de-fatos.md (v11): criterio-de-qualificacao; base/lacunas.md (v11): conflito-16; dados/banco/migracoes/007-planilha-com-todos-os-leads.sql (v2); prompts/26-criterio-de-lead-qualificado.md, prompts/27-todos-os-leads-na-planilha.md e prompts/28-cascata-nos-documentos-do-funil.md.
 - base/decisoes.md (v5): #104, #105, #106, #107, #111, #114; base/ficha-de-fatos.md (v4): prazo-de-guarda, nome-call-de-venda; prompts/11-decisoes-de-09-11.md; prompts/11-respostas.md.
 - base/lead-score.md (v1); base/ficha-de-fatos.md (v3): analises-gratuitas, barra-de-resgates, vendas-que-contam, metas-por-etapa; base/decisoes.md (v3): #90, #92, #93, #95, #98; base/metodo.md (v2); base/provas-e-conformidade.md (v2), "LGPD"; base/lacunas.md (v4).
 - base/decisoes.md (v4): #99, #100; dados/banco/esquema.sql (v2); prompts/08-fila-perguntas.md, Etapa 21.
