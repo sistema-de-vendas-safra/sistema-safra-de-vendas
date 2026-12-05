@@ -1,10 +1,16 @@
 -- Conferência do banco do funil-01, depois de esquema.sql e das migrações 001 a 007 (Postgres, no Supabase)
--- id: banco-conferir · versao 7 · rascunho · otavio: pendente
--- depende_de: banco-rascunho v8, banco-migracao-001 v1, banco-migracao-002 v1, banco-migracao-003 v1, banco-migracao-004 v1, banco-migracao-006 v1, banco-migracao-007 v1, planta-do-banco v5, decisoes v17
+-- id: banco-conferir · versao 8 · rascunho · otavio: pendente
+-- depende_de: banco-rascunho v8, banco-migracao-001 v1, banco-migracao-002 v1, banco-migracao-003 v1, banco-migracao-004 v1, banco-migracao-006 v1, banco-migracao-007 v2, planta-do-banco v5, decisoes v18
 -- desatualizado: true (banco-rascunho e as migrações 001 a 004 continuam marcados; regra 11.1)
 --
+-- Versão 8 (05/12/2026, pedido 27; #134): a linha 23 passa a conferir a migração 007 v2
+-- (dados/banco/migracoes/007-planilha-com-todos-os-leads.sql): a função da planilha v6 manda todo fim de quiz desde
+-- 03/12/2026, 12h40 UTC (antes disso, só as faixas a e b), com o "respostas a confirmar" também nas faixas c e
+-- eliminatorio. A 007 v1 (só o qualificado) nunca rodou; se rodasse, a linha 23 diria "pelo qualificado (007 v1)" e
+-- daria false. Nada mais muda: 23 linhas, e "22 de 23" num banco com a 006 e sem a 007.
+--
 -- Versão 7 (04/12/2026, pedido 26; #132): entra a linha 23, da migração 007
--- (dados/banco/migracoes/007-planilha-pelo-qualificado.sql): a função da planilha v6, que escolhe quem entra pelo
+-- (dados/banco/migracoes/007-planilha-pelo-qualificado.sql, v1): a função da planilha v6, que escolhe quem entra pelo
 -- qualificado do fim do quiz (sem o campo, pelas faixas a e b) e manda o "respostas a confirmar" também nas faixas c
 -- e eliminatorio. Num banco com a 006 e sem a 007, só a linha 23 dá false ("22 de 23"): é o aviso de que falta rodar
 -- a 007. E a linha 17 passa a mostrar, no encontrado, os valores novos que achou em cada lista, e não os nomes das
@@ -454,21 +460,23 @@ conferencias(n, conferencia, esperado, encontrado, ok) as (
                       where c.conrelid = pg_catalog.to_regclass('public.recusas') and c.conname = 'recusas_porta_lista'
                         and pg_catalog.pg_get_constraintdef(c.oid) like '%''medicao''%')
 
-  -- 23. Migração 007 · quem entra na planilha (pedido 26; #132): a função da planilha v6 escolhe o primeiro fim de
-  --     quiz com qualificado verdadeiro (sem o campo, as faixas a e b) e manda o "respostas a confirmar" também nas
-  --     faixas c e eliminatorio. Quem pode executar fica nas linhas 6 e 8.
+  -- 23. Migração 007 v2 · quem entra na planilha (pedido 27; #134): a função da planilha v6 escolhe o primeiro fim de
+  --     quiz de cada pessoa, de qualquer faixa, desde 03/12/2026 às 12h40 UTC (antes, as faixas a e b), e manda o
+  --     "respostas a confirmar" também nas faixas c e eliminatorio. Quem pode executar fica nas linhas 6 e 8.
   union all
   select 23, 'quem entra na planilha (migração 007)',
-         'leads_para_planilha v6: pelo qualificado, com o respostas a confirmar nas faixas b, c e eliminatorio',
+         'leads_para_planilha v6: todos desde 03/12/2026 12h40 UTC, com o respostas a confirmar nas faixas b, c e eliminatorio',
          coalesce((select 'leads_para_planilha '
-                            || case when p.prosrc like '%ev.qualificado is true%' then 'pelo qualificado' else 'pelas faixas a e b (v5 ou antes)' end
+                            || case when p.prosrc like '%2026-12-03 12:40:00+00%' then 'com todos os leads desde 03/12/2026 12h40 UTC'
+                                    when p.prosrc like '%ev.qualificado is true%' then 'pelo qualificado (007 v1)'
+                                    else 'pelas faixas a e b (v5 ou antes)' end
                             || ', respostas a confirmar '
                             || case when p.prosrc like '%''b'', ''c'', ''eliminatorio''%' then 'nas faixas b, c e eliminatorio' else 'só na faixa b' end
                      from pg_catalog.pg_proc p
                     where p.pronamespace = 'public'::regnamespace and p.proname = 'leads_para_planilha'), 'não existe'),
          exists (select 1 from pg_catalog.pg_proc p
                   where p.pronamespace = 'public'::regnamespace and p.proname = 'leads_para_planilha'
-                    and p.prosrc like '%ev.qualificado is true%'
+                    and p.prosrc like '%2026-12-03 12:40:00+00%'
                     and p.prosrc like '%''b'', ''c'', ''eliminatorio''%')
 )
 

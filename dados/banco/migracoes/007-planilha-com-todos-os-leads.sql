@@ -1,31 +1,32 @@
--- Migração 007 · quem entra na planilha do SDR: o qualificado do fim do quiz (Postgres, no Supabase)
--- id: banco-migracao-007 · versao 1 · rascunho · otavio: pendente
--- depende_de: banco-migracao-003 v1, banco-migracao-006 v1, decisoes v17 (#132), lead-score v4, quiz-01-pagina v18
+-- Migração 007 · todos os leads na planilha do SDR, desde 03/12/2026, 12h40 UTC (Postgres, no Supabase)
+-- id: banco-migracao-007 · versao 2 · rascunho · otavio: pendente
+-- depende_de: banco-migracao-003 v1, banco-migracao-006 v1, decisoes v18 (#132, #134), lead-score v4
 -- desatualizado: true (banco-migracao-003 e banco-migracao-006 continuam marcadas; regra 11.1)
 --
--- RASCUNHO. Sem dado pessoal. Ver dados/banco/README.md, "Versão 9".
+-- RASCUNHO. Sem dado pessoal. Ver dados/banco/README.md, "Versão 10".
 --
--- PARA QUE SERVE: a decisão do Otávio de 04/12/2026 (base/decisoes.md, #132; prompts/26-criterio-de-lead-qualificado.md):
--- lead qualificado é quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor; o lead score sai do
--- critério. A página do quiz já manda, em cada fim de quiz, o campo qualificado (desde a v10, #121), pela regra do fim
--- (CRITERIO_DO_FIM). A planilha do SDR, porém, não lia esse campo: leads_para_planilha escolhia as faixas a e b. Esta
--- migração troca só isso, numa versão nova da função (v6):
---   · entra na planilha o primeiro fim de quiz de cada pessoa com qualificado verdadeiro;
---   · os fins de quiz sem o campo (de antes de 18/11/2026, quando ele não existia) continuam entrando pelas faixas a e
---     b, como até a v5. Nenhum lead antigo é recalculado: com a página v10 a v17 (o corte mais restritivo, 14.2),
---     qualificado verdadeiro e faixa a ou b são a mesma coisa, então quem já entrou continua o mesmo, e quem ficou
---     fora continua fora;
+-- PARA QUE SERVE: a decisão do Otávio de 05/12/2026 (base/decisoes.md, #134; prompts/27-todos-os-leads-na-planilha.md):
+-- todo lead que terminar o quiz entra na planilha do SDR, qualificado ou não, de qualquer origem. A função
+-- leads_para_planilha escolhia só as faixas a e b; esta migração faz uma versão nova dela (v6):
+--   · desde o corte, 03/12/2026 às 12h40 UTC (09h40 em Brasília), entra o primeiro fim de quiz de cada pessoa, de
+--     qualquer faixa, qualificado ou não, com ou sem utm;
+--   · antes do corte, só as faixas a e b, como até a v5. Assim, nenhum lead anterior ao corte que ficou fora entra
+--     agora, mesmo que o cursor da planilha seja zerado (pedido 27, item 2);
+--   · o qualificado e a faixa de cada lead continuam nas colunas de sempre (lead_score_faixa e qualificado), para a
+--     planilha mostrar e o SDR ordenar;
 --   · o "respostas a confirmar" (valor da venda, vendedores, leads por mês e CRM) vai também para as faixas c e
 --     eliminatorio, além da b (pedido 26, pergunta 3): o SDR confirma por telefone antes de marcar.
--- As colunas, a ordem, o cursor, a margem de 1 minuto, o teto de 200 e o aceite de WhatsApp continuam iguais.
+-- As colunas, a ordem, o cursor, a margem de 1 minuto, o teto de 200 e o aceite de WhatsApp continuam iguais. Quem
+-- não aceitou o WhatsApp no quiz continua fora da planilha (o SDR não pode chamar sem o aceite; seguranca.md).
+-- A versão 1 desta migração (pedido 26, 04/12/2026: entrava só o qualificado) nunca rodou no banco; esta a substitui.
 -- O que NÃO muda: nenhuma linha que já existe; nenhuma outra função, tabela ou permissão (esta migração não revoga
 -- nada em massa: só refaz as permissões da própria função, iguais às de antes); o envio ao Triad CRM (005), que já
 -- leva o qualificado de cada fim de quiz; a medição das etapas (006).
 --
--- QUANDO RODAR: depois da 006, e ANTES de publicar a página do quiz v18 (roteiro
--- entregas/prototipo-funil-01/APLICAR-26.md). Com a página de hoje (v17), nada muda na planilha: qualificado
--- verdadeiro e faixa a ou b dão os mesmos leads. Junto com ela, antes da página, o Codigo.gs v6 da planilha.
--- Depois desta, rodar dados/banco/conferir.sql (v7): todas as linhas true ("23 de 23").
+-- QUANDO RODAR: depois da 006, como primeiro passo do roteiro entregas/prototipo-funil-01/APLICAR-27.md, e logo
+-- depois colar o Codigo.gs novo na planilha. Entre os dois passos, o Codigo.gs de antes pula quem não é faixa a ou b;
+-- a recuperação do roteiro (o cursor volta a 03/12, 12h40 UTC) traz esses leads de volta, sem duplicar.
+-- Depois desta, rodar dados/banco/conferir.sql (v8): todas as linhas true ("23 de 23").
 -- NÃO rode a 001, a 002 nem a 003 de novo depois desta: elas recriam a função da planilha numa versão antiga. Se
 -- uma delas rodar, rode esta de novo logo depois.
 --
@@ -55,9 +56,9 @@ $$;
 
 -- ··························································································
 -- 1. Leads para a planilha do SDR · porta privada do garçom (#100), versão 6
--- Igual à versão 5, da migração 003, com duas mudanças: quem entra (o qualificado do fim do quiz; sem o campo, as
--- faixas a e b) e o "respostas a confirmar" também nas faixas c e eliminatorio. As colunas não mudam, por isso a
--- função é refeita no lugar (create or replace), sem tirar.
+-- Igual à versão 5, da migração 003, com duas mudanças: quem entra (desde 03/12/2026, 12h40 UTC, todo fim de quiz;
+-- antes, as faixas a e b) e o "respostas a confirmar" também nas faixas c e eliminatorio. As colunas não mudam, por
+-- isso a função é refeita no lugar (create or replace), sem tirar.
 -- ··························································································
 create or replace function public.leads_para_planilha(
   apos_gravado_em  timestamptz default null,
@@ -112,8 +113,9 @@ begin
 
   return query
   with entrada as (
-    -- v6 (#132): o primeiro fim de quiz de cada pessoa que o quiz marcou como qualificado. Os fins de quiz sem
-    -- o campo (de antes de 18/11/2026) entram pelas faixas a e b, como até a v5: nenhum lead antigo é recalculado
+    -- v6 (#134; pedido 27): o primeiro fim de quiz de cada pessoa. Desde o corte (03/12/2026, 12h40 UTC), qualquer
+    -- fim de quiz, qualificado ou não, de qualquer faixa e origem. Antes do corte, só as faixas a e b, como até a v5:
+    -- nenhum lead de antes do corte que ficou fora entra agora, nem com o cursor zerado
     select distinct on (ev.id_pessoa)
            ev.id_pessoa, ev.gravado_em,
            ev.lead_score_faixa, ev.lead_score_nota, ev.respostas,
@@ -121,8 +123,8 @@ begin
            ev.fbclid, ev.fbp, ev.fbc, ev.id_lead, ev.id_qualificado, ev.qualificado
       from public.eventos ev
      where ev.tipo = 'fim_quiz'
-       and (ev.qualificado is true
-            or (ev.qualificado is null and ev.lead_score_faixa in ('a', 'b')))
+       and (ev.gravado_em >= timestamptz '2026-12-03 12:40:00+00'
+            or ev.lead_score_faixa in ('a', 'b'))
      order by ev.id_pessoa, ev.gravado_em, ev.id_evento
   )
   select
@@ -135,9 +137,9 @@ begin
     pe.consentimento_email,
     en.lead_score_faixa,
     en.lead_score_nota,
-    -- na faixa b e, desde a v6 (#132; pedido 26, pergunta 3), também na c e no eliminatorio (o que só o valor
-    -- médio barrava), que o SDR confirma por telefone antes de marcar; só o que tem pergunta no quiz: valor da
-    -- venda, vendedores (time) e o histórico, leads por mês e CRM (15.4)
+    -- na faixa b e, desde a v6 (pedido 26, pergunta 3; #134), também na c e no eliminatorio, que o SDR confirma
+    -- por telefone antes de marcar; só o que tem pergunta no quiz: valor da venda, vendedores (time) e o
+    -- histórico, leads por mês e CRM (15.4)
     case when en.lead_score_faixa in ('b', 'c', 'eliminatorio') then
       pg_catalog.jsonb_strip_nulls(pg_catalog.jsonb_build_object(
         'valor-medio',   en.respostas -> 'valor-medio',
@@ -185,7 +187,7 @@ begin
 end;
 $$;
 comment on function public.leads_para_planilha(timestamptz, uuid, integer) is
-  'Porta privada do garçom (#100), v6 (migração 007; #132). Até 200 leads para a planilha do SDR, depois do cursor: o primeiro fim de quiz de cada pessoa que o quiz marcou como qualificado (sem o campo, de antes de 18/11/2026, as faixas a e b), com o que o SDR confirma nas faixas b, c e eliminatorio, o clique no fim do quiz, as respostas completas do quiz e, no fim, a origem e os ids do lead (#121). Só o papel service_role executa.';
+  'Porta privada do garçom (#100), v6 (migração 007 v2; #134). Até 200 leads para a planilha do SDR, depois do cursor: o primeiro fim de quiz de cada pessoa, de qualquer faixa, qualificado ou não, desde 03/12/2026 às 12h40 UTC (antes disso, só as faixas a e b), com o que o SDR confirma nas faixas b, c e eliminatorio, o clique no fim do quiz, as respostas completas do quiz e, no fim, a origem e os ids do lead (#121). Só o papel service_role executa.';
 
 
 -- ··························································································
