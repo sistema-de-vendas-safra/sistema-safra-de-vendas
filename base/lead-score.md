@@ -1,6 +1,6 @@
 ---
 id: lead-score
-versao: 5
+versao: 6
 status: pendente-aprovacao
 aprovado_por:
   otavio: 2026-12-05
@@ -8,13 +8,13 @@ aprovado_por:
   euclides: pendente
 depende_de:
   - id: ficha-de-fatos
-    versao: 10
+    versao: 11
   - id: persona
     versao: 4
   - id: decisoes
-    versao: 18
+    versao: 19
   - id: lacunas
-    versao: 10
+    versao: 11
 desatualizado: true
 ---
 
@@ -24,7 +24,7 @@ A proposta de critério de qualificação do Safra (#98), escrita pelo Otávio e
 
 **Desde a #132 (04/12/2026), o lead score não é mais o critério de qualificação.** Decisão do Otávio: "Lead qualificado passa a ser quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor. O lead score sai do critério: as faixas c e eliminatório deixam de barrar." O critério mora em ficha-de-fatos#criterio-de-qualificacao. O lead score continua calculado e gravado em todo fim de quiz, e a nota ordena a fila do SDR (abaixo, "Faixas"). Vale da publicação da página do quiz v18 em diante; leads antigos não são recalculados.
 
-**Status.** Pendente de aprovação do Júnior e do Euclides, como a #132. Enquanto estiver pendente, serve só de base para rascunho, avisando que pode mudar (nucleo/regras/versionamento.md).
+**Status.** Pendente de aprovação do Júnior e do Euclides, pela #98 (a proposta do lead score, de 08/11/2026). As #132 e #134, que mudam o papel da nota, são decisões do Otávio, decididas, e não ficam pendentes do Júnior nem do Euclides (correção do Otávio, 05/12/2026; até a v5 deste documento, este parágrafo dizia "como a #132"). Enquanto estiver pendente, serve só de base para rascunho, avisando que pode mudar (nucleo/regras/versionamento.md).
 
 **Como ler.** Fatos pelo id do campo em `ficha-de-fatos`; decisões por #n; pendências pelo id de `lacunas`. As faixas de faturamento, de valor da venda e de leads abaixo são respostas do quiz, não fatos da oferta. O comprador que o quiz procura está em `persona`.
 
@@ -32,7 +32,7 @@ A proposta de critério de qualificação do Safra (#98), escrita pelo Otávio e
 
 ## Para que serve
 
-Ordenar a fila do SDR e proteger a agenda do Júnior. Cada lead que termina o quiz ganha uma nota de 0 a 100 e uma faixa. Desde a #132, quem entra na fila é decidido pelo critério de qualificação (ficha-de-fatos#criterio-de-qualificacao), e não por esta nota. Desde a #134 (05/12/2026), todo lead que termina o quiz entra na planilha do SDR, qualificado ou não, com a faixa e o "qualificado" em colunas próprias, para o SDR ordenar.
+Ordenar a fila do SDR e proteger a agenda do Júnior. Cada lead que termina o quiz ganha uma nota de 0 a 100 e uma faixa. Desde a #132, quem entra na fila é decidido pelo critério de qualificação (ficha-de-fatos#criterio-de-qualificacao), e não por esta nota. Desde a #134 (05/12/2026), todo lead que termina o quiz entra na planilha do SDR, qualificado ou não, com a faixa e o "qualificado" em colunas próprias (a faixa, na lead_score_faixa de sempre; o qualificado, numa coluna nova no fim), para o SDR ordenar.
 
 ## Eliminatórios
 
@@ -69,7 +69,7 @@ O custo mensal da implementação não é escrito aqui em reais: sai do preço d
 
 Na fila do SDR, o caminho de cada faixa vale para quem é qualificado (ficha-de-fatos#criterio-de-qualificacao). A nota ordena: primeiro a A, depois a B, depois a C e o eliminatório só pelo valor médio.
 
-**Desde a #134 (05/12/2026):** todo lead que termina o quiz entra na planilha do SDR, qualificado ou não, com as colunas "qualificado" (sim ou não) e a faixa, e o aviso no WhatsApp diz "Qualificado: sim" ou "Qualificado: não" na primeira linha. O que o SDR faz com quem não é qualificado não está decidido; até a decisão, vale o caminho mais restritivo: não marca com o Júnior e, se falar com ele, usa a fala de funis/funil-01/roteiros-sdr.md, "Quem caiu nos eliminatórios" (pergunta do pedido 27).
+**Desde a #134 (05/12/2026):** todo lead que termina o quiz entra na planilha do SDR, qualificado ou não, com a coluna "qualificado" (sim ou não) ao lado da faixa que a fila já tinha, e o aviso no WhatsApp diz "Qualificado: sim" ou "Qualificado: não" na primeira linha. O que o SDR faz com quem não é qualificado não está decidido; até a decisão, vale o caminho mais restritivo: não marca com o Júnior e, se falar com ele, usa a fala de funis/funil-01/roteiros-sdr.md, "Quem caiu nos eliminatórios" (pergunta do pedido 27).
 
 | Faixa | Nota | O que o SDR faz |
 |---|---|---|

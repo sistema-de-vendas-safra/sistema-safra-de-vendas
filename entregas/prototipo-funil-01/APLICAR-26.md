@@ -36,7 +36,7 @@ Três peças sobem, **nesta ordem**: **o banco** (migração 007) e **a planilha
 
 ## O que já foi feito (o Claude, 04/12/2026)
 
-- **As decisões:** #132 (o critério novo, do Otávio, pendente do Júnior e do Euclides) e #133 (o Web Analytics da Cloudflare fica ligado; a política não muda). A base subiu: decisoes v17, ficha-de-fatos v10 (criterio-de-qualificacao), lacunas v10 (conflito-16 resolvido pelo lado 1; conflito-01 e lacuna-12 resolvidos em parte), lead-score v4.
+- **As decisões:** #132 (o critério novo, do Otávio; decidida, correção do Otávio de 05/12/2026: não fica pendente do Júnior nem do Euclides) e #133 (o Web Analytics da Cloudflare fica ligado; a política não muda). A base subiu: decisoes v17, ficha-de-fatos v10 (criterio-de-qualificacao), lacunas v10 (conflito-16 resolvido pelo lado 1; conflito-01 e lacuna-12 resolvidos em parte), lead-score v4.
 - **O código**, no branch claude/jolly-bell-mgxgt8: a migração 007 e o conferir.sql v7; o Codigo.gs v6; a página do quiz v18 (`CRITERIO_DO_FIM = 'junior'` e a nota do "Tenho interesse" fixa na frase de antes).
 - **Os testes:** migração 230 de 230; planilha 71 de 71; garçom 569 de 569 (não mudou); quiz 960 de 960; e o ensaio de ponta a ponta v19, com os dois leads de teste do pedido (números na resposta do pedido 26 e no log.md).
 - **O que está no ar** hoje: a **d7e6f3af-99db-4f00-b7fa-1e89e39d96e0** (APLICAR-25, 04/12/2026, 20h12), com o quiz v17. **É a versão de volta** deste roteiro.
