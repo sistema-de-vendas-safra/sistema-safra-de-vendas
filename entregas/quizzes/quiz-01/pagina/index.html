@@ -3,7 +3,7 @@
 <!--
 ---
 id: quiz-01-pagina
-versao: 18
+versao: 19
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -15,19 +15,19 @@ depende_de:
   - id: quiz-01-briefing
     versao: 5
   - id: lead-score
-    versao: 4
+    versao: 7
   - id: ficha-de-fatos
-    versao: 10
+    versao: 11
   - id: planta-do-banco
     versao: 6
   - id: funil-01
     versao: 5
   - id: lacunas
-    versao: 10
+    versao: 11
   - id: garcom
     versao: 8
   - id: decisoes
-    versao: 17
+    versao: 19
   - id: landing-page-02
     versao: 8
   - id: politica-de-privacidade
@@ -47,6 +47,7 @@ Respostas do Otavio ao pedido 24 (v15; #126 a #131, 25/11/2026). O painel "Telas
 A partir da v16 (pedido do Junior, 03/12/2026), todo relatório termina com o convite para chamar a equipe no WhatsApp. O link abre em outra aba, com mensagem fixa. Depois da conversa gratuita, só aparece o WhatsApp. Aceite, cálculo e versao_entrega continuam iguais.
 Etapas do quiz (v17; pedido 25 e o adendo do Google Analytics, 04/12/2026): para saber em que tela as pessoas param, medido no nosso banco, com ou sem o aceite dos cookies. A página manda ao garcom v8 (POST /api/medicao) cada etapa vista pela primeira vez na sessão (19 etapas, de nome a relatorio, com a ordem, os segundos desde a abertura e as cinco utm do inicio_quiz), cada campo que barra uma tentativa de envio no contato (o campo e o motivo, nunca o valor) e a primeira escolha no aviso de cookies. No mesmo momento, a etapa e a barreira vão ao dataLayer (quiz_etapa e quiz_barreira), sem sessão, resposta nem dado da pessoa; o Tag Manager decide o que sai. Antes de publicar (resposta do Otávio, 04/12/2026: nenhuma resposta ao Google, nem indireta), numeros e chute vão ao dataLayer como uma etapa só, valores (ordem 11), e a conversa (17) não vai; no banco, nada muda. Com o cookie svs_equipe=1, os avisos ao banco levam equipe: true. Dispara e esquece (fetch com keepalive, falha silenciosa); nada fica guardado no navegador. Fluxo, perguntas, pontuação, relatório, aceite, os eventos de antes e os avisos de antes ao dataLayer continuam iguais; versao_entrega continua 2.
 Critério do fim (v18; pedido 26, decisão do Otávio #132, 04/12/2026): qualificado é quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor (CRITERIO_DO_FIM = 'junior'); o lead score continua calculado e no pacote, só não decide. Passam a ser qualificados também a faixa c e o eliminatório só pelo valor médio. Seguem sozinhos o qualificado e o id_qualificado do pacote, o quiz_qualificado do dataLayer e a tela do fim (a conversa gratuita). A nota do "Tenho interesse" fica fixa na frase de antes (pergunta 2). Perguntas, pontuação, relatório, textos das telas, aceite e versao_entrega continuam iguais.
+A conversa para todo mundo (v19; pedido 27, decisão do Otávio #134, 05/12/2026): depois do "montando", todos vão para a conversa gratuita, também quem tem o funil saudável e quem não se qualificou. O qualificado vê o texto de hoje. Quem não se qualificou vê a pergunta "Quer conversar com o meu time sobre o seu diagnóstico? É gratuito, e a gente olha com você por onde começar com o que você já tem." e, depois do "Sim", "Fechou, [nome]. Alguém do meu time chama você no WhatsApp." (resposta do Otávio, opção b); o "Agora não" e o clique (quero-conversa ou agora-nao) são os de hoje. "Ver meu diagnóstico" abre o relatório certo (qualificado ou não, etapa fraca ou funil saudável), que termina só com o convite do WhatsApp, como depois da conversa desde a v16. A conversa volta ao dataLayer como quiz_etapa, etapa_id conversa, ordem 17. Perguntas, pontuação, cálculo, aceite, pacote e versao_entrega continuam iguais.
 -->
 <title>Análise Estratégica do Sistema de Vendas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -881,8 +882,11 @@ const FALAS = {
   causa2:{q:'Quantas vezes vocês tentam falar com o lead antes de desistir?', a:'Conte ligações e mensagens.'},
   causa3:{q:'No fim do dia, sobra lead sem contato?'},
   contato:{q:'Para onde eu mando o diagnóstico completo?', a:'Ele aparece nesta tela logo depois, e uma cópia vai para o seu e-mail e WhatsApp.'},
-  conversa:{q:'Quer uma conversa gratuita comigo? Eu te apresento um plano de ação de 90 dias para aumentar a eficácia do sistema de vendas da sua empresa.'}
+  // v19 (#134): a pergunta depende do critério do fim; o qualificado vê a de sempre (resposta do Otávio, opção b, 05/12/2026)
+  conversa:{get q(){ return qualificadoFim() ? CONVERSA_QUALIFICADO : CONVERSA_NAO_QUALIFICADO; }}
 };
+const CONVERSA_QUALIFICADO = 'Quer uma conversa gratuita comigo? Eu te apresento um plano de ação de 90 dias para aumentar a eficácia do sistema de vendas da sua empresa.';
+const CONVERSA_NAO_QUALIFICADO = 'Quer conversar com o meu time sobre o seu diagnóstico? É gratuito, e a gente olha com você por onde começar com o que você já tem.';
 // Passos da conversa sem pergunta: só falas do Junior
 const SEM_PERGUNTA = ['montando'];
 const pergunta = id => { const p = PERFIL.find(x => x.id === id); return p ? {q:p.q, a:p.ajuda} : FALAS[id]; };
@@ -1148,7 +1152,9 @@ function depois(id){
     case 'causa2': return [v.indexOf('6 ou mais') === 0 ? 'Persistência com roteiro é o que separa lead perdido de conversa marcada.' : 'Sem um número fixo de tentativas, cada vendedor desiste num ponto diferente, e lead com perfil fica pelo caminho.'];
     case 'causa3': return [v === 'Não' ? 'Bom sinal: o time dá conta de todos os leads que chegam.' : 'Sobra de lead no fim do dia é sinal de que entra mais lead do que o time consegue atender.', '<strong>Causas</strong> ✓ 3 de 3.'];
     case 'montando': return ['<strong>Diagnóstico</strong> ✓ pronto.'];
-    case 'conversa': return [v === 'Sim, eu quero' ? 'Fechou, ' + esc(nm()) + '. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar.' : 'Tudo bem, ' + esc(nm()) + '. O seu diagnóstico está pronto.'];
+    case 'conversa': return [v !== 'Sim, eu quero' ? 'Tudo bem, ' + esc(nm()) + '. O seu diagnóstico está pronto.'
+      : qualificadoFim() ? 'Fechou, ' + esc(nm()) + '. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar.'
+      : 'Fechou, ' + esc(nm()) + '. Alguém do meu time chama você no WhatsApp.'];   // v19 (#134): sem prazo, para quem não se qualificou
   }
   return [];
 }
@@ -1916,7 +1922,7 @@ $('#avisoEnvio').addEventListener('click', e => {
    sem dado de pessoa: a etapa vista (uma vez por etapa por sessão: voltar uma tela não manda de novo), cada campo que barra uma
    tentativa de envio no contato (o campo e o motivo, nunca o valor) e a primeira escolha no aviso de cookies. A etapa e a
    barreira vão também ao dataLayer, no mesmo momento (quiz_etapa e quiz_barreira; adendo do Google Analytics ao pedido 25), sem
-   sessão, resposta nem dado da pessoa, nem indireta (ETAPA_NO_DATALAYER: numeros e chute viram valores; a conversa não vai), com ou sem aceite: quem decide o que sai é o Tag Manager, que só carrega depois do
+   sessão, resposta nem dado da pessoa, nem indireta (ETAPA_NO_DATALAYER: numeros e chute viram valores; a conversa, que até a v18 não ia, vai desde a v19, porque aparece para todo mundo), com ou sem aceite: quem decide o que sai é o Tag Manager, que só carrega depois do
    "Aceitar". A página não espera a resposta, não avisa e não tenta de novo (fetch com keepalive; falha silenciosa), e tudo fica
    dentro de try/catch: nada disto trava nem atrasa a tela. Aparelho da equipe (o cookie svs_equipe=1, que o Tag Manager grava):
    os avisos ao banco levam equipe: true, e a leitura do funil deixa a sessão de fora. Nada fica guardado no navegador: a marca
@@ -1934,9 +1940,10 @@ const ETAPAS_DA_MEDICAO = {
   'relatorio-saudavel':['relatorio', 18], 'relatorio-saudavel-nao':['relatorio', 18]
 };
 // O que vai ao dataLayer como etapa_id (resposta do Otávio ao pedido 25, 04/12/2026: nenhuma resposta ao Google, nem indireta):
-// numeros e chute dizem a resposta do "lembra" e viram uma só, valores, com a mesma ordem 11; a conversa (17) só aparece para quem
-// se qualifica com alguma etapa do funil abaixo da meta, e por isso não vai. No banco, nada muda: as duas separadas, e a conversa.
-const ETAPA_NO_DATALAYER = { numeros:'valores', chute:'valores', conversa:'' };
+// numeros e chute dizem a resposta do "lembra" e viram uma só, valores, com a mesma ordem 11. A conversa (17) não ia até a v18,
+// porque só aparecia para quem se qualificava com alguma etapa abaixo da meta; desde a v19 (#134), aparece para todo mundo e vai.
+// No banco, nada muda: as duas separadas, e a conversa.
+const ETAPA_NO_DATALAYER = { numeros:'valores', chute:'valores' };
 const SEGUNDOS_MAXIMOS = 7 * 24 * 3600;   // o teto do garçom e do banco: uma semana de aba aberta
 const BARREIRAS_MAXIMAS = 30;             // o teto do banco por sessão: daí em diante, nada vai ao banco
 const etapasMedidas = new Set(), etapasAvisadas = new Set();
@@ -2058,19 +2065,21 @@ function mostrar(id, o){
 function proximaDe(id){
   if (id === 'lembra') return val('lembra') === 'Não' ? 'chute' : 'numeros';
   if (id === 'numeros' || id === 'chute') return 'causa';
-  if (id === 'montando') {
-    // funil saudável: relatório de crescimento. Quem não se qualifica: relatório com "Tenho interesse" (regra 5).
-    // Qualificado com etapa abaixo da meta: a conversa gratuita com o Junior, na conversa; o relatório abre pelo botão dela
-    const f = funilPainel(), saud = !!f && !f.exemplo && !f.metas && f.taxas.every((v, i) => v !== null && v >= METAS[i]);
-    if (saud) return 'relatorio-saudavel' + (qualificadoFim() ? '' : '-nao');
-    return qualificadoFim() ? 'conversa' : 'relatorio-nao';
-  }
+  // v19 (#134): todos vão para a conversa gratuita; o relatório abre pelo botão dela (relatorioDoFim). Até a v18, só o
+  // qualificado com etapa abaixo da meta ia para a conversa; o funil saudável e quem não se qualificava iam direto ao relatório
+  if (id === 'montando') return 'conversa';
   // Respondida, a conversa gratuita fica na mesma tela: entram a resposta do Junior e o botão "Ver meu diagnóstico"
   if (id === 'conversa') return 'conversa';
   const i = TELAS.findIndex(x => x.id === id);
   return TELAS[Math.min(i + 1, TELAS.length - 1)].id;
 }
 const avancar = () => mostrar(proximaDe(atual), {fluxo:true});
+// O relatório que o "Ver meu diagnóstico" abre (v19): funil saudável, relatório de crescimento; qualificado ou não, pelo critério
+// do fim. Pelo fluxo, o relatório se monta com os números da pessoa; a escolha da tela só diz o que é e como é medido.
+function relatorioDoFim(){
+  const f = funilPainel(), saud = !!f && !f.exemplo && !f.metas && f.taxas.every((v, i) => v !== null && v >= METAS[i]);
+  return (saud ? 'relatorio-saudavel' : 'relatorio') + (qualificadoFim() ? '' : '-nao');
+}
 
 /* ··· Conversa: "digitando…" e entrada das falas (T4, T5) ··· */
 function marcarUltimo(){
@@ -2256,7 +2265,7 @@ palco.addEventListener('click', e => {
       avancar(); break;
     }
     case 'ver-relatorio': mostrar(proximaDe('montando')); break;
-    case 'ver-diagnostico': mostrar('relatorio', {fluxo:true, aposConversa:true}); break;
+    case 'ver-diagnostico': mostrar(relatorioDoFim(), {fluxo:true, aposConversa:true}); break;
     case 'tentar': mostrar('montando', {fluxo:true}); break;
     case 'corrigir-email':
       R.contato.email = R.contato.email.split('@')[0] + '@' + b.dataset.dominio; $('#email').value = R.contato.email; validarContato(); break;

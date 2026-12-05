@@ -1,4 +1,4 @@
-// Teste do quiz-01 (entregas/quizzes/quiz-01/pagina/index.html, v18), sem rede de verdade.
+// Teste do quiz-01 (entregas/quizzes/quiz-01/pagina/index.html, v19), sem rede de verdade.
 // Uso: node nucleo/ferramentas/prints/testar-quiz-01.js
 // A página é servida por um servidorzinho em 127.0.0.1, só durante o teste, em /analise/ (como no site
 // do protótipo, desde a decisão #120; antes, em /quiz/), com as fontes em /analise/fontes/ tiradas de nucleo/ferramentas/fontes/ (como faz o montador).
@@ -6,21 +6,24 @@
 // nada sai para o garçom nem para o Supabase. Cada pacote recebido passa pelas mesmas conferências do
 // garçom v4 (conferirPacote e conferirEvento, importadas de entregas/garcom/garcom.mjs).
 // 1. Exemplo de base/lead-score.md, caixa marcada (o padrão): início do quiz ao abrir, total 96, faixa a.
-// 2. Eliminatório com a sessão vinda da landing: faixa e nota, e o clique em "Tenho interesse" depois do fim gravado.
+// 2. Eliminatório com a sessão vinda da landing: faixa e nota; (v19; #134) a conversa com o texto de quem não se qualificou, o clique
+//    quero-conversa depois do fim gravado e o relatório do não qualificado só com o convite de WhatsApp; "Tenho interesse" e
+//    "Agora não" do relatório continuam no painel "Telas" (revisão).
 // 3. Corte do Júnior (v18; #132, pedido 26): faixa c, que passa no corte do Júnior, é qualificada e vai para a conversa gratuita
 //    (até a v17, pelo corte mais restritivo da 14.2, ia para o relatório de não qualificado); a nota e a faixa do lead score
 //    continuam no pacote; com /api/evento fora do ar, a pessoa segue sem aviso (10.10). E (v18) o eliminatório só pelo valor
 //    médio (venda abaixo de R$ 5 mil, com faturamento e vendedor) também qualifica.
-// 4. Caixa desmarcada (13.4): o diagnóstico aparece e nada é enviado, nem o fim do quiz nem o clique.
+// 4. Caixa desmarcada (13.4): a conversa e o diagnóstico aparecem e nada é enviado, nem o fim do quiz nem o clique.
 // 5. Envio que falha: aviso visível, diagnóstico na tela, "Tentar de novo" reenvia o mesmo pacote;
 //    no eliminatório, o clique feito durante a falha só sai depois de o reenvio gravar (32.2).
 // 6. Aberta direto do arquivo (file://): percorre tudo e nada é enviado.
 // 7. (v12) Vendas zero, com o nome da empresa: a conta aguenta e o topo mostra a empresa.
 // 8. (v12) Quem não lembra dos números: o relatório e a conversa com o aviso de exemplo.
-// 9. (v12) Funil saudável, qualificado e não qualificado: a tabela de crescimento com os números da pessoa.
+// 9. (v12) Funil saudável, qualificado e não qualificado: a tabela de crescimento com os números da pessoa; (v19) os dois passam
+//    pela conversa, cada um com o seu texto.
 // 10. (v12) Números fora de ordem: o aviso, o botão aceso e o relatório sem conta quebrada.
-// Conversa gratuita (quiz-01-pagina v8; pedido do Otávio, 15/11/2026): o qualificado com etapa abaixo da meta vai, depois do
-// contato, à tela "conversa" (no lugar da oferta do plano de 90 dias): as falas e as opções com o texto aprovado; "Sim, eu quero"
+// Conversa gratuita (quiz-01-pagina v8; pedido do Otávio, 15/11/2026; v19, pedido 27, decisão #134: para todo mundo, desde 05/12/2026):
+// depois do contato, todos vão à tela "conversa" (no lugar da oferta do plano de 90 dias): as falas e as opções com o texto aprovado; "Sim, eu quero"
 // (exemplo) e "Agora não" (falha) dão cada um a sua resposta e mandam os cliques quero-conversa e agora-nao; o botão
 // "Ver meu diagnóstico" abre o relatório do qualificado com o convite do WhatsApp (v16). Nenhum
 // texto da oferta antiga sobra, nem no arquivo da página.
@@ -79,8 +82,8 @@
 // voltar uma tela não repete a etapa; no toque, uma barreira por toque; a escolha no aviso de cookies, uma vez por sessão; o cookie
 // svs_equipe=1 põe equipe: true só no que vai ao banco; com o /api/medicao pendurado, fora do ar ou com 503, a rodada segue igual;
 // aberta do arquivo, nada vai ao banco e o dataLayer recebe do mesmo jeito; o #relatorio e o painel "Telas" não contam como etapa.
-// Antes de publicar (resposta do Otávio, 04/12/2026): no dataLayer, numeros e chute viram valores (ordem 11) e a conversa não vai;
-// no banco, nada muda (E1 e E9).
+// Antes de publicar (resposta do Otávio, 04/12/2026): no dataLayer, numeros e chute viram valores (ordem 11); no banco, nada muda
+// (E1 e E9). A conversa, que até a v18 não ia ao dataLayer, vai desde a v19 como etapa 17 (pedido 27: aparece para todo mundo).
 // A conferência "nenhum texto da oferta antiga" procura o nome WHATS inteiro (a constante da oferta antiga), e não mais qualquer
 // texto que comece com WHATS: a v16 trouxe WHATSAPP_DIAGNOSTICO, o convite novo, e a conferência falhava por isso desde a v16.
 const { chromium } = require('playwright-core');
@@ -112,6 +115,11 @@ const CONVERSA = {
   sim: 'Fechou, Joana. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar.',
   nao: 'Tudo bem, Joana. O seu diagnóstico está pronto.',
   botao: 'Ver meu diagnóstico'
+};
+// v19 (pedido 27, #134; resposta do Otávio, opção b): quem não se qualificou vê a proposta dele, com a resposta do "Sim" sem prazo
+const CONVERSA_NAO = {
+  pergunta: 'Quer conversar com o meu time sobre o seu diagnóstico? É gratuito, e a gente olha com você por onde começar com o que você já tem.',
+  sim: 'Fechou, Joana. Alguém do meu time chama você no WhatsApp.'
 };
 // Textos da oferta antiga do plano de 90 dias (até a v7), que não podem sobrar
 const OFERTA_ANTIGA = ['Quer receber o seu plano de ação de 90 dias?', 'Quero ver como é', 'recado rápido', 'placeholder · vídeo', 'Envie o meu plano de ação.'];
@@ -428,17 +436,18 @@ async function conferirRelatorioMetas(page, cx, r, rotulo) {
   conferir(!QUEBRADO.test(rl.texto), rotulo + ': o relatório sem NaN, Infinity, undefined nem número negativo');
   return Object.assign(rl, { etapaPes: extra.pes, selos: extra.selos, cta: extra.cta, hash: extra.hash });
 }
-// Depois do "Ver meu diagnóstico" do contato: com a conversa gratuita, lê o painel e responde "Agora não" para abrir o relatório
+// Depois do "Enviar" do contato (v19; #134): todos passam pela conversa gratuita. Lê o painel e a pergunta, responde "Agora não"
+// e abre pelo botão dela o relatório de cada um (relatorio, relatorio-nao, relatorio-saudavel ou relatorio-saudavel-nao).
+// Até a v18, só o qualificado com etapa abaixo da meta passava pela conversa
+const RELATORIOS_DO_FIM = ['#relatorio', '#relatorio-nao', '#relatorio-saudavel', '#relatorio-saudavel-nao'];
 async function ateORelatorio(t) {
-  await t.page.waitForFunction(() => ['#conversa', '#relatorio-nao', '#relatorio-saudavel', '#relatorio-saudavel-nao'].includes(location.hash), null, { timeout: 15000 });
-  let conversa = null;
-  if (await t.page.evaluate(() => location.hash) === '#conversa') {
-    await t.page.waitForTimeout(300);
-    conversa = { perfil: await lerPerfilDoPainel(t.page), texto: await t.page.evaluate(() => document.querySelector('.conversa').textContent) };
-    await opcao(t.page, 'Agora não');
-    await t.page.locator('[data-corpo] [data-acao="ver-diagnostico"]').click({ timeout: 15000 });
-    await naTela(t.page, 'relatorio');
-  }
+  await naTela(t.page, 'conversa');
+  await t.page.waitForTimeout(300);
+  const conversa = { perfil: await lerPerfilDoPainel(t.page), texto: await t.page.evaluate(() => document.querySelector('.conversa').textContent),
+    pergunta: (await lerConversa(t.page)).pergunta };
+  await opcao(t.page, 'Agora não');
+  await t.page.locator('[data-corpo] [data-acao="ver-diagnostico"]').click({ timeout: 15000 });
+  await t.page.waitForFunction(h => h.includes(location.hash), RELATORIOS_DO_FIM, { timeout: 15000 });
   await t.page.waitForTimeout(300);
   return conversa;
 }
@@ -739,35 +748,66 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     if (largura === 1440) console.log('  pacote do exemplo: ' + JSON.stringify(p) + '\n  início do quiz: ' + JSON.stringify(ini[0] && ini[0].pacote));
     await t.ctx.close();
 
-    // 2. Eliminatório, com a sessão vinda da landing, e o clique no fim
+    // 2. Eliminatório, com a sessão vinda da landing (v19; #134): passa pela conversa, com o texto de quem não se qualificou;
+    // "Sim, eu quero" manda o clique quero-conversa e o relatório do não qualificado abre só com o convite de WhatsApp
     t = await abrir(browser, largura, PAGINA + '&id_sessao=' + SESSAO_DA_LANDING, [201], 201);
     await ateContato(t.page, ELIMINATORIO, largura, false, 'cabecalho');
     await t.page.click('#enviar');
+    await naTela(t.page, 'conversa');
+    await t.page.waitForTimeout(300);
+    const pf2 = await lerPerfilDoPainel(t.page);
+    conferirConversaDaPessoa(pf2, ELIMINATORIO, 'conversa do não qualificado (v19)');
+    cv = await lerConversa(t.page);
+    conferir(cv.falas[cv.falas.length - 1] === CONVERSA.fala && cv.pergunta === CONVERSA_NAO.pergunta && cv.ops.join('|') === CONVERSA.opcoes.join('|') && !cv.botao && cv.sobras.length === 0,
+      'conversa do não qualificado (v19; #134): a mesma fala, a pergunta de quem não se qualificou ("' + cv.pergunta + '") e as mesmas opções, sem o botão do diagnóstico antes da resposta');
+    conferir(doTipo(t, 'interesse_pos_relatorio').length === 0, 'conversa do não qualificado (v19): nenhum clique mandado antes da resposta');
+    await print(t.page, 'conversa-nao-qualificado', largura);
+    await opcao(t.page, 'Sim, eu quero');
+    await t.page.locator('[data-corpo] [data-acao="ver-diagnostico"]').waitFor({ state: 'visible', timeout: 15000 });
+    await t.page.waitForTimeout(400);
+    cv = await lerConversa(t.page);
+    conferir(cv.eu === 'Sim, eu quero' && cv.falas[cv.falas.length - 1] === CONVERSA_NAO.sim && !cv.pergunta && cv.ops.length === 0 && cv.botao === CONVERSA.botao + ' →',
+      'conversa do não qualificado (v19): "Sim, eu quero" e o Junior responde "' + cv.falas[cv.falas.length - 1] + '", sem prazo, e vem o botão "' + CONVERSA.botao + '"');
+    await print(t.page, 'conversa-nao-qualificado-sim', largura);
+    cl = doTipo(t, 'interesse_pos_relatorio');
+    conferir(cl.length === 1 && cl[0].pacote.evento.clique_fim_quiz === 'quero-conversa' && garcom.conferirEvento(cl[0].pacote) === null && cl[0].pacote.evento.id_sessao === SESSAO_DA_LANDING,
+      'eliminatório (v19): o "Sim" da conversa vai como interesse_pos_relatorio, quero-conversa, nas conferências do garçom v4, com a mesma sessão');
+    conferir(t.ordem.indexOf('fim:201') > -1 && t.ordem.indexOf('fim:201') < t.ordem.indexOf('evento:interesse_pos_relatorio'), 'eliminatório: o clique só sai depois do fim do quiz gravado (32.2)');
+    await t.page.click('[data-corpo] [data-acao="ver-diagnostico"]');
     await naTela(t.page, 'relatorio-nao');
+    await t.page.waitForTimeout(300);
     await print(t.page, 'resultado-eliminatorio', largura);
     const relEliminatorio = await lerRelatorio(t.page);
     semFimAntigo(relEliminatorio, 'o relatório do não qualificado pelo caminho do quiz');
     conferirConviteWhatsApp(relEliminatorio, 'não qualificado com números');
-    conferirRelatorioDaPessoa(await lerNumerosDoRelatorio(t.page), ELIMINATORIO, 'relatório do não qualificado (v12)');
+    conferir(relEliminatorio.hash === '#relatorio-nao' && relEliminatorio.botoes.join() === 'whats' && doTipo(t, 'interesse_pos_relatorio').length === 1,
+      'eliminatório (v19): depois da conversa, o relatório do não qualificado só com o convite de WhatsApp, sem "Tenho interesse" nem outro clique (' + relEliminatorio.botoes.join(', ') + ')');
+    conferirRelatorioDaPessoa(await lerNumerosDoRelatorio(t.page), ELIMINATORIO, 'relatório do não qualificado (v12)', pf2.nome);
     p = t.pacotes[0];
     conferir(t.envios.length === 1, 'eliminatório: um envio');
     conferir(p && p.evento.lead_score_faixa === 'eliminatorio' && p.evento.lead_score_nota === 81, 'eliminatório: faixa eliminatorio, com a nota guardada (14.8; veio ' + (p && p.evento.lead_score_faixa) + ', nota ' + (p && p.evento.lead_score_nota) + ')');
     conferir(doTipo(t, 'inicio_quiz')[0] && doTipo(t, 'inicio_quiz')[0].pacote.evento.id_sessao === SESSAO_DA_LANDING && p && p.evento.id_sessao === SESSAO_DA_LANDING, 'eliminatório: início e fim com a sessão que a landing mandou no endereço (10.5)');
-    conferir(await t.page.locator('[data-acao="interesse"]').isVisible(), 'eliminatório: tela do relatório com "Tenho interesse"');
     conferir((await t.page.locator('.rel-copia').innerText()).trim() === 'Uma cópia deste diagnóstico vai para o seu e-mail e WhatsApp.', 'eliminatório: com a caixa marcada, a linha da cópia é a do mockup (copy v2, M21)');
+    conferir(t.pacotes[0] && t.pacotes[0].evento.qualificado === false && !t.pacotes[0].evento.id_qualificado, 'eliminatório (v18): faturamento abaixo de R$ 50 mil continua não qualificado: qualificado = false, sem id_qualificado');
+    // pelo painel "Telas" (revisão; no ar o painel fica escondido), o relatório do não qualificado continua com "Tenho interesse" e
+    // "Agora não", e cada clique vai uma vez só
+    await t.page.click('#protoBotao');
+    await t.page.click('#protoLista [data-ir="relatorio-nao"]');
+    await t.page.waitForTimeout(300);
+    const relNaoPainel = await lerRelatorio(t.page);
+    conferir(relNaoPainel.hash === '#relatorio-nao' && relNaoPainel.botoes.join() === 'whats,interesse,agora-nao' && await t.page.locator('[data-acao="interesse"]').isVisible(),
+      'eliminatório: pelo painel "Telas", o relatório do não qualificado continua com "Tenho interesse" e "Agora não" (' + relNaoPainel.botoes.join(', ') + ')');
     await t.page.click('[data-acao="interesse"]');
     await t.page.waitForTimeout(400);
     cl = doTipo(t, 'interesse_pos_relatorio');
-    conferir(cl.length === 1 && cl[0].pacote.evento.clique_fim_quiz === 'tenho-interesse', 'eliminatório: o clique vai como interesse_pos_relatorio, tenho-interesse (18.4)');
-    conferir(cl[0] && garcom.conferirEvento(cl[0].pacote) === null && cl[0].pacote.evento.id_sessao === SESSAO_DA_LANDING, 'eliminatório: o clique passa nas conferências do garçom v4, com a mesma sessão');
-    conferir(t.ordem.indexOf('fim:201') > -1 && t.ordem.indexOf('fim:201') < t.ordem.indexOf('evento:interesse_pos_relatorio'), 'eliminatório: o clique só sai depois do fim do quiz gravado (32.2)');
+    conferir(cl.length === 2 && cl[1].pacote.evento.clique_fim_quiz === 'tenho-interesse' && garcom.conferirEvento(cl[1].pacote) === null && cl[1].pacote.evento.id_sessao === SESSAO_DA_LANDING,
+      'eliminatório: pelo painel, "Tenho interesse" vai como interesse_pos_relatorio, tenho-interesse (18.4), nas conferências do garçom v4');
     conferir((await t.page.locator('#ctaNota').innerText()) === NOTA_LEAD_SCORE, 'eliminatório: nota do "Tenho interesse" de sempre, sem prometer ligação (31.14; v18, fixa com o corte do Júnior)');
-    conferir(t.pacotes[0] && t.pacotes[0].evento.qualificado === false && !t.pacotes[0].evento.id_qualificado, 'eliminatório (v18): faturamento abaixo de R$ 50 mil continua não qualificado: qualificado = false, sem id_qualificado');
     await t.page.click('[data-acao="agora-nao"]');
     await t.page.click('[data-acao="agora-nao"]');
     await t.page.waitForTimeout(300);
     cl = doTipo(t, 'interesse_pos_relatorio');
-    conferir(cl.length === 2 && cl[1].pacote.evento.clique_fim_quiz === 'agora-nao', 'eliminatório: "Agora não" vai uma vez só, mesmo com dois toques');
+    conferir(cl.length === 3 && cl[2].pacote.evento.clique_fim_quiz === 'agora-nao', 'eliminatório: "Agora não" vai uma vez só, mesmo com dois toques');
     conferir(semDadoNoConsole(t), 'eliminatório: console sem dado de pessoa');
     await t.ctx.close();
 
@@ -818,11 +858,13 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     conferir(!(await t.page.locator('#enviar').isDisabled()), 'desmarcada: o botão continua ligado (nome, e-mail e WhatsApp válidos)');
     await print(t.page, 'contato-sem-consentimento', largura);
     await t.page.click('#enviar');
+    await naTela(t.page, 'conversa');
+    await opcao(t.page, 'Sim, eu quero');
+    await t.page.locator('[data-corpo] [data-acao="ver-diagnostico"]').click({ timeout: 15000 });
     await naTela(t.page, 'relatorio-nao');
-    await t.page.click('[data-acao="interesse"]');
     await t.page.waitForTimeout(800);
     conferir(t.envios.length === 0, 'desmarcada: nenhum envio para /api/fim-quiz');
-    conferir(doTipo(t, 'interesse_pos_relatorio').length === 0, 'desmarcada: o clique no fim não é mandado');
+    conferir(doTipo(t, 'interesse_pos_relatorio').length === 0, 'desmarcada: o "Sim" da conversa (v19) não manda o clique');
     conferirConviteWhatsApp(await lerRelatorio(t.page), 'relatório sem aceite');
     const abriuSemAceite = await ativarWhatsAppSemNavegar(t.page);
     await t.page.waitForTimeout(400);
@@ -875,8 +917,9 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     t = await abrir(browser, largura, PAGINA, [502, 201], 201);
     await ateContato(t.page, ELIMINATORIO, largura, false);
     await t.page.click('#enviar');
-    await naTela(t.page, 'relatorio-nao');
-    await t.page.click('[data-acao="interesse"]');
+    await t.page.locator('#avisoEnvio').waitFor({ state: 'visible', timeout: 15000 });
+    await naTela(t.page, 'conversa');
+    await opcao(t.page, 'Sim, eu quero');
     await t.page.waitForTimeout(500);
     conferir(doTipo(t, 'interesse_pos_relatorio').length === 0, 'falha e clique: com o fim do quiz sem gravar, o clique espera na memória da aba');
     await t.page.click('#reenviar');
@@ -924,9 +967,10 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       await ateContato(t.page, r, largura, false);
       await t.page.click('#enviar');
       const cs = await ateORelatorio(t);
-      conferir(cs === null && await t.page.evaluate(() => location.hash) === tela, rot + ': sem etapa fraca, vai direto ao relatório ' + tela + ', sem a conversa gratuita');
+      conferir(!!cs && cs.pergunta === (r === SAUDAVEL ? CONVERSA.pergunta : CONVERSA_NAO.pergunta) && await t.page.evaluate(() => location.hash) === tela,
+        rot + ': sem etapa fraca, passa pela conversa gratuita (v19; #134), com o texto ' + (r === SAUDAVEL ? 'do qualificado' : 'de quem não se qualificou') + ', e abre o relatório ' + tela + ' (até a v18, ia direto)');
       const rs = await lerNumerosDoRelatorio(t.page);
-      conferirRelatorioDaPessoa(rs, r, rot);
+      conferirRelatorioDaPessoa(rs, r, rot, cs ? cs.perfil.nome : undefined);
       conferirConviteWhatsApp(await lerRelatorio(t.page), rot);
       p = t.pacotes[0];
       conferir(p && p.evento.lead_score_nota === notaT(base, r) && p.evento.lead_score_faixa === (r === SAUDAVEL ? 'a' : 'eliminatorio'), rot + ': sem dinheiro na mesa, 3 pontos no lead score, nota ' + notaT(base, r) + ' (veio ' + (p && p.evento.lead_score_nota) + ', faixa ' + (p && p.evento.lead_score_faixa) + ')');
@@ -965,8 +1009,8 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
         visto11 = { h1: rm.h1, olho: rm.olho, haste: rm.leads + ' leads de referência, ' + rm.taxas.join(' · '), mesa: rm.mesa, perfil: 'nenhum' };
       } else {
         const k = conferirRelatorioDaPessoa(await lerNumerosDoRelatorio(t.page), r, rotulo, c11 ? c11.perfil.nome : undefined);
-        const esperado = r === EXEMPLO ? ['#relatorio', 96, 'a', true] : ['#relatorio-nao', 81, 'eliminatorio', false];
-        conferir(hash === esperado[0] && p && p.evento.lead_score_nota === esperado[1] && p.evento.lead_score_faixa === esperado[2] && !!c11 === esperado[3], rotulo + ': nota ' + esperado[1] + ', faixa ' + esperado[2] + ', ' + (esperado[3] ? 'pela conversa gratuita' : 'direto') + ' ao ' + esperado[0] + ' (veio ' + (p && p.evento.lead_score_nota) + ', ' + (p && p.evento.lead_score_faixa) + ', ' + hash + ')');
+        const esperado = r === EXEMPLO ? ['#relatorio', 96, 'a', CONVERSA.pergunta] : ['#relatorio-nao', 81, 'eliminatorio', CONVERSA_NAO.pergunta];
+        conferir(hash === esperado[0] && p && p.evento.lead_score_nota === esperado[1] && p.evento.lead_score_faixa === esperado[2] && !!c11 && c11.pergunta === esperado[3], rotulo + ': nota ' + esperado[1] + ', faixa ' + esperado[2] + ', pela conversa gratuita (v19: também quem não se qualificou, com o texto dele) ao ' + esperado[0] + ' (veio ' + (p && p.evento.lead_score_nota) + ', ' + (p && p.evento.lead_score_faixa) + ', ' + hash + ')');
         const n11 = await lerNumerosDoRelatorio(t.page);
         visto11 = { h1: n11.h1, olho: n11.olho, haste: n11.leads + ' leads, ' + n11.taxas.join(' · ') + ', ' + n11.vendas + ' vendas', mesa: n11.mesa, perfil: n11.chip, conta: k.perfil };
       }
@@ -986,7 +1030,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       'utm na abertura (v14): o início do quiz leva utm_medium "pago" e utm_content "criativo-01_a", e utm_term fora do formato vai vazia, nas conferências do garçom v7 (' + (eu12 ? [eu12.utm_medium, eu12.utm_content, eu12.utm_term].join(' | ') : 'sem início') + ')');
     await ateContato(t.page, ELIMINATORIO, largura, false);
     await t.page.click('#enviar');
-    await naTela(t.page, 'relatorio-nao');
+    await naTela(t.page, 'conversa');
     p = t.pacotes[0];
     conferir(p && eu12 && p.evento.utm_medium === eu12.utm_medium && p.evento.utm_content === eu12.utm_content && p.evento.utm_term === eu12.utm_term, 'utm na abertura (v14): o fim do quiz leva as mesmas três que o início');
     await t.ctx.close();
@@ -998,10 +1042,10 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     await t.page.evaluate(() => { const e = document.getElementById('site'); e.value = 'https://spam.example'; e.dispatchEvent(new Event('input', { bubbles: true })); });
     await t.page.click('#enviar');
     await t.page.locator('#avisoEnvio').waitFor({ state: 'visible', timeout: 15000 });
-    await naTela(t.page, 'relatorio-nao');
+    await naTela(t.page, 'conversa');
     p = t.pacotes[0];
     conferir(p && p.protecao && p.protecao.armadilha === 'https://spam.example' && garcom.conferirPacote(p) === null && garcom.conferirProtecao(p) === 'armadilha', 'robô (v14): a armadilha preenchida vai no pacote e o garçom v7 recusa por "armadilha" (' + (p && garcom.conferirProtecao(p)) + ')');
-    conferir(await t.page.locator('#avisoEnvio').isVisible() && await t.page.evaluate(() => location.hash) === '#relatorio-nao', 'robô (v14): com a recusa, o aviso aparece e o diagnóstico fica na tela (quem for gente vê que não foi)');
+    conferir(await t.page.locator('#avisoEnvio').isVisible() && await t.page.evaluate(() => location.hash) === '#conversa', 'robô (v14): com a recusa, o aviso aparece e a pessoa segue na conversa, a caminho do diagnóstico (quem for gente vê que não foi; v19)');
     await t.ctx.close();
 
     // 6. Aberta direto do arquivo: revisão sem gravar
@@ -1217,8 +1261,8 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     await ateContato(t.page, ELIMINATORIO, largura, false, 'cabecalho');
     end = enderecoDe(t.page);
     await t.page.click('#enviar');
-    await naTela(t.page, 'relatorio-nao');
-    await t.page.click('[data-acao="interesse"]');
+    await naTela(t.page, 'conversa');
+    await opcao(t.page, 'Sim, eu quero');
     await t.page.waitForTimeout(500);
     const pacoteDe = tipo => doTipo(t, tipo)[0] && doTipo(t, tipo)[0].pacote;
     const sessoes = [pacoteDe('inicio_quiz'), t.pacotes[0], pacoteDe('interesse_pos_relatorio')].map(x => x && x.evento && x.evento.id_sessao);
@@ -1362,8 +1406,8 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     const CAMINHO_EXEMPLO = ['nome', 'ramo', 'faturamento', 'vendedores', 'quem_marca', 'valor_medio', 'origem', 'crm', 'cargo', 'lembra',
       'numeros', 'causa', 'causa2', 'causa3', 'contato', 'montando', 'conversa', 'relatorio'];
     // no dataLayer (resposta do Otávio, 04/12/2026: nenhuma resposta ao Google, nem indireta): numeros e chute são uma etapa só,
-    // valores, com a ordem 11; a conversa não vai. No banco, nada muda
-    const NO_DATALAYER = { numeros: 'valores', chute: 'valores', conversa: '' };
+    // valores, com a ordem 11. A conversa, que até a v18 não ia, vai desde a v19 (pedido 27: aparece para todo mundo). No banco, nada muda
+    const NO_DATALAYER = { numeros: 'valores', chute: 'valores' };
     const noDataLayer = id => (id in NO_DATALAYER ? NO_DATALAYER[id] : id);
     const SESSAO_V17 = 'sessao-landing-teste-v17';
     const UTM_V17 = '&utm_medium=cpc&utm_content=criativo-07&utm_term=donos_de_agencia';
@@ -1418,7 +1462,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       const tudoQueSaiu = JSON.stringify(t.medicoes.map(m => m.pacote)) + JSON.stringify(dl);
       conferir(!/joana|teste|0090000|00800000000|TESTE|R\$|500 mil|Agência|mil/i.test(tudoQueSaiu.replace(/sessao-landing-teste-v17/g, '')),
         rotulo + ' · nada do que a pessoa digitou ou respondeu sai na medição nem no dataLayer');
-      // o dataLayer: um quiz_etapa por etapa, com os mesmos valores do banco (numeros como valores; a conversa fora), e um
+      // o dataLayer: um quiz_etapa por etapa, com os mesmos valores do banco (numeros como valores; a conversa dentro, v19), e um
       // quiz_barreira por campo barrado
       const qe = dl.filter(x => x.event === 'quiz_etapa'), qb = dl.filter(x => x.event === 'quiz_barreira');
       const esperadas = etapas.filter(e => noDataLayer(e.etapa)).map(e => ({ id: noDataLayer(e.etapa), ordem: e.ordem, segundos: e.segundos }));
@@ -1427,8 +1471,9 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
         rotulo + ' · quiz_etapa: um por etapa, com a mesma ordem e os mesmos segundos que foram ao banco (' + qe.length + ')');
       conferir(etapas.some(e => e.etapa === 'numeros') && etapas.some(e => e.etapa === 'conversa')
         && qe.filter(x => x.etapa_id === 'valores').length === 1 && qe.find(x => x.etapa_id === 'valores').etapa_ordem === 11
-        && !qe.some(x => ['numeros', 'chute', 'conversa'].includes(x.etapa_id)),
-        rotulo + ' · no banco, numeros e a conversa; no dataLayer, valores (ordem 11) no lugar de numeros, e a conversa não vai (' + qe.map(x => x.etapa_id).join(', ') + ')');
+        && !qe.some(x => ['numeros', 'chute'].includes(x.etapa_id))
+        && qe.filter(x => x.etapa_id === 'conversa').length === 1 && qe.find(x => x.etapa_id === 'conversa').etapa_ordem === 17,
+        rotulo + ' · no banco, numeros e a conversa; no dataLayer, valores (ordem 11) no lugar de numeros, e a conversa como etapa 17 (v19; pedido 27) (' + qe.map(x => x.etapa_id).join(', ') + ')');
       conferir(qb.length === 7 && qb.every((x, i) => Object.keys(x).join() === 'event,campo,motivo' && x.campo === barreiras[i].campo && x.motivo === barreiras[i].motivo),
         rotulo + ' · quiz_barreira: um por campo barrado, com o campo e o motivo, nada mais (' + qb.map(x => x.campo + ':' + x.motivo).join(', ') + ')');
       conferir(qe.concat(qb).every(x => Object.entries(x).every(([k, v]) => k === 'event' || VALOR_GA(v))) && !JSON.stringify(dl).includes(SESSAO_V17),

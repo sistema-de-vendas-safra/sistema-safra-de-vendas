@@ -1,9 +1,9 @@
 ---
 id: lead-score
-versao: 6
+versao: 7
 status: pendente-aprovacao
 aprovado_por:
-  otavio: 2026-12-05
+  otavio: pendente
   junior: pendente
   euclides: pendente
 depende_de:
@@ -69,7 +69,7 @@ O custo mensal da implementação não é escrito aqui em reais: sai do preço d
 
 Na fila do SDR, o caminho de cada faixa vale para quem é qualificado (ficha-de-fatos#criterio-de-qualificacao). A nota ordena: primeiro a A, depois a B, depois a C e o eliminatório só pelo valor médio.
 
-**Desde a #134 (05/12/2026):** todo lead que termina o quiz entra na planilha do SDR, qualificado ou não, com a coluna "qualificado" (sim ou não) ao lado da faixa que a fila já tinha, e o aviso no WhatsApp diz "Qualificado: sim" ou "Qualificado: não" na primeira linha. O que o SDR faz com quem não é qualificado não está decidido; até a decisão, vale o caminho mais restritivo: não marca com o Júnior e, se falar com ele, usa a fala de funis/funil-01/roteiros-sdr.md, "Quem caiu nos eliminatórios" (pergunta do pedido 27).
+**Desde a #134 (05/12/2026):** todo lead que termina o quiz entra na planilha do SDR, qualificado ou não, com a coluna "qualificado" (sim ou não) ao lado da faixa que a fila já tinha, e o aviso no WhatsApp diz "Qualificado: sim" ou "Qualificado: não" na primeira linha. O que o SDR faz com quem não é qualificado não está decidido, salvo um ponto: quem não é qualificado e responde "Sim, eu quero" na conversa gratuita lê no quiz "Fechou, [nome]. Alguém do meu time chama você no WhatsApp.", sem prazo (resposta do Otávio ao pedido 27, opção b; quiz-01-pagina v19), e por isso alguém do time chama essa pessoa no WhatsApp. No resto, até a decisão, vale o caminho mais restritivo: não marca com o Júnior e, ao falar com ele, usa a fala de funis/funil-01/roteiros-sdr.md, "Quem caiu nos eliminatórios" (pergunta do pedido 27).
 
 | Faixa | Nota | O que o SDR faz |
 |---|---|---|
