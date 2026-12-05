@@ -1,9 +1,9 @@
 -- Migração 007 · quem entra na planilha do SDR: o qualificado do fim do quiz (Postgres, no Supabase)
 -- id: banco-migracao-007 · versao 1 · rascunho · otavio: pendente
--- depende_de: banco-migracao-003 v1, banco-migracao-006 v1, decisoes v17 (#132), funil-01 v6, quiz-01-pagina v18
+-- depende_de: banco-migracao-003 v1, banco-migracao-006 v1, decisoes v17 (#132), lead-score v4, quiz-01-pagina v18
 -- desatualizado: true (banco-migracao-003 e banco-migracao-006 continuam marcadas; regra 11.1)
 --
--- RASCUNHO. Sem dado pessoal. Ver dados/banco/README.md, "Quem entra na planilha (007)".
+-- RASCUNHO. Sem dado pessoal. Ver dados/banco/README.md, "Versão 9".
 --
 -- PARA QUE SERVE: a decisão do Otávio de 04/12/2026 (base/decisoes.md, #132; prompts/26-criterio-de-lead-qualificado.md):
 -- lead qualificado é quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor; o lead score sai do
