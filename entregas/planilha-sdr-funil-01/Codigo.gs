@@ -1,7 +1,7 @@
 /*
  * ---
  * id: planilha-sdr-funil-01
- * versao: 5
+ * versao: 6
  * status: rascunho
  * aprovado_por:
  *   otavio: pendente
@@ -16,10 +16,12 @@
  *     versao: 1
  *   - id: banco-migracao-003
  *     versao: 1
+ *   - id: banco-migracao-007
+ *     versao: 1
  *   - id: regra-seguranca
  *     versao: 3
  *   - id: decisoes
- *     versao: 11
+ *     versao: 17
  * desatualizado: true
  * ---
  *
@@ -53,6 +55,14 @@
  *
  * Nada de dado pessoal no registro: só contagens e códigos.
  * A volta do status para o banco não existe ainda (não há porta para isso): não está aqui.
+ *
+ * Versão 6 (04/12/2026, pedido 26; decisão do Otávio #132): entra na fila quem o quiz marcou como
+ * qualificado (o campo qualificado do fim do quiz), e não mais só as faixas a e b. Quem veio de um
+ * fim de quiz sem o campo (os de antes de 18/11/2026) continua entrando pelas faixas a e b, como
+ * antes: nenhum lead antigo é recalculado. É a mesma regra da função leads_para_planilha v6
+ * (migração 007), conferida de novo aqui como defesa. Nada mais mudou: as colunas, as abas e o
+ * cursor são os mesmos. O contador fora_da_faixa (e o "fora da faixa" do registro) passa a contar
+ * quem fica fora por essa regra.
  *
  * Versão 5 (18/11/2026, pedido do Otávio): só o aviso do topo, pela exceção da regra 4 (#114). O
  * código não mudou; colar de novo no Apps Script é opcional (o que roda lá é igual).
@@ -330,7 +340,7 @@ function buscar_() {
       for (var i = 0; i < pagina.leads.length; i++) {
         var lead = pagina.leads[i];
         if (presentes[lead.id_pessoa] && presentesRespostas[lead.id_pessoa]) { resultado.repetidas++; continue; }
-        if (lead.lead_score_faixa !== 'a' && lead.lead_score_faixa !== 'b') { resultado.fora_da_faixa++; continue; }
+        if (!entraNaFila_(lead)) { resultado.fora_da_faixa++; continue; }
         if (!presentes[lead.id_pessoa]) {
           linhas.push(linhaDoLead_(lead));
           presentes[lead.id_pessoa] = true;
@@ -426,6 +436,16 @@ function respostaConfere_(corpo) {
   return !!c && typeof c === 'object' &&
     typeof c.depois_de_gravado_em === 'string' && c.depois_de_gravado_em !== '' &&
     typeof c.depois_de_id_pessoa === 'string' && c.depois_de_id_pessoa !== '';
+}
+
+
+// ··· Quem entra na fila (v6) ···
+// v6 (#132): quem entra na fila. O qualificado do fim do quiz decide; sem o campo (fim de quiz de
+// antes de 18/11/2026), as faixas a e b, como até a v5. A mesma regra de leads_para_planilha v6.
+function entraNaFila_(lead) {
+  if (lead.qualificado === true) return true;
+  if (lead.qualificado === false) return false;
+  return lead.lead_score_faixa === 'a' || lead.lead_score_faixa === 'b';
 }
 
 
@@ -590,7 +610,7 @@ function simOuNao_(v) {
   return '';
 }
 
-// respostas_a_confirmar vem como objeto (faixa b) ou vazio (faixa a): "chave: valor; chave: valor".
+// respostas_a_confirmar vem como objeto (faixa b; desde a migração 007, também c e eliminatorio) ou vazio (faixa a): "chave: valor; chave: valor".
 function respostasEmTexto_(v) {
   if (vazio_(v)) return '';
   if (typeof v !== 'object') return String(v);
