@@ -1123,6 +1123,8 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     return { botao: b.textContent.trim(), tipo: b.tagName.toLowerCase(),
       umaLinha: topos.length > 0 && Math.max(...topos) - Math.min(...topos) <= 2, dentro: rt.left >= rb.left - 1 && rt.right <= rb.right + 1,
       larguraTexto: Math.round(rt.width * 10) / 10, larguraBotao: Math.round(rb.width * 10) / 10,
+      // se a letra diminuiu (o tamanho escrito na frase), diminuiu só o que precisava: o texto ocupa pelo menos 90% do botão
+      justa: !p.style.fontSize || rt.width >= rb.width * 0.9,
       letraVisual: Math.round(parseFloat(getComputedStyle(p).fontSize) * rb.width / (b.offsetWidth || rb.width) * 10) / 10, texto: p.textContent, links: a.length, linkTexto: a[0] && a[0].textContent,
       href: a[0] && a[0].getAttribute('href'), alvo: a[0] && a[0].getAttribute('target'), rel: a[0] && a[0].getAttribute('rel'),
       abaixo: rp.top >= rb.bottom - 1 && rp.top - rb.bottom <= 16, junto: rp.left < rb.right && rb.left < rp.right,
@@ -1158,8 +1160,8 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
         (f && !fraseCerta(f) ? ' (veio: ' + JSON.stringify(f) + ')' : ''));
       conferir(!!f && f.visivel && f.abaixo && f.junto && f.naTela && f.livre && f.letra <= 12,
         rotulo + ' · a frase ' + nome + ' fica logo abaixo do botão, na tela, em letra pequena (' + (f && f.letra) + ' px), sem nada por cima dela nem do botão (' + (f && f.r) + ')');
-      conferir(!!f && f.umaLinha && f.dentro,
-        rotulo + ' · a frase ' + nome + ' fica numa linha só, no máximo da largura do botão (pedido 29): texto de ' + (f && f.larguraTexto) + ' px, botão de ' + (f && f.larguraBotao) + ' px, letra de ' + (f && f.letraVisual) + ' px à vista');
+      conferir(!!f && f.umaLinha && f.dentro && f.justa,
+        rotulo + ' · a frase ' + nome + ' fica numa linha só, no máximo da largura do botão, e a letra só diminui o que precisa (pedido 29): texto de ' + (f && f.larguraTexto) + ' px, botão de ' + (f && f.larguraBotao) + ' px, letra de ' + (f && f.letraVisual) + ' px à vista');
     }
     const semNota = await t.page.evaluate(() => !document.querySelector('.abertura__nota') && !/Suas respostas servem só|Como a gente cuida dos seus dados/.test(document.body.innerText));
     conferir(semNota, rotulo + ' · a nota da capa saiu (pedido 29: "Elimine esse texto. Toda distração mata a conversão."): nem a nota, nem o texto dela');

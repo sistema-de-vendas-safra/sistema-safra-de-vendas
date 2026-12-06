@@ -43,6 +43,8 @@ e marca o botão com data-aceite; a regra de estilo da frase está abaixo. O avi
 .safra-aceite { margin: 10px 0 0; padding: 0; font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 400; line-height: 1.35; letter-spacing: normal; text-align: center; text-transform: none; white-space: nowrap; color: rgba(229, 236, 231, .72); }
 .safra-aceite a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .safra-aceite a:hover { color: #e5ece7; }
+/* Sem transição na frase: a letra que o programa troca para caber não pode virar animação, medida ainda no tamanho antigo */
+.safra-aceite, .safra-aceite * { transition: none !important; }
 .safra-aceite--sob { position: absolute; top: calc(100% + 3px); left: 0; margin: 0; font-size: 11px; line-height: 1.3; }
 /* A faixa de conteúdo do cabeçalho (405:6 no computador, 473:3 no celular) cortava o que passa da borda (overflow: clip): sem isso, a
    frase sob o botão do cabeçalho não aparece. Nada mais passa da borda dela (o logo está escondido desde a v8) */

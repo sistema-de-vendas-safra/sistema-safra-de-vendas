@@ -175,7 +175,7 @@ function servir() {
           const rg = document.createRange(); rg.selectNodeContents(p);
           const rt = rg.getBoundingClientRect(), topos = [...rg.getClientRects()].filter(x => x.width > 0).map(x => x.top);
           saida.push({ umaLinha: topos.length > 0 && Math.max(...topos) - Math.min(...topos) <= 2, dentro: rt.left >= rb.left - 1 && rt.right <= rb.right + 1,
-            larguras: Math.round(rt.width) + '/' + Math.round(rb.width), marca: b.hasAttribute('data-aceite'), texto: p.textContent, links: a.length, linkTexto: a[0] && a[0].textContent, href: a[0] && a[0].getAttribute('href'),
+            larguras: Math.round(rt.width) + '/' + Math.round(rb.width), justa: !p.style.fontSize || rt.width >= rb.width * 0.9, marca: b.hasAttribute('data-aceite'), texto: p.textContent, links: a.length, linkTexto: a[0] && a[0].textContent, href: a[0] && a[0].getAttribute('href'),
             alvo: a[0] && a[0].getAttribute('target'), rel: a[0] && a[0].getAttribute('rel'), letra: parseFloat(getComputedStyle(p).fontSize),
             abaixo: rp.top >= rb.bottom - 1 && rp.top - rb.bottom <= 16, junto: rp.left < rb.right && rb.left < rp.right,
             naTela: rp.top >= 0 && rp.bottom <= innerHeight && rp.left >= 0 && rp.right <= innerWidth, livre: livre(p) && livre(a[0]) });
@@ -192,10 +192,10 @@ function servir() {
       const posicao = chamadas.saida.filter(c => !c.semFrase && c.abaixo && c.junto && c.naTela && c.livre && c.letra <= 12);
       conferir(posicao.length === chamadas.saida.length,
         '#135 · cada frase fica logo abaixo da chamada, na tela, em letra pequena (até 12 px) e sem nada por cima' + (posicao.length !== chamadas.saida.length ? ' (fora: ' + JSON.stringify(chamadas.saida.filter(c => !posicao.includes(c))) + ')' : ''));
-      const linha = chamadas.saida.filter(c => !c.semFrase && c.umaLinha && c.dentro);
+      const linha = chamadas.saida.filter(c => !c.semFrase && c.umaLinha && c.dentro && c.justa);
       const letras = [...new Set(chamadas.saida.map(c => c.letra))].sort((x, y) => x - y);
       conferir(linha.length === chamadas.saida.length,
-        '#135 · cada frase fica numa linha só, no máximo da largura da chamada (pedido 29; letras: ' + letras.join(', ') + ' px)' + (linha.length !== chamadas.saida.length ? ' (fora: ' + JSON.stringify(chamadas.saida.filter(c => !linha.includes(c))) + ')' : ''));
+        '#135 · cada frase fica numa linha só, no máximo da largura da chamada, e a letra só diminui o que precisa (pedido 29; letras: ' + letras.join(', ') + ' px)' + (linha.length !== chamadas.saida.length ? ' (fora: ' + JSON.stringify(chamadas.saida.filter(c => !linha.includes(c))) + ')' : ''));
       // O link da primeira frase (a do cabeçalho) abre a política numa aba nova e não aceita nem leva ao quiz
       const antesDoLink = pg.url();
       const [aba] = await Promise.all([ctxA.waitForEvent('page', { timeout: 10000 }).catch(() => null), pg.locator('p.safra-aceite a:visible').first().click()]);
