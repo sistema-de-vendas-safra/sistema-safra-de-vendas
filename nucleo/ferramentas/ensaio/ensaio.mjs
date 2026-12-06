@@ -1,5 +1,5 @@
 // Ensaio geral do protótipo do funil-01, ponta a ponta, sem serviço real (etapa 25)
-// id: ensaio-prototipo-funil-01 · versao 20 · rascunho · otavio: pendente (ver README.md desta pasta)
+// id: ensaio-prototipo-funil-01 · versao 21 · rascunho · otavio: pendente (ver README.md desta pasta)
 //
 // Um comando só, de dentro desta pasta:   npm run ensaio
 // ou da raiz do repositório:              node nucleo/ferramentas/ensaio/ensaio.mjs
@@ -18,7 +18,7 @@
 //      protótipo copiada para uma pasta temporária, com SUPABASE_URL e ORIGEM_PERMITIDA trocadas e, desde a v10,
 //      sem o bloco do Custom Domain e com um endereço antigo de mentira no lugar do de verdade.
 //   5. Sem as linhas novas do catálogo, o fim do quiz novo, a visita e o início do quiz são
-//      recusados; depois, dados/banco/catalogo-prototipo.sql (v3) duas vezes.
+//      recusados; depois, dados/banco/catalogo-prototipo.sql (v4 desde a v21 do ensaio; v3 antes) duas vezes.
 //   6. Landing (a landing-page-02 em /, v4) e quiz num navegador sem tela: visita, início do quiz, fim do quiz e clique no fim;
 //      caixa marcada e desmarcada; o corte mais restritivo; a faixa B; fontes locais e nenhum
 //      pedido fora de 127.0.0.1; a conferência da landing que estava fora do repositório (34.17).
@@ -33,10 +33,10 @@
 //      desde a v12, a aba respostas, a segunda, com as respostas completas do lead A e da faixa b.
 //   8. Casos de erro: chaves no lugar errado, pacote sem consentimento, clique sem fim do quiz,
 //      a mesma pessoa enviando duas vezes ao mesmo tempo.
-//   9. (v6; #116) A medição no site montado, em 375, 360 e 1440: sem escolha e com "Recusar", nada para fora
-//      de 127.0.0.1, na landing e no quiz; com "Aceitar" na landing, num contexto que responde 404 ao Google, o gtm.js
-//      do GTM-T6L4QTB8 é o primeiro e único pedido para fora, a pagina_limpa sai sem o id_sessao, e a escolha passa
-//      para o quiz, que abre sem o aviso e já pede o gtm.js; no banco, a visita e o início com a mesma sessão.
+//   9. (v6; #116; refeita na v21, #135) A medição no site montado, em 375, 360 e 1440: sem aviso de cookies; sem clique, nada
+//      guardado e nada para fora; um "recusado" guardado de antes não carrega nada até o clique; o clique na chamada da
+//      landing é o aceite: o gtm.js do GTM-T6L4QTB8 é o primeiro pedido para fora (respondido aqui com 404), a pagina_limpa
+//      sai sem o id_sessao, e a escolha passa para o quiz, que já pede o gtm.js; no banco, a visita e o início com a mesma sessão.
 //  10. (v8; #118) A seção "Como funciona" e o FAQ da landing-page-02 na página aberta, em 1440, 375 e 360: o título, a
 //      régua, os oito cartões, o cartão das Sessões de Comando sem número, o controle do carrossel e as duas respostas; nenhum
 //      texto antigo; e o "Fazer a Análise" do cabeçalho, que no celular é um bloco, levando ao quiz com as utm e o id_sessao.
@@ -91,6 +91,13 @@
 //  pedido: a TESTE Carla Ensaio (qualificada) e o TESTE Paulo Ensaio (não qualificado) passam os dois pela conversa, cada um
 //  com o seu texto, respondem "Sim, eu quero" e entram na planilha com o aviso ("Qualificado: sim" e "Qualificado: não" na
 //  primeira linha). As cinco pessoas da seção 6 passam pela conversa; a etapa conversa vai ao dataLayer (ordem 17).
+//  (v21; pedido 29, decisão do Otávio #135, 06/12/2026) A versão b do quiz (quiz-01-pagina v20, versao_entrega 3) e a landing-page-02
+//  v9: o aviso de cookies sai das três páginas, e o clique em "Fazer a Análise" (ou numa chamada da landing) é o aceite, com a frase
+//  "Ao clicar, você aceita a nossa Política de Privacidade." logo abaixo. Como toda ida ao quiz passa por um clique desses, o gtm.js
+//  pode ser pedido em qualquer contexto: novoContexto responde a ele com 404 e o anota em pedidosAoGtm (fora da lista fora), e o
+//  fechamento confere que todo pedido ao Google foi o gtm.js do contêiner, e nada mais. O catálogo v4 tem a linha (quiz-01, 3), e
+//  sem ela o início do quiz da página nova é recusado. A página da política fica sem medição. Na 12d, a escolha de cookies de
+//  cada sessão é o aceitou do clique em "Fazer a Análise" (o aparelho da equipe e quem para no contato também).
 //
 // Só valores de mentira, gerados em tempo de execução. Só 127.0.0.1. Dados de pessoa de teste,
 // marcados (#102): nome começando por TESTE, e-mail @teste.invalid. Nada é gravado no repositório:
@@ -898,7 +905,7 @@ async function principal() {
   conferir(x.status === 405 && !x.headers.get('access-control-allow-origin'), 'OPTIONS /api/evento: 405 sem cabeçalho de CORS (22.2; ' + x.status + ')');
 
   // ═══ 5. Catálogo ═══
-  secao('5. Catálogo de entregas v3 (perguntas 23.10, 32.4 e 34.4; landing-page-02)');
+  secao('5. Catálogo de entregas v4 (perguntas 23.10, 32.4 e 34.4; landing-page-02; desde a v21, a versão b do quiz, quiz-01 3)');
   // v16: cada pedido com um IP de documentação novo, salvo quando a seção 12b fixa um
   const postFimQuiz = (pacote, origem = BASE, ip = ipNovo()) => fetch(BASE + '/api/fim-quiz', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origem, 'CF-Connecting-IP': ip }, body: typeof pacote === 'string' ? pacote : JSON.stringify(pacote)
@@ -933,17 +940,22 @@ async function principal() {
   conferir(x.status === 403, 'outra origem no fim do quiz: 403 (' + x.status + ')');
   x = await postEvento(eventoDeTeste('visita'), 'http://127.0.0.1:1');
   conferir(x.status === 403, 'outra origem na visita: 403 (' + x.status + ')');
-  const LINHAS_DO_CATALOGO = 'landing-page-01 1 landing|landing-page-02 1 landing|quiz-01 1 quiz|quiz-01 2 quiz';
+  // v21 (#135): sem a linha (quiz-01, 3), o início do quiz da versão b é recusado do mesmo jeito
+  x = await postEvento(eventoDeTeste('inicio_quiz', { versao: 3 }));
+  u = ultimaDoBanco();
+  conferir(x.status === 422 && u.rota === '/rest/v1/rpc/registrar_evento' && u.status === 409,
+    'sem a linha (quiz-01, 3), o início do quiz da versão b é recusado (409 no banco, ' + x.status + ' no garçom)');
+  const LINHAS_DO_CATALOGO = 'landing-page-01 1 landing|landing-page-02 1 landing|quiz-01 1 quiz|quiz-01 2 quiz|quiz-01 3 quiz';
   for (const vez of ['primeira', 'segunda']) {
     let erro = null, linhas = [];
     try { const s = await comoDono(CATALOGO); linhas = s[s.length - 1].rows; } catch (e) { erro = e; }
     const vistas = linhas.map(l => l.id_entrega + ' ' + l.versao + ' ' + l.tipo_entrega).join('|');
     conferir(!erro && vistas === LINHAS_DO_CATALOGO && linhas.every(l => l.retirada_em === null && l.publicada_em),
-      'dados/banco/catalogo-prototipo.sql (v3) aplicado pelo dono, ' + vez + ' vez: mostra as quatro linhas (' + (erro ? erro.message : vistas.replace(/\|/g, '; ')) + ')');
+      'dados/banco/catalogo-prototipo.sql (v4) aplicado pelo dono, ' + vez + ' vez: mostra as cinco linhas (' + (erro ? erro.message : vistas.replace(/\|/g, '; ')) + ')');
   }
   const dataDepois = (await naFila(() => db.query(`select publicada_em::text as d from public.entregas where id_entrega = 'quiz-01' and versao = 1`))).rows[0].d;
-  conferir(await contar(`select count(*) as n from public.entregas`) === 4 && dataDepois === dataDaLinhaAntiga,
-    'catálogo com quatro linhas (rodar de novo não duplica) e a linha antiga (quiz-01, 1) com a mesma data');
+  conferir(await contar(`select count(*) as n from public.entregas`) === 5 && dataDepois === dataDaLinhaAntiga,
+    'catálogo com cinco linhas (rodar de novo não duplica) e a linha antiga (quiz-01, 1) com a mesma data');
 
   // ═══ 6. Landing e quiz no navegador sem tela ═══
   secao('6. Landing e quiz no navegador sem tela (só 127.0.0.1)');
@@ -958,14 +970,16 @@ async function principal() {
     args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--proxy-server=http://127.0.0.1:9', '--log-net-log=' + netlog] });
   limpezas.push(() => navegador.close());
   const fora = [];            // todo pedido do navegador para fora de 127.0.0.1 (deve ficar vazio)
+  const pedidosAoGtm = [];    // v21 (#135): os pedidos ao Tag Manager, depois de um clique de aceite (só o gtm.js do contêiner)
   const consoleTexto = [];
   const tipoDoPedido = (rq) => { try { return JSON.parse(rq.postData() || '{}').evento.tipo; } catch { return null; } };
   const ehEvento = (tipo) => (rr) => rr.url() === BASE + '/api/evento' && rr.request().method() === 'POST' && tipoDoPedido(rr.request()) === tipo;
 
   // v6: 360 com 640 de altura, o celular pequeno da medição
   const ALTURA = { 375: 812, 360: 640, 1440: 900 };
-  // google (v6; #116): só no contexto que vai aceitar o aviso de cookies. O pedido a www.googletagmanager.com é anotado nessa
-  // lista e respondido aqui com 404, como o Google responde enquanto o contêiner não é publicado, sem sair da máquina.
+  // google (v6; #116): a lista do contexto que confere o aceite (até a v20, só o que ia aceitar o aviso de cookies). Desde a v21,
+  // todo pedido a www.googletagmanager.com, em qualquer contexto, é respondido aqui com 404, como o Google responde enquanto o
+  // contêiner não é publicado, sem sair da máquina, e anotado em pedidosAoGtm e, se houver, nessa lista.
   // ponte (v10; #120): só no contexto que abre uma página pelo endereço antigo. É o endereço local da ponte da seção 12, que
   // repassa o pedido ao garçom com o nome do endereço antigo; fica em 127.0.0.1, como o resto.
   // v10: toda resposta do garçom vista pelas páginas é anotada, com o status e o noindex, para a conferência da seção 12.
@@ -987,8 +1001,11 @@ async function principal() {
         if (eventoForaDoAr && end === BASE + '/api/evento') return rota.abort();
         return rota.continue();
       }
-      if (google && new URL(end).hostname === 'www.googletagmanager.com') {
-        google.push(end);
+      // v21 (#135): o clique em "Fazer a Análise" é o aceite, então o gtm.js pode ser pedido em qualquer contexto; ele é respondido
+      // aqui com 404, como o Google enquanto o contêiner não é publicado, e anotado em pedidosAoGtm (e em google, no contexto que o pede)
+      if (new URL(end).hostname === 'www.googletagmanager.com') {
+        pedidosAoGtm.push(end);
+        if (google) google.push(end);
         return rota.fulfill({ status: 404, contentType: 'text/plain', body: '' });
       }
       fora.push(new URL(end).hostname || end.slice(0, 20));
@@ -1160,8 +1177,8 @@ async function principal() {
   const rPol = await fetch(BASE + '/politica-de-privacidade/');
   const tPol = await rPol.text();
   conferir(rPol.status === 200 && tPol.includes('<h1>Política de privacidade</h1>') && tPol.includes('### ') === false && !tPol.includes('Para a equipe') &&
-    !/\{\{|BLOQUEADO|conflito-17|ficha-de-fatos#/.test(tPol) && tPol.includes('<!-- medicao: inicio -->'),
-    'política: /politica-de-privacidade/ abre (200) só com o texto para o lead, sem marcador {{...}}, sem anotação da equipe e com o aviso de cookies (v7; #117)');
+    !/\{\{|BLOQUEADO|conflito-17|ficha-de-fatos#/.test(tPol) && !tPol.includes('<!-- medicao: inicio -->') && !/googletagmanager|gtag\(/.test(tPol),
+    'política: /politica-de-privacidade/ abre (200) só com o texto para o lead, sem marcador {{...}}, sem anotação da equipe e, desde a v21 (#135), sem medição nenhuma (v7; #117)');
   const jsLanding = readdirSync(join(SITE, 'assets')).filter(a => a.endsWith('.js')).map(a => readFileSync(join(SITE, 'assets', a), 'utf8')).join('');
   conferir(!jsLanding.includes('Por que só 10 vagas?') && !jsLanding.includes('Posso parcelar?') && !/a definir/i.test(jsLanding),
     'landing: sem as perguntas 6 e 7 do FAQ e sem nenhum "a definir" (v7; landing-page-02 v2)');
@@ -1306,13 +1323,13 @@ async function principal() {
   conferir(paDoBanco && pa.primeira_utm_source === 'bio' && pa.primeira_utm_campaign === 'funil-01', 'banco · pessoas: primeira visita bio, funil-01');
   conferir(ea.length === 2 && ea[0].tipo === 'fim_quiz' && ea[0].lead_score_nota === 96 && ea[0].lead_score_faixa === 'a' && ea[0].lead_score_versao === 3,
     'banco · eventos: um fim_quiz do lead A com nota 96, faixa a, versão 3 do lead score' + (ea[0] ? ' (veio ' + ea[0].lead_score_nota + ', ' + ea[0].lead_score_faixa + ', v' + ea[0].lead_score_versao + ')' : ''));
-  conferir(ea.length === 2 && ea[0].funil === 'funil-01' && ea[0].entrega === 'quiz-01' && ea[0].versao_entrega === 2 && ea[0].utm_source === 'bio' && ea[0].utm_campaign === 'funil-01' && ea[0].gravado_por === 'garcom' && ea[0].id_sessao === q1.sessao,
-    'banco · eventos: etiquetas funil-01, quiz-01 versão 2, utm bio e funil-01, gravado pelo garçom, com a sessão que veio da landing');
+  conferir(ea.length === 2 && ea[0].funil === 'funil-01' && ea[0].entrega === 'quiz-01' && ea[0].versao_entrega === 3 && ea[0].utm_source === 'bio' && ea[0].utm_campaign === 'funil-01' && ea[0].gravado_por === 'garcom' && ea[0].id_sessao === q1.sessao,
+    'banco · eventos: etiquetas funil-01, quiz-01 versão 3 (a b; v21), utm bio e funil-01, gravado pelo garçom, com a sessão que veio da landing');
   conferir(ea.length === 2 && ea[0].respostas && ea[0].respostas.faturamento === EXEMPLO.faturamento && Array.isArray(ea[0].respostas.numeros), 'banco · eventos: as respostas do quiz gravadas');
   // v15 (#123; quiz-01-pagina v12): a tela dos números é só em quantidade; as cinco linhas chegam ao banco com a unidade nº e os números digitados
   conferir(ea[0] && Array.isArray(ea[0].respostas.numeros) && ea[0].respostas.numeros.length === 5 && ea[0].respostas.numeros.every((n, i) => n.unidade === 'nº' && n.valor === EXEMPLO.numeros[i]),
     'banco · eventos (v15): os cinco números do lead A em quantidade, unidade nº, como foram digitados (' + (ea[0] && JSON.stringify(ea[0].respostas.numeros.map(n => n.valor + ' ' + n.unidade))) + ')');
-  conferir(ea[1] && ea[1].tipo === 'interesse_pos_relatorio' && ea[1].clique_fim_quiz === 'quero-conversa' && ea[1].id_sessao === q1.sessao && ea[1].entrega === 'quiz-01' && ea[1].versao_entrega === 2,
+  conferir(ea[1] && ea[1].tipo === 'interesse_pos_relatorio' && ea[1].clique_fim_quiz === 'quero-conversa' && ea[1].id_sessao === q1.sessao && ea[1].entrega === 'quiz-01' && ea[1].versao_entrega === 3,
     'banco · o clique do lead A na conversa gratuita: interesse_pos_relatorio, quero-conversa, ligado à pessoa pela sessão (v11; quiz-01-pagina v8)');
   {
     const s1 = await eventosDaSessao(q1.sessao);
@@ -1321,14 +1338,14 @@ async function principal() {
       'banco · a sessão do lead A tem, na ordem, visita, início do quiz, fim do quiz e o clique da conversa gratuita (' + s1.map(e => e.tipo).join(', ') + ')');
     conferir(vis && vis.entrega === 'landing-page-02' && vis.versao_entrega === 1 && vis.utm_source === 'bio' && vis.utm_campaign === 'funil-01' && vis.id_pessoa === pa.id_pessoa && vis.gravado_por === 'garcom',
       'banco · visita: landing-page-02 versão 1, utm bio e funil-01, gravada pelo garçom sem pessoa e ligada à pessoa pelo fim do quiz da mesma sessão (6.2)');
-    conferir(ini && ini.entrega === 'quiz-01' && ini.versao_entrega === 2 && ini.id_pessoa === pa.id_pessoa && ini.lead_score_faixa === null && ini.respostas === null,
-      'banco · início do quiz: quiz-01 versão 2, sem nota e sem respostas, ligado à pessoa pelo fim do quiz (6.2)');
+    conferir(ini && ini.entrega === 'quiz-01' && ini.versao_entrega === 3 && ini.id_pessoa === pa.id_pessoa && ini.lead_score_faixa === null && ini.respostas === null,
+      'banco · início do quiz: quiz-01 versão 3 (a b; v21), sem nota e sem respostas, ligado à pessoa pelo fim do quiz (6.2)');
   }
   const [pe] = await linhaPessoa(PESSOA_ELIM.email);
   const ee = pe ? await eventosDe(pe.id_pessoa) : [];
   conferir(pe && ee.length === 2 && ee[0].tipo === 'fim_quiz' && ee[0].lead_score_faixa === 'eliminatorio' && pe.primeira_utm_source === 'stories' && ee[0].utm_source === 'stories',
     'banco · o eliminatório: faixa eliminatorio' + (ee[0] ? ' (nota ' + ee[0].lead_score_nota + ')' : '') + ', utm stories');
-  conferir(ee[1] && ee[1].tipo === 'interesse_pos_relatorio' && ee[1].clique_fim_quiz === 'quero-conversa' && ee[1].id_sessao === q2.sessao && ee[1].entrega === 'quiz-01' && ee[1].versao_entrega === 2,
+  conferir(ee[1] && ee[1].tipo === 'interesse_pos_relatorio' && ee[1].clique_fim_quiz === 'quero-conversa' && ee[1].id_sessao === q2.sessao && ee[1].entrega === 'quiz-01' && ee[1].versao_entrega === 3,
     'banco · o clique do eliminatório: interesse_pos_relatorio, quero-conversa (v20: o "Sim" da conversa; até a v19, tenho-interesse do relatório), ligado à pessoa pela sessão (18.4; 32.2)');
   const [pc] = await linhaPessoa(PESSOA_CORTE.email);
   const ec = pc ? await eventosDe(pc.id_pessoa) : [];
@@ -1634,90 +1651,73 @@ async function principal() {
   // provas de ponta a ponta que só o ensaio faz: a landing e o quiz servidos pelo workerd, a escolha de uma página valendo na outra,
   // e a sessão gravada no banco mesmo com o endereço já limpo. Vem depois da planilha (7) para não atrasar a primeira busca, que
   // conta com a margem de 1 minuto (21.6). Não grava pessoa nem fim do quiz: só visitas e inícios do quiz, sem pessoa.
-  secao('9. Medição no site montado: aviso de cookies e Tag Manager (#116)');
+  secao('9. Medição no site montado: o aceite no clique e o Tag Manager (#116; desde a v21, #135)');
   const MEDICAO = await import(pathToFileURL(join(PROTOTIPO, 'medicao.mjs')).href);
-  const GTM = MEDICAO.ENDERECO_GTM, TA = MEDICAO.TEXTO_DO_AVISO;
+  const GTM = MEDICAO.ENDERECO_GTM;
   const SESSAO_DE_VOLTA = 'sessao-ensaio-volta-0001';   // quem volta do quiz para a landing com o código no endereço
-  const doAviso = (page, texto) => page.locator('#aviso-cookies button').filter({ hasText: new RegExp('^' + texto + '$') });
   const lerEscolha = (page) => page.evaluate(ch => { try { return localStorage.getItem(ch); } catch { return 'erro'; } }, MEDICAO.CHAVE_ESCOLHA);
-  const temAviso = (page) => page.evaluate(() => !!document.getElementById('aviso-cookies'));
+  // v21 (#135): o aviso de cookies saiu das três páginas; nem ele, nem o link "Cookies", nem botão "Aceitar" ou "Recusar"
+  const temAviso = (page) => page.evaluate(() => !!document.querySelector('#aviso-cookies, #aviso-cookies-reabrir') || [...document.querySelectorAll('button')].some(b => /^(Aceitar|Recusar|Cookies)$/.test(b.textContent.trim())));
   const camadaDe = (page) => page.evaluate(() => (window.dataLayer || []).map(x => x && typeof x === 'object' && typeof x.length === 'number' && !Array.isArray(x) ? { gtag: Array.from(x) } : x));
   const doGtm = (c) => c.some(x => x && (x.event === 'gtm.js' || 'pagina_limpa' in x));
   const soAnalise = (c) => c.filter(x => x && x.gtag && x.gtag[0] === 'consent' && x.gtag[1] === 'update').map(x => JSON.stringify(x.gtag[2])).join() === '{"analytics_storage":"granted"}';
-  const livreDoAviso = (loc, rolar) => loc.evaluate(async (b, rolar) => {
-    if (rolar) b.scrollIntoView({ block: 'center', behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' });
-    await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
-    const a = document.getElementById('aviso-cookies'), r = b.getBoundingClientRect(), ra = a.getBoundingClientRect();
-    const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return !(r.left < ra.right && ra.left < r.right && r.top < ra.bottom && ra.top < r.bottom) && !!el && b.contains(el);
-  }, rolar);
+  // A frase logo abaixo da chamada (a landing a desenha como p.safra-aceite; o quiz, como p.aceite), com o texto do aviso-de-cookies v5
+  const fraseDe = (loc) => loc.evaluate(b => { const p = b.nextElementSibling, a = p && p.querySelector('a');
+    return { texto: p && /^p$/i.test(p.tagName) ? p.textContent : null, href: a && a.getAttribute('href'), alvo: a && a.getAttribute('target'), marca: b.hasAttribute('data-aceite') }; });
+  const fraseCerta = (f) => !!f && f.marca && f.texto === MEDICAO.TEXTO_DO_ACEITE && f.href === MEDICAO.FRASE_DO_ACEITE.link.endereco && f.alvo === '_blank';
   const pedidoAoGoogle = (page) => page.waitForRequest(rq => rq.url().startsWith('https://www.googletagmanager.com/'), { timeout: 10000 }).catch(() => null);
   // O "Fazer a Análise" do cabeçalho da landing-page-02: no computador é um <button>; no celular, o programa da landing desenha o mesmo
   // botão como um bloco (data-name "Botão/Primário"), sem <button>. Até a v7, o clique nesse bloco não levava ao quiz, e o ensaio ia
   // ao quiz, no celular, pelo botão grande. Desde a v8 (landing-page-02 v3; #118), o bloco leva ao quiz, e o ensaio vai por ele nas
   // três larguras. O botão grande no celular continua conferido em 6 (375) e em 10 (375 e 360).
   const ctaDoTopo = (page) => page.locator('.hdr button:visible, .hdr [data-name="Botão/Primário"]:visible', { hasText: BOTAO_DO_TOPO }).first();
+  // A camada de dados e o endereço da landing no instante do clique: a página vai ao quiz logo depois, e a landing some. Um ouvinte
+  // posto agora, no documento, na captura, roda depois do bloco da medição (que vem no começo da página) e guarda uma cópia na aba
+  const copiarNoClique = (page) => page.evaluate(() => document.addEventListener('click', () => {
+    try { sessionStorage.setItem('__ensaio', JSON.stringify({ camada: (window.dataLayer || []).map(x => x && typeof x === 'object' && typeof x.length === 'number' && !Array.isArray(x) ? { gtag: Array.from(x) } : x), endereco: location.href })); } catch (e) {}
+  }, true));
+  const copiaDoClique = (page) => page.evaluate(() => { try { const c = JSON.parse(sessionStorage.getItem('__ensaio') || 'null'); sessionStorage.removeItem('__ensaio'); return c; } catch { return null; } });
   const sessoesAceitas = [];
   for (const largura of [375, 360, 1440]) {
     const rotulo = 'medição ' + largura;
     const ida = BOTAO_DO_TOPO;
-    // Sem escolha e com "Recusar": na landing e no quiz, nada para fora de 127.0.0.1
+    // Sem clique, e com um "recusado" guardado de antes da v21: na landing, nada guardado de novo e nada para fora; o clique na chamada
+    // troca por "aceito", e o quiz abre já com o Tag Manager
     {
+      const google = [];
       const foraAntes = fora.length;
-      const ctx = await novoContexto(largura);
+      const ctx = await novoContexto(largura, { google });
       const page = await ctx.newPage();
       page.on('console', m => consoleTexto.push(m.text()));
       try {
-        const visita = page.waitForResponse(ehEvento('visita'), { timeout: 15000 });
+        let visita = page.waitForResponse(ehEvento('visita'), { timeout: 15000 });
         await page.goto(BASE + '/?utm_source=bio&utm_campaign=funil-01');
         await visita;
         await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(300);
-        const av = await page.evaluate(() => {
-          const a = document.getElementById('aviso-cookies');
-          return a && { primeiro: document.body.firstElementChild === a, pos: getComputedStyle(a).position, topo: Math.round(a.getBoundingClientRect().top),
-            lateral: document.documentElement.scrollWidth - innerWidth, ultimo: document.body.lastElementChild.id, texto: a.innerText.replace(/\s+/g, ' ') };
-        });
-        conferir(av && av.primeiro && av.pos === 'static' && av.topo === 0 && av.lateral <= 0 && av.ultimo === 'aviso-cookies-reabrir' && av.texto.includes(TA.texto),
-          rotulo + ' · landing sem escolha: o aviso no topo, em fluxo normal, com o texto do aviso-de-cookies, sem rolagem para o lado, e o link "' + TA.reabrir + '" no fim');
-        const topo = await livreDoAviso(ctaDoTopo(page), false);
-        const grande = await livreDoAviso(botaoDaLanding(page, BOTAO_GRANDE), true);
-        conferir(topo && grande, rotulo + ' · landing sem escolha: o aviso não cobre o "' + BOTAO_DO_TOPO + '" do topo nem o botão grande');
-        const semNada = (await lerEscolha(page)) === null && !doGtm(await camadaDe(page));
-        // "Recusar" pelo teclado: com o foco no aviso (a rolagem acima mudou o ponto de partida do Tab no Chromium), o primeiro Tab
-        // chega ao "Aceitar", o segundo ao "Recusar"; depois do Enter, o foco vai ao primeiro botão ou link desenhado na landing
-        // depois do aviso, nunca ao body
-        await page.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); document.getElementById('aviso-cookies').focus(); });
-        for (let k = 0; k < MEDICAO.LINKS_DO_AVISO.length; k++) await page.keyboard.press('Tab');   // v7: o link da política vem antes dos botões
-        await page.keyboard.press('Tab');
-        await page.keyboard.press('Tab');
-        const noRecusar = await page.evaluate(() => (document.activeElement.textContent || '').trim());
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(300);
-        const foco = await page.evaluate(() => {
-          const e = document.activeElement;
-          const primeiro = [...document.body.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')]
-            .find(x => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden');
-          return { body: e === document.body, primeiro: e === primeiro,
-            quem: e.tagName.toLowerCase() + ' "' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 30) + '", a ' + Math.round(e.getBoundingClientRect().top + scrollY) + ' pixels do topo' };
-        });
-        conferir(noRecusar === TA.recusar && !foco.body && foco.primeiro,
-          rotulo + ' · landing, "' + TA.recusar + '" pelo teclado: o foco vai ao primeiro botão ou link visível depois do aviso, nunca ao body (' + foco.quem + ')');
-        const escolha = await lerEscolha(page);
+        await page.waitForTimeout(500);
+        const frase = await fraseDe(ctaDoTopo(page));
+        conferir(!(await temAviso(page)) && fraseCerta(frase) && (await lerEscolha(page)) === null && !doGtm(await camadaDe(page)) && google.length === 0,
+          rotulo + ' · landing sem clique: nenhum aviso de cookies; embaixo do "' + BOTAO_DO_TOPO + '" do topo, a frase "' + MEDICAO.TEXTO_DO_ACEITE + '", com o link para a política numa aba nova; nada guardado, nada do Google');
+        await page.evaluate(([ch, v]) => localStorage.setItem(ch, v), [MEDICAO.CHAVE_ESCOLHA, MEDICAO.ESCOLHAS.recusar]);
+        visita = page.waitForResponse(ehEvento('visita'), { timeout: 15000 });
+        await page.reload();
+        await visita;
+        await page.waitForTimeout(500);
+        const comRecusado = !(await temAviso(page)) && (await lerEscolha(page)) === 'recusado' && !doGtm(await camadaDe(page)) && google.length === 0;
         // v8: se o botão não levar ao quiz, a conferência abaixo sai FALHOU, em vez de o ensaio parar no meio
         const inicio = page.waitForResponse(ehEvento('inicio_quiz'), { timeout: 15000 }).catch(() => null);
         await ctaDoTopo(page).click();
         const chegou = await page.waitForURL(/\/analise\/\?/, { timeout: 15000 }).then(() => true, () => false);
         await inicio;
-        await page.waitForTimeout(500);
-        conferir(chegou && semNada && escolha === 'recusado' && !(await temAviso(page)) && !doGtm(await camadaDe(page)) && (await lerEscolha(page)) === 'recusado',
-          rotulo + ' · "Recusar" na landing: guarda "recusado"; o quiz, aberto pelo "' + ida + '" do cabeçalho, abre sem o aviso e sem nada do Google na camada de dados');
-        conferir(fora.length === foraAntes, rotulo + ' · sem escolha e com "Recusar", na landing e no quiz: nenhum pedido para fora de 127.0.0.1' + (fora.length > foraAntes ? ' (' + fora.slice(foraAntes).join(', ') + ')' : ''));
+        await page.waitForTimeout(800);
+        conferir(comRecusado && chegou && (await lerEscolha(page)) === 'aceito' && google.length >= 1 && google.every(u => u === GTM) && doGtm(await camadaDe(page)) && !(await temAviso(page)),
+          rotulo + ' · com "recusado" guardado de antes: a landing abre sem aviso e sem nada do Google; o clique no "' + ida + '" troca por "aceito", e o quiz abre já com o gtm.js, só do Google (' + google.length + ')');
+        conferir(fora.length === foraAntes, rotulo + ' · sem clique e com o clique, na landing e no quiz: nenhum pedido para fora de 127.0.0.1 além do gtm.js' + (fora.length > foraAntes ? ' (' + fora.slice(foraAntes).join(', ') + ')' : ''));
       } finally {
         await ctx.close();
       }
     }
-    // "Aceitar" na landing: só o gtm.js do Google, a pagina_limpa sem o id_sessao, e a escolha passa para o quiz
+    // O clique na landing, com o id_sessao no endereço: só o gtm.js do Google, a pagina_limpa sem o id_sessao, e a escolha passa para o quiz
     {
       const google = [];
       const foraAntes = fora.length;
@@ -1730,26 +1730,24 @@ async function principal() {
         const visita = page.waitForResponse(ehEvento('visita'), { timeout: 15000 });
         await page.goto(BASE + '/?utm_source=bio&utm_campaign=funil-01&id_sessao=' + SESSAO_DE_VOLTA);
         await visita;
-        await page.waitForTimeout(300);
-        const antesDoAceite = google.length;
-        let pedido = pedidoAoGoogle(page);
-        await doAviso(page, TA.aceitar).click();
-        await pedido;
-        await page.waitForTimeout(300);
-        const camL = await camadaDe(page);
-        const limpaL = camL.find(x => x && 'pagina_limpa' in x);
-        const endL = new URL(page.url());
-        conferir(antesDoAceite === 0 && google.length === 1 && google[0] === GTM && fora.length === foraAntes,
-          rotulo + ' · "Aceitar" na landing: o pedido ao ' + GTM + ' é o primeiro e único para fora, só para o Google (' + (google.join(', ') || 'nenhum') + ')');
-        conferir(limpaL && limpaL.pagina_limpa === BASE + '/?utm_source=bio&utm_campaign=funil-01' && !JSON.stringify(camL).includes('id_sessao') && !endL.searchParams.has('id_sessao') && soAnalise(camL),
-          rotulo + ' · "Aceitar" na landing: pagina_limpa sem o id_sessao (' + (limpaL ? limpaL.pagina_limpa.replace(BASE, '') : 'nenhuma') + '), o endereço da barra também, e só a análise concedida');
+        await page.waitForTimeout(500);
+        const antesDoClique = google.length;
+        await copiarNoClique(page);
         const inicio = page.waitForResponse(ehEvento('inicio_quiz'), { timeout: 15000 }).catch(() => null);
-        pedido = pedidoAoGoogle(page);
+        const pedido = pedidoAoGoogle(page);
         await ctaDoTopo(page).click();
         await page.waitForURL(/\/analise\//, { timeout: 15000 }).catch(() => {});
         const ri = await inicio;
         await pedido;
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(800);
+        const copia = await copiaDoClique(page);
+        const camL = copia ? copia.camada : [];
+        const limpaL = camL.find(x => x && 'pagina_limpa' in x);
+        const endL = copia ? new URL(copia.endereco) : null;
+        conferir(antesDoClique === 0 && google.length >= 1 && google[0] === GTM && google.every(u => u === GTM) && fora.length === foraAntes,
+          rotulo + ' · o clique na landing: o primeiro pedido para fora é o ' + GTM + ', e nada vai a outro lugar (' + google.length + ' pedidos, todos ao gtm.js)');
+        conferir(!!limpaL && limpaL.pagina_limpa === BASE + '/?utm_source=bio&utm_campaign=funil-01' && !JSON.stringify(camL).includes('id_sessao') && !!endL && !endL.searchParams.has('id_sessao') && soAnalise(camL),
+          rotulo + ' · o clique na landing: na hora do clique, a pagina_limpa sem o id_sessao (' + (limpaL ? limpaL.pagina_limpa.replace(BASE, '') : 'nenhuma') + '), o endereço da barra também, e só a análise concedida');
         const paraOQuiz = idas.map(u => new URL(u)).find(u => u.pathname === '/analise/');
         const sessaoDaIda = paraOQuiz ? paraOQuiz.searchParams.get('id_sessao') : null;
         let sessaoDoInicio = null;
@@ -1757,40 +1755,28 @@ async function principal() {
         const endQ = new URL(page.url());
         const camQ = await camadaDe(page);
         const limpaQ = camQ.find(x => x && 'pagina_limpa' in x);
-        conferir(!(await temAviso(page)) && (await lerEscolha(page)) === 'aceito' && google.length === 2 && google[1] === GTM && fora.length === foraAntes && soAnalise(camQ),
-          rotulo + ' · a escolha passa da landing para o quiz: clicando o botão da landing ("' + ida + '"), o quiz abre sem o aviso e já pede o gtm.js, só ao Google');
+        conferir(!(await temAviso(page)) && (await lerEscolha(page)) === 'aceito' && google[google.length - 1] === GTM && fora.length === foraAntes && soAnalise(camQ),
+          rotulo + ' · a escolha passa da landing para o quiz: clicando o botão da landing ("' + ida + '"), o quiz abre sem aviso e já pede o gtm.js, só ao Google');
         conferir(/^sessao-[a-z0-9-]{1,60}$/.test(sessaoDaIda || '') && sessaoDoInicio === sessaoDaIda && !endQ.searchParams.has('id_sessao') && endQ.searchParams.get('utm_source') === 'bio' &&
           limpaQ && limpaQ.pagina_limpa === BASE + '/analise/?utm_source=bio&utm_campaign=funil-01' && limpaQ.origem_limpa === BASE + '/?utm_source=bio&utm_campaign=funil-01',
           rotulo + ' · no quiz: o início do quiz leva o id_sessao que veio da landing; o endereço da barra, a pagina_limpa e a origem_limpa saem sem ele (' + endQ.search + endQ.hash + ')');
         if (sessaoDaIda) sessoesAceitas.push(sessaoDaIda);
-        // v13 (#122): a troca de "Aceitar" para "Recusar" também revoga a Meta e apaga os cookies do Pixel. O Pixel de verdade só
-        // viria pelo Tag Manager (o gtm.js do ensaio é de mentira): aqui, um fbq de mentira e os dois cookies fazem o papel dele.
-        await page.evaluate(() => {
-          window.__chamadasFbq = [];
-          window.fbq = function () { window.__chamadasFbq.push([].slice.call(arguments)); };
-          document.cookie = '_fbp=fb.1.1763500000000.1234567890; path=/';
-          document.cookie = '_fbc=fb.1.1763500000000.IwAR_teste; path=/';
-        });
-        const antesDaRecusa = await page.evaluate(() => document.cookie);
-        await page.locator('.aviso-cookies-reabrir__botao').click();
-        await doAviso(page, TA.recusar).click();
-        await page.waitForTimeout(300);
-        const depoisDaRecusa = await page.evaluate(() => ({ cookies: document.cookie, fbq: window.__chamadasFbq }));
-        conferir(/_fbp=/.test(antesDaRecusa) && /_fbc=/.test(antesDaRecusa) && !/_fbp=|_fbc=/.test(depoisDaRecusa.cookies) &&
-            JSON.stringify(depoisDaRecusa.fbq) === JSON.stringify([['consent', 'revoke']]) && (await lerEscolha(page)) === 'recusado',
-          rotulo + " · trocar para \"Recusar\" no quiz: fbq('consent', 'revoke') uma vez e os cookies _fbp e _fbc apagados (#122; " +
-            JSON.stringify(depoisDaRecusa.fbq) + ')');
+        // No quiz, a frase embaixo do "Fazer a Análise" da página, e nenhuma recusa: nada no bloco da medição revoga, apaga cookie ou desliga
+        const fraseQ = await fraseDe(page.locator('.abertura__copy [data-aceite]'));
+        const bloco = await page.evaluate(() => { const h = document.documentElement.innerHTML; const i = h.indexOf('<!-- medicao: inicio -->'), f = h.indexOf('<!-- medicao: fim -->'); return i < 0 || f < 0 ? '' : h.slice(i, f); });
+        conferir(fraseCerta(fraseQ) && bloco.length > 0 && !/revoke|recusado|document\.cookie/.test(bloco),
+          rotulo + ' · no quiz, a frase embaixo do "Fazer a Análise" da página; e o bloco da medição sem recusa (sem revoke da Meta, sem apagar cookie, sem gravar "recusado"; #135)');
       } finally {
         await ctx.close();
       }
     }
   }
   {
-    // No banco: a medição própria não depende do aviso, e o endereço limpo não muda a sessão (a página guarda o código na memória)
+    // No banco: a medição própria não depende do aceite, e o endereço limpo não muda a sessão (a página guarda o código na memória)
     const tipos = [];
     for (const s of sessoesAceitas) tipos.push((await eventosDaSessao(s)).map(e => e.tipo + (e.id_pessoa === null ? '' : '+pessoa')).join(','));
     conferir(sessoesAceitas.length === 3 && tipos.every(t => t === 'visita,inicio_quiz'),
-      'banco · com "Aceitar": a visita da landing e o início do quiz gravados com a mesma sessão, sem pessoa, nas três larguras (' + tipos.join(' | ') + ')');
+      'banco · com o clique na landing: a visita da landing e o início do quiz gravados com a mesma sessão, sem pessoa, nas três larguras (' + tipos.join(' | ') + ')');
   }
 
   // ═══ 10. A seção "Como funciona" e o FAQ da landing-page-02 na página aberta (v8; #118; prompts/18-como-funciona-landing-02.md, 18.3) ═══
@@ -2199,8 +2185,9 @@ async function principal() {
         Object.keys(porStatus).sort().map(st => porStatus[st] + ' com ' + st).join(', ') + ')');
     }
 
-    // ··· No navegador: os links do aviso de cookies e da política ···
-    // O link do aviso abre numa aba nova (medicao.mjs); os dois links da política dentro do quiz foram clicados pelas cinco pessoas da seção 6.
+    // ··· No navegador: os links da frase do aceite e da política ···
+    // v21 (#135): o link da frase embaixo de cada chamada abre a política numa aba nova (até a v20, o link do aviso de cookies); os dois
+    // links da política dentro do quiz foram clicados pelas cinco pessoas da seção 6.
     for (const largura of [1440, 375]) {
       const ctx = await novoContexto(largura);
       try {
@@ -2208,14 +2195,14 @@ async function principal() {
           const page = await ctx.newPage();
           page.on('console', m => consoleTexto.push(m.text()));
           const abriu = await page.goto(BASE + caminho + '?utm_source=bio&utm_campaign=funil-01').catch(() => null);
-          const links = page.locator('#aviso-cookies a.aviso-cookies__link');
+          const links = page.locator(caminho === '/' ? 'p.safra-aceite a:visible' : 'p.aceite a:visible');
           const quantos = await links.count();
           const idas = [];
           for (let k = 0; k < quantos; k++) idas.push(await abrirLink(ctx, links.nth(k)));
-          conferir(!!abriu && abriu.status() === 200 && new URL(page.url()).pathname === caminho && quantos === MEDICAO.LINKS_DO_AVISO.length && quantos > 0 && idas.every(ehAPolitica) &&
-            MEDICAO.LINKS_DO_AVISO.every(l => l.endereco === '/politica-de-privacidade/'),
-            'links ' + largura + ' · ' + nome + ' (' + caminho + '): o link do aviso de cookies aponta para /politica-de-privacidade/ e, clicado, abre a política numa aba nova, no endereço novo (' +
-            (idas.map(l => (l.endereco || 'não abriu').replace(BASE, '') + ', "' + (l.titulo || 'sem título') + '"').join('; ') || 'nenhum link no aviso') + ')');
+          conferir(!!abriu && abriu.status() === 200 && new URL(page.url()).pathname === caminho && quantos > 0 && idas.every(ehAPolitica) &&
+            MEDICAO.FRASE_DO_ACEITE.link.endereco === '/politica-de-privacidade/' && (await lerEscolha(page)) === null,
+            'links ' + largura + ' · ' + nome + ' (' + caminho + '): os ' + quantos + ' links da frase do aceite à vista apontam para /politica-de-privacidade/ e, clicados, abrem a política numa aba nova, no endereço novo, sem aceitar (' +
+            (idas.map(l => (l.endereco || 'não abriu').replace(BASE, '') + ', "' + (l.titulo || 'sem título') + '"').join('; ') || 'nenhum link de frase') + ')');
           await page.close();
         }
       } finally {
@@ -2545,8 +2532,7 @@ async function principal() {
       await page.waitForURL(/\/analise\/\?/, { timeout: 15000 });
       sessaoA = new URL(page.url()).searchParams.get('id_sessao');
       await naTelaDe(page)('abertura');
-      await page.locator('#aviso-cookies [data-escolha="aceito"]').click();
-      await ateOContato(page, EXEMPLO);
+      await ateOContato(page, EXEMPLO);   // v21 (#135): o "Fazer a Análise" da abertura é o aceite
       await page.fill('#nome', PESSOA_ETAPAS.nome);
       await page.fill('#tel', PESSOA_ETAPAS.tel);
       await tentarEnviar(page);
@@ -2567,7 +2553,8 @@ async function principal() {
     } catch (e) { erroA = e; }
     await ctxA.close();
 
-    // B. Um aparelho da equipe (o cookie svs_equipe=1, que o Tag Manager grava): recusa os cookies e para no faturamento
+    // B. Um aparelho da equipe (o cookie svs_equipe=1, que o Tag Manager grava): entra pelo "Fazer a Análise" (o aceite, desde a v21;
+    // até a v20, recusava no aviso) e para no faturamento
     const ctxB = await novoContexto(1440);
     try {
       await ctxB.addCookies([{ name: 'svs_equipe', value: '1', url: BASE }]);
@@ -2576,7 +2563,6 @@ async function principal() {
       await page.goto(BASE + '/analise/' + BUSCA_ETAPAS);
       sessaoB = await sessao;
       await naTelaDe(page)('abertura');
-      await page.locator('#aviso-cookies [data-escolha="recusado"]').click();
       await page.locator('.abertura__copy [data-acao="proximo"]').click();
       await naTelaDe(page)('nome'); await page.fill('#nomeIn', 'Equipe'); await page.click('#seguir');
       await naTelaDe(page)('ramo'); await opcaoDe(page)(EXEMPLO.ramo);
@@ -2586,7 +2572,7 @@ async function principal() {
     } catch (e) { erroB = e; }
     await ctxB.close();
 
-    // C. Alguém que chega ao contato, no celular, sem escolher nada no aviso de cookies, tenta enviar sem e-mail e sem WhatsApp e desiste ali
+    // C. Alguém que chega ao contato, no celular (pelo "Fazer a Análise", o aceite desde a v21), tenta enviar sem e-mail e sem WhatsApp e desiste ali
     const ctxC = await novoContexto(375);
     try {
       const page = await ctxC.newPage();
@@ -2643,23 +2629,23 @@ async function principal() {
       && [...qe, ...qb].every(p => Object.entries(p).every(([k, v]) => k === 'event' || (typeof v === 'string' ? /^[a-z0-9_]{1,40}$/.test(v) : Number.isInteger(v)))),
       'dataLayer · nada pessoal nos dois eventos novos: nenhum nome, e-mail, telefone, empresa, resposta, faturamento nem id_sessao; os valores em minúsculas, sem espaço, até 40 caracteres');
     conferir(!JSON.stringify(pushesA).includes('sessao-') && JSON.stringify(pushesA.filter(p => !['quiz_etapa', 'quiz_barreira'].includes(p.event)).map(p => p.event)) === JSON.stringify(['quiz_iniciado', 'quiz_enviado', 'quiz_qualificado']) && google.length > 0,
-      'dataLayer · os avisos de antes continuam iguais, uma vez cada, nenhum push leva o id_sessao, e o gtm.js foi pedido depois do "Aceitar" (respondido aqui com 404)');
+      'dataLayer · os avisos de antes continuam iguais, uma vez cada, nenhum push leva o id_sessao, e o gtm.js foi pedido depois do clique de aceite (respondido aqui com 404)');
 
     const etapasB = await linhas(`select etapa, equipe from public.etapas_vistas where id_sessao = $1 order by ordem`, [sessaoB || '']);
     const cookiesB = await linhas(`select escolha, equipe from public.escolhas_cookies where id_sessao = $1`, [sessaoB || '']);
     const sessoesDaEquipe = await contar(`select count(distinct id_sessao) as n from (select id_sessao from public.etapas_vistas where equipe union select id_sessao from public.barreiras_contato where equipe union select id_sessao from public.escolhas_cookies where equipe) x`);
     const qeB = pushesB.filter(p => p.event === 'quiz_etapa');
     informar('aparelho da equipe, sessão ' + sessaoB + ': ' + etapasB.map(l => l.etapa + ' (equipe ' + l.equipe + ')').join(', ') + '; cookies ' + cookiesB.map(c => c.escolha + ' (equipe ' + c.equipe + ')').join(', ') + '; pushes ' + qeB.map(p => JSON.stringify(p)).join(' '));
-    conferir(sessoesDaEquipe === 1 && etapasB.map(l => l.etapa).join() === 'nome,ramo,faturamento' && etapasB.every(l => l.equipe === true) && cookiesB.length === 1 && cookiesB[0].escolha === 'recusou' && cookiesB[0].equipe === true
+    conferir(sessoesDaEquipe === 1 && etapasB.map(l => l.etapa).join() === 'nome,ramo,faturamento' && etapasB.every(l => l.equipe === true) && cookiesB.length === 1 && cookiesB[0].escolha === 'aceitou' && cookiesB[0].equipe === true
       && qeB.length === 3 && qeB.every(p => !('equipe' in p)),
-      'equipe · com o cookie svs_equipe=1, as três etapas e a escolha recusou gravadas com equipe = true; o dataLayer, o mesmo de qualquer pessoa');
+      'equipe · com o cookie svs_equipe=1, as três etapas e a escolha (aceitou, o clique em "Fazer a Análise"; v21) gravadas com equipe = true; o dataLayer, o mesmo de qualquer pessoa');
     const etapasC = await linhas(`select etapa from public.etapas_vistas where id_sessao = $1 order by ordem`, [sessaoC || '']);
     const barreirasC = await linhas(`select campo || ':' || motivo as b from public.barreiras_contato where id_sessao = $1 order by id_barreira`, [sessaoC || '']);
     const cookiesC = await contar(`select count(*) as n from public.escolhas_cookies where id_sessao = $1`, [sessaoC || '']);
     informar('quem desistiu no contato, sessão ' + sessaoC + ': ' + etapasC.length + ' etapas (a última, ' + (etapasC.length ? etapasC[etapasC.length - 1].etapa : 'nenhuma') + '); barreiras ' + barreirasC.map(l => l.b).join(', ') + '; escolhas de cookies ' + cookiesC);
     // o nome do contato já vem preenchido com o da primeira pergunta (a página faz isso desde antes): com o resto vazio, barram o e-mail e o WhatsApp
-    conferir(etapasC.length === 15 && etapasC[14].etapa === 'contato' && barreirasC.map(l => l.b).join() === 'email:vazio,telefone:vazio' && cookiesC === 0,
-      'desistência · a sessão que parou no contato: 15 etapas, a última o contato, as duas barreiras de um toque só (e-mail e WhatsApp vazios; o nome já vinha da primeira pergunta), e nenhuma escolha de cookies');
+    conferir(etapasC.length === 15 && etapasC[14].etapa === 'contato' && barreirasC.map(l => l.b).join() === 'email:vazio,telefone:vazio' && cookiesC === 1,
+      'desistência · a sessão que parou no contato: 15 etapas, a última o contato, as duas barreiras de um toque só (e-mail e WhatsApp vazios; o nome já vinha da primeira pergunta), e uma escolha de cookies, a do clique em "Fazer a Análise" (v21; até a v20, nenhuma)');
     const tudoDaMedicao = JSON.stringify(await linhas(`select to_jsonb(v) as l from public.etapas_vistas v union all select to_jsonb(b) from public.barreiras_contato b union all select to_jsonb(k) from public.escolhas_cookies k`));
     const colunas = (await linhas(`select table_name as t, string_agg(column_name, ',' order by ordinal_position) as c from information_schema.columns where table_schema = 'public' and table_name in ('etapas_vistas', 'barreiras_contato', 'escolhas_cookies') group by table_name order by table_name`)).map(l => l.t + ':' + l.c).join(' | ');
     informar('colunas da medição: ' + colunas);
@@ -2736,8 +2722,10 @@ async function principal() {
     conferir(col === 'dia,porta,motivo,quantas,primeira_em,ultima_em' && !DADO_PESSOAL.test(texto) && !/@|sessao-|2001:db8|127\.0\.0\.1/.test(texto),
       'recusas · no fim do ensaio, só dia, porta, motivo, quantas e as horas, sem dado pessoal, sessão nem IP (' + linhas.map(l => l.porta + '/' + l.motivo + ' ' + l.quantas).join('; ') + ')');
   }
-  // v6: nos contextos que aceitaram o aviso de cookies, o gtm.js do Google é anotado à parte (9) e não entra aqui
-  conferir(fora.length === 0, 'navegador · páginas: nenhum pedido para fora de 127.0.0.1, nem fonte do Google (10.7; ' + (fora.length ? [...new Set(fora)].join(', ') : 'nenhum') + '); nos contextos que aceitaram, só o gtm.js, conferido em 9');
+  // v6: o gtm.js do Google é anotado à parte e não entra aqui; v21 (#135): em qualquer contexto, depois de um clique de aceite
+  conferir(fora.length === 0, 'navegador · páginas: nenhum pedido para fora de 127.0.0.1, nem fonte do Google (10.7; ' + (fora.length ? [...new Set(fora)].join(', ') : 'nenhum') + '); o gtm.js, à parte, logo abaixo');
+  conferir(pedidosAoGtm.length > 0 && pedidosAoGtm.every(u => u === MEDICAO.ENDERECO_GTM),
+    'navegador · todo pedido ao Google foi o gtm.js do contêiner, depois de um clique de aceite (' + pedidosAoGtm.length + ' pedidos, respondidos aqui com 404; ' + [...new Set(pedidosAoGtm)].join(', ') + ')');
   // O registro de rede do Chromium: só existe inteiro depois de o navegador fechar
   await navegador.close();
   let rede = null;
@@ -2760,7 +2748,7 @@ async function principal() {
     const nomesFora = [...nomes].filter(n => n && n !== '127.0.0.1' && n !== 'www.googletagmanager.com');
     conferir(tcpFora.length === 0 && tcp.size > 0, 'navegador · Chromium inteiro (netlog): nenhuma conexão TCP fora de 127.0.0.1 (' + tcp.size + ' endereços, ' + (tcpFora.join(', ') || 'todos locais') + ')');
     informar('tentativas de fundo do próprio Chromium, recusadas antes de sair (nome não encontrado e proxy local inexistente): ' + (nomesFora.join(', ') || 'nenhuma'));
-    if (doTagManager) informar('www.googletagmanager.com no registro de rede: pedidos parados dentro do navegador (respondidos com 404 nos contextos que aceitaram, conferidos em 9; bloqueados nos outros, conferidos acima), sem conexão');
+    if (doTagManager) informar('www.googletagmanager.com no registro de rede: pedidos parados dentro do navegador (respondidos com 404 pelo ensaio, conferidos acima), sem conexão');
     if (udp.size) informar('UDP sem envio de dado (o teste de IPv6 do Chromium, que só "conecta" para descobrir o endereço local): ' + [...udp].join(', '));
   } else {
     conferir(false, 'navegador · Chromium inteiro (netlog): o registro de rede não pôde ser lido');
