@@ -37,13 +37,13 @@ e marca o botão com data-aceite; a regra de estilo da frase está abaixo. O avi
 [data-name="Logo Safra"] { display: none !important; }
 [data-node-id="405:6"], [data-node-id="473:3"] { justify-content: flex-end !important; }
 [data-node-id="412:204"], [data-node-id="473:5588"] { display: none !important; }
-/* v9 (pedido 29; #135): a frase do aceite, em letra pequena, logo abaixo de cada botão que leva ao quiz. Num bloco em coluna, em
-   fluxo normal, centrada no bloco; ao lado de outras peças numa linha (o cabeçalho), sob o botão, alinhada à direita dele, sem
-   mudar a altura da faixa */
-.safra-aceite { margin: 10px 0 0; padding: 0; font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 400; line-height: 1.35; letter-spacing: normal; text-align: center; text-transform: none; color: rgba(229, 236, 231, .72); }
+/* v9 (pedido 29; #135): a frase do aceite, em letra pequena, logo abaixo de cada botão que leva ao quiz, numa linha só e no máximo
+   da largura do botão (o programa abaixo dá à frase a largura do botão e diminui a letra até caber). Num bloco em coluna, em fluxo
+   normal; ao lado de outras peças numa linha (o cabeçalho), sob o botão, sem mudar a altura da faixa */
+.safra-aceite { margin: 10px 0 0; padding: 0; font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 400; line-height: 1.35; letter-spacing: normal; text-align: center; text-transform: none; white-space: nowrap; color: rgba(229, 236, 231, .72); }
 .safra-aceite a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .safra-aceite a:hover { color: #e5ece7; }
-.safra-aceite--sob { position: absolute; top: calc(100% + 3px); right: 0; margin: 0; font-size: 11px; line-height: 1.3; white-space: nowrap; text-align: right; }
+.safra-aceite--sob { position: absolute; top: calc(100% + 3px); left: 0; margin: 0; font-size: 11px; line-height: 1.3; }
 /* A faixa de conteúdo do cabeçalho (405:6 no computador, 473:3 no celular) cortava o que passa da borda (overflow: clip): sem isso, a
    frase sob o botão do cabeçalho não aparece. Nada mais passa da borda dela (o logo está escondido desde a v8) */
 [data-node-id="405:6"], [data-node-id="473:3"] { overflow: visible !important; }
@@ -137,7 +137,34 @@ e marca o botão com data-aceite; a regra de estilo da frase está abaixo. O avi
       if (gap > 0) p.style.marginTop = (8 - gap) + 'px';
     }
     botao.insertAdjacentElement('afterend', p);
+    caber(p);
+    if (vigia) vigia.observe(botao);
   }
+  // A frase fica numa linha só, no máximo da largura do botão de cima (Otávio, 06/12/2026, pedido 29): ganha a largura e a posição
+  // do botão e, se não couber, a letra diminui até caber. Refeito quando o botão muda de largura ou a janela muda
+  function caber(p) {
+    var botao = p.previousElementSibling;
+    if (!botao || !botao.hasAttribute('data-aceite')) return;
+    var w = botao.offsetWidth;
+    if (!w) return;
+    p.style.width = w + 'px';
+    p.style.fontSize = '';
+    if (p.className.indexOf('safra-aceite--sob') > -1) p.style.left = botao.offsetLeft + 'px';
+    else p.style.alignSelf = window.getComputedStyle(botao).alignSelf;
+    if (p.scrollWidth <= w) return;
+    var t = Math.floor(parseFloat(window.getComputedStyle(p).fontSize) * w / p.scrollWidth * 20) / 20;
+    p.style.fontSize = t + 'px';
+    for (var i = 0; i < 30 && p.scrollWidth > w; i++) { t = Math.round((t - 0.1) * 100) / 100; p.style.fontSize = t + 'px'; }
+  }
+  function caberTodas() {
+    var frases = document.querySelectorAll('p.safra-aceite');
+    for (var i = 0; i < frases.length; i++) caber(frases[i]);
+  }
+  var vigia = window.ResizeObserver ? new ResizeObserver(function (es) {
+    es.forEach(function (e) { var p = e.target.nextElementSibling; if (p && p.matches('p.safra-aceite')) caber(p); });
+  }) : null;
+  window.addEventListener('resize', caberTodas);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(caberTodas);
   // Cada chamada recebe a frase uma vez só; a que está dentro de outra chamada fica com a de fora
   function marcarChamadas() {
     var lista = document.querySelectorAll(SELETOR);

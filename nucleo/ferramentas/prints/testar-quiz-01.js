@@ -42,8 +42,9 @@
 // de altura) e 1440. Desde a v20 da página (pedido 29, #135) não há aviso de cookies: o clique em "Fazer a Análise" é o aceite e
 // carrega o Tag Manager, então, nos casos que entram pelo botão, a única requisição para outro endereço permitida é o gtm.js
 // (soOCarregador). Seção da medição, nas três larguras: sem clique (nenhum aviso, nada guardado, nada para fora; a frase do aceite
-// logo abaixo de cada "Fazer a Análise" com data-aceite, na tela e livre, com o link para a política numa aba nova; no celular, a
-// barra fixa com a frase não cobre o fim da página); o link da frase e o da nota abrem a política sem aceitar, e o botão sobre o
+// logo abaixo de cada "Fazer a Análise" com data-aceite, na tela e livre, numa linha só e no máximo da largura do botão, com o link
+// para a política numa aba nova; a nota da capa saiu; no celular, a barra fixa com a frase não cobre o fim da página); o link da
+// frase (página e cabeçalho) abre a política sem aceitar, e o botão sobre o
 // relatório de exemplo leva ao quiz sem aceitar; o clique no botão da página com o id_sessao no endereço (o primeiro pedido para
 // fora é o gtm.js do GTM-T6L4QTB8, só o Google, pagina_limpa e origem_limpa sem o id_sessao, o endereço da barra limpo, só a análise
 // concedida); uma rodada inteira pelo botão do cabeçalho (o mesmo id_sessao no início, no fim e no clique); teclado (o Tab chega
@@ -1116,7 +1117,13 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     const a = p.querySelectorAll('a');
     const rb = b.getBoundingClientRect(), rp = p.getBoundingClientRect();
     const livre = el => { const r = el.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!x && el.contains(x); };
-    return { botao: b.textContent.trim(), tipo: b.tagName.toLowerCase(), texto: p.textContent, links: a.length, linkTexto: a[0] && a[0].textContent,
+    // O texto em si (não a caixa da frase): numa linha só e dentro da largura do botão (pedido 29); a letra à vista, com o zoom do cabeçalho
+    const rg = document.createRange(); rg.selectNodeContents(p);
+    const rt = rg.getBoundingClientRect(), topos = [...rg.getClientRects()].filter(x => x.width > 0).map(x => x.top);
+    return { botao: b.textContent.trim(), tipo: b.tagName.toLowerCase(),
+      umaLinha: topos.length > 0 && Math.max(...topos) - Math.min(...topos) <= 2, dentro: rt.left >= rb.left - 1 && rt.right <= rb.right + 1,
+      larguraTexto: Math.round(rt.width * 10) / 10, larguraBotao: Math.round(rb.width * 10) / 10,
+      letraVisual: Math.round(parseFloat(getComputedStyle(p).fontSize) * rb.width / (b.offsetWidth || rb.width) * 10) / 10, texto: p.textContent, links: a.length, linkTexto: a[0] && a[0].textContent,
       href: a[0] && a[0].getAttribute('href'), alvo: a[0] && a[0].getAttribute('target'), rel: a[0] && a[0].getAttribute('rel'),
       abaixo: rp.top >= rb.bottom - 1 && rp.top - rb.bottom <= 16, junto: rp.left < rb.right && rb.left < rp.right,
       naTela: rp.top >= 0 && rp.bottom <= innerHeight && rp.left >= 0 && rp.right <= innerWidth, livre: livre(p) && livre(b) && livre(a[0]),
@@ -1151,7 +1158,11 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
         (f && !fraseCerta(f) ? ' (veio: ' + JSON.stringify(f) + ')' : ''));
       conferir(!!f && f.visivel && f.abaixo && f.junto && f.naTela && f.livre && f.letra <= 12,
         rotulo + ' · a frase ' + nome + ' fica logo abaixo do botão, na tela, em letra pequena (' + (f && f.letra) + ' px), sem nada por cima dela nem do botão (' + (f && f.r) + ')');
+      conferir(!!f && f.umaLinha && f.dentro,
+        rotulo + ' · a frase ' + nome + ' fica numa linha só, no máximo da largura do botão (pedido 29): texto de ' + (f && f.larguraTexto) + ' px, botão de ' + (f && f.larguraBotao) + ' px, letra de ' + (f && f.letraVisual) + ' px à vista');
     }
+    const semNota = await t.page.evaluate(() => !document.querySelector('.abertura__nota') && !/Suas respostas servem só|Como a gente cuida dos seus dados/.test(document.body.innerText));
+    conferir(semNota, rotulo + ' · a nota da capa saiu (pedido 29: "Elimine esse texto. Toda distração mata a conversão."): nem a nota, nem o texto dela');
     if (largura < 900) {
       // No fim da página, com a barra fixa (mais alta por causa da frase): o conteúdo da abertura acaba antes da barra
       const fim = await t.page.evaluate(() => {
@@ -1167,18 +1178,18 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     conferir(t.externas.length === 0, rotulo + ' · sem clique: nenhuma requisição para outro endereço' + (t.externas.length ? ' (' + t.externas.join(', ') + ')' : ''));
     await t.ctx.close();
 
-    // M2. O link da frase e o da nota abrem a política numa aba nova sem aceitar; o botão sobre o relatório de exemplo leva ao quiz sem aceitar
+    // M2. O link da frase (página e cabeçalho) abre a política numa aba nova sem aceitar; o botão sobre o relatório de exemplo leva ao quiz sem aceitar
     t = await abrir(browser, largura, PAGINA, [201], 201);
     await naTela(t.page, 'abertura');
     const abas = [];
-    for (const sel of ['.abertura__copy p.aceite a', '#cabSafra p.aceite a', '.abertura__nota a']) {
+    for (const sel of ['.abertura__copy p.aceite a', '#cabSafra p.aceite a']) {
       const [aba] = await Promise.all([t.ctx.waitForEvent('page', { timeout: 10000 }).catch(() => null), t.page.locator(sel).click()]);
       if (aba) { await aba.waitForLoadState().catch(() => {}); abas.push(new URL(aba.url()).pathname); await aba.close(); } else abas.push('nenhuma');
     }
     await t.page.waitForTimeout(300);
     m = await lerMedicao(t.page);
     conferir(abas.every(a => a === F.link.endereco) && m.hash === '#abertura' && m.escolha === null && m.guardados === 0 && nadaCarregado(m),
-      rotulo + ' · o link da frase (página e cabeçalho) e o da nota abrem ' + F.link.endereco + ' numa aba nova; o quiz fica na abertura, nada guardado, nada carregado (' + abas.join(', ') + ')');
+      rotulo + ' · o link da frase (página e cabeçalho) abre ' + F.link.endereco + ' numa aba nova; o quiz fica na abertura, nada guardado, nada carregado (' + abas.join(', ') + ')');
     await t.page.locator('.previa__botao').click();
     await naTela(t.page, 'nome');
     await t.page.waitForTimeout(400);

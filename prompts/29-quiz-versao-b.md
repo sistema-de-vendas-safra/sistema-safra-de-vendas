@@ -1,6 +1,6 @@
 # 29 · A versão b do quiz: o consentimento no clique e a headline da capa
 
-Pedido do Otávio, em duas mensagens coladas na conversa com o Claude Code online em 06/12/2026. O pedido do aviso de cookies que a primeira mensagem cita não tinha chegado à conversa; a segunda mensagem é o pedido completo, que junta os dois. Os textos abaixo são os das mensagens, como vieram. Resposta: prompts/29-quiz-versao-b-resposta.md.
+Pedido do Otávio, em duas mensagens coladas na conversa com o Claude Code online em 06/12/2026, e um ajuste na terceira, no mesmo dia, depois dos prints. O pedido do aviso de cookies que a primeira mensagem cita não tinha chegado à conversa; a segunda mensagem é o pedido completo, que junta os dois. Os textos abaixo são os das mensagens, como vieram. Resposta: prompts/29-quiz-versao-b-resposta.md.
 
 ---
 
@@ -49,3 +49,10 @@ PR
 Faça este pedido num branch e num PR separados, a partir da main, sem esperar o #13.
 
 Rode os testes, faça commit e push e pare antes de publicar.
+
+## Terceira mensagem, o ajuste depois dos prints
+
+Com dois recortes dos prints em 375: o primeiro mostra a frase do cabeçalho passando da largura do botão "Fazer a Análise"; o segundo, a nota da capa ("Suas respostas servem só para montar o seu diagnóstico e para a nossa equipe falar com você. Como a gente cuida dos seus dados: política de privacidade."). O texto da mensagem, como veio:
+
+- O texto deve ocupar no máximo a largura do botao em uma linha.
+- Elimine esse texto. Toda distração mata a conversão.

@@ -97,7 +97,8 @@
 //  pode ser pedido em qualquer contexto: novoContexto responde a ele com 404 e o anota em pedidosAoGtm (fora da lista fora), e o
 //  fechamento confere que todo pedido ao Google foi o gtm.js do contêiner, e nada mais. O catálogo v4 tem a linha (quiz-01, 3), e
 //  sem ela o início do quiz da página nova é recusado. A página da política fica sem medição. Na 12d, a escolha de cookies de
-//  cada sessão é o aceitou do clique em "Fazer a Análise" (o aparelho da equipe e quem para no contato também).
+//  cada sessão é o aceitou do clique em "Fazer a Análise" (o aparelho da equipe e quem para no contato também). A nota da capa
+//  saiu (pedido 29): o link da política da abertura, clicado pelas pessoas de teste, passa a ser o da frase do aceite.
 //
 // Só valores de mentira, gerados em tempo de execução. Só 127.0.0.1. Dados de pessoa de teste,
 // marcados (#102): nome começando por TESTE, e-mail @teste.invalid. Nada é gravado no repositório:
@@ -1079,7 +1080,8 @@ async function principal() {
       };
       const opcao = (v) => page.locator('[data-corpo] .opcao[data-valor="' + v + '"]').click();
       await naTela('abertura'); // v5: o quiz abre na abertura (a capa saiu do funil, quiz-01-pagina v4)
-      r.politica.abertura = await abrirLink(ctx, page.locator('.abertura__nota a').first());
+      // v21 (pedido 29): a nota da capa saiu; o link da política da abertura é o da frase do aceite, embaixo do botão da página
+      r.politica.abertura = await abrirLink(ctx, page.locator('.abertura__copy p.aceite a').first());
       await page.locator('.abertura__copy [data-acao="proximo"]').click();
       await naTela('nome'); await page.fill('#nomeIn', pessoa.nome.split(' ')[1]); await page.click('#seguir');
       await naTela('ramo'); await opcao(respostas.ramo);

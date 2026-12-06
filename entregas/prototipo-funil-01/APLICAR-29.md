@@ -47,8 +47,8 @@ O que vai ao ar:
 | Peça | Muda? |
 |---|---|
 | O banco (Supabase) | **Sim, antes de tudo:** uma linha nova no catálogo, (quiz-01, 3) (A1). Nenhuma tabela, função, permissão nem linha antiga muda. |
-| A página do quiz (/analise/) | **Sim:** v20, a versão b. Sem aviso; a frase embaixo dos três "Fazer a Análise"; o clique é o aceite; `versao_entrega` 3. Perguntas, pontuação, relatórios, caixa de aceite do contato, critério de qualificado e conversa iguais. |
-| A landing (/) | **Sim:** v9. Sem aviso; a frase embaixo das chamadas que levam ao quiz; o clique é o aceite. No banco, continua a versão 1. |
+| A página do quiz (/analise/) | **Sim:** v20, a versão b. Sem aviso; a frase embaixo dos três "Fazer a Análise", numa linha, no máximo da largura do botão; sem a nota da capa; o clique é o aceite; `versao_entrega` 3. Perguntas, pontuação, relatórios, caixa de aceite do contato, critério de qualificado e conversa iguais. |
+| A landing (/) | **Sim:** v9. Sem aviso; a frase embaixo das chamadas que levam ao quiz, numa linha, no máximo da largura da chamada; o clique é o aceite. No banco, continua a versão 1. |
 | A política (/politica-de-privacidade/) | **Sim:** sem aviso e sem medição; o texto novo dos trechos aprovados (política v12, feita depois da A2). |
 | O garçom (/api/) | Não (v8). Ele já aceita a versão 3; quem barra versão sem linha no catálogo é o banco. |
 | O Google Tag Manager, o Google Analytics e o Pixel | Não. Carregam do mesmo jeito, só que depois do clique, e não do "Aceitar". |
@@ -123,7 +123,7 @@ Faça o merge do pull request do pedido 29 no GitHub e diga no chat: "A1 feita, 
 Sem mandar contato. No navegador sem tela, como aparelho da equipe (o cookie svs_equipe=1), com o envio do contato e dos cliques (/api/fim-quiz e /api/evento) **e o pedido ao www.googletagmanager.com segurados no próprio navegador**, respondidos ali mesmo: nada sai para o garçom, o banco, o Triad CRM, o Google ou a Meta. Só as etapas vão ao banco, marcadas como da equipe (e ficam fora da leitura do funil).
 
 1. https://svsafra.gotriad.com.br/analise/ diz `versao: 20` no comentário do cabeçalho e manda `versao_entrega` 3; não tem aviso de cookies nem link "Cookies".
-2. Em 375, sem rolar: a frase embaixo do "Fazer a Análise" do cabeçalho, do da página e do botão fixo do rodapé, inteira e sem cobrir nada; em 1440, embaixo do cabeçalho e da página. Antes do clique, nenhum pedido ao Google nem à Meta (o script de estatística da Cloudflare, que a própria Cloudflare põe nas páginas, continua, #133).
+2. Em 375, sem rolar: a frase embaixo do "Fazer a Análise" do cabeçalho, do da página e do botão fixo do rodapé, inteira, numa linha, sem passar da largura do botão e sem cobrir nada; em 1440, embaixo do cabeçalho e da página. A nota da capa não aparece. Antes do clique, nenhum pedido ao Google nem à Meta (o script de estatística da Cloudflare, que a própria Cloudflare põe nas páginas, continua, #133).
 3. O link da frase abre /politica-de-privacidade/ numa aba nova, sem aceite.
 4. O clique no "Fazer a Análise" da página: o navegador guarda "aceito", o único pedido novo para fora é o gtm.js (segurado), e a página vai à primeira pergunta.
 5. https://svsafra.gotriad.com.br/: a frase embaixo das chamadas que levam ao quiz; o clique numa delas pede o gtm.js (segurado) e abre o quiz.
