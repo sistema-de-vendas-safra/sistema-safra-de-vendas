@@ -1071,7 +1071,11 @@ async function principal() {
       const ri = await inicioQuiz;
       r.inicio = ri && ri.status();
       r.direto = idaDireta(idas);
-      r.endereco = new URL(page.url());
+      // v21 (#135): o clique é o aceite, e a medição tira o id_sessao da barra do quiz logo que ele abre (para o código da visita não
+      // ir ao Google). O endereço com que a landing abriu o quiz é o do primeiro pedido de navegação a /analise/; a barra fica em r.barra
+      const ida = idas.find(u => new URL(u).pathname === '/analise/');
+      r.barra = page.url();
+      r.endereco = new URL(ida || r.barra);
       r.sessao = r.endereco.searchParams.get('id_sessao');
       r.noQuiz = await lerPagina(page);
       const naTela = async (id) => {
@@ -1172,6 +1176,9 @@ async function principal() {
   conferir(LISTA_FONTES['landing-02'].length === 0 || q1.naLanding.fontes.includes('Geist'), 'landing: Geist carregada de /fontes/, sem o Google (' + q1.naLanding.fontes.join(', ') + ')');
   conferir(q1.direto && q1.endereco.pathname === '/analise/' && q1.endereco.searchParams.get('utm_source') === 'bio' && q1.endereco.searchParams.get('utm_campaign') === 'funil-01' && /^sessao-[a-z0-9-]{1,60}$/.test(q1.sessao || ''),
     'landing: o botão do topo ("' + BOTAO_DO_TOPO + '") leva a /analise/ com utm_source=bio, utm_campaign=funil-01 e id_sessao no formato do banco');
+  const barra1 = q1.barra ? new URL(q1.barra) : null;
+  conferir(!!barra1 && barra1.pathname === '/analise/' && barra1.searchParams.get('id_sessao') === null && barra1.searchParams.get('utm_source') === 'bio',
+    'quiz (v21, #135): depois do clique, que é o aceite, a barra do quiz fica sem o id_sessao e com as utm (' + (barra1 ? barra1.search : 'não abriu') + ')');
   conferir(q1.inicio === 201, 'quiz: o início do quiz foi gravado ao abrir (POST /api/evento, ' + q1.inicio + ')');
   conferir(q1.noQuiz.modo === 'CSS1Compat' && q1.noQuiz.charset === 'UTF-8' && q1.noQuiz.titulo === 'Análise Estratégica do Sistema de Vendas' && !/Ã|Â/.test(q1.noQuiz.titulo),
     'quiz: modo padrão (' + q1.noQuiz.modo + '; 09.1), lido como UTF-8, título com os acentos certos (v7: o nome público da Análise, ficha-de-fatos#analise-nome-publico; ' + q1.noQuiz.titulo + ')');
@@ -1278,9 +1285,12 @@ async function principal() {
     const page = await ctx.newPage();
     page.on('console', m => consoleTexto.push(m.text()));
     await page.goto(BASE + '/?utm_source=bio');
+    // v21 (#135): o endereço da ida é o do pedido de navegação, porque o aceite do clique tira o id_sessao da barra do quiz
+    const idasF = [];
+    page.on('request', rq => { if (rq.isNavigationRequest() && rq.frame() === page.mainFrame()) idasF.push(rq.url()); });
     await botaoDaLanding(page, BOTAO_GRANDE).click();
     await page.waitForURL(/\/analise\/\?/, { timeout: 15000 }).catch(() => {});
-    const ida = new URL(page.url());
+    const ida = new URL(idasF.find(u => new URL(u).pathname === '/analise/') || page.url());
     conferir(ida.pathname === '/analise/' && ida.searchParams.get('utm_source') === 'bio' && /^sessao-[a-z0-9-]{1,60}$/.test(ida.searchParams.get('id_sessao') || '') && !ida.searchParams.has('utm_campaign'),
       'landing com /api/evento fora do ar: o botão continua levando a /analise/ com a utm presente e a sessão (10.10)');
     await ctx.close();
@@ -2530,9 +2540,12 @@ async function principal() {
       const page = await ctxA.newPage();
       page.on('console', m => consoleTexto.push(m.text()));
       await page.goto(BASE + '/' + BUSCA_ETAPAS);
+      // v21 (#135): a sessão vem do pedido de navegação, porque o aceite do clique tira o id_sessao da barra do quiz
+      const idasA = [];
+      page.on('request', rq => { if (rq.isNavigationRequest() && rq.frame() === page.mainFrame()) idasA.push(rq.url()); });
       await botaoDaLanding(page, BOTAO_GRANDE).click();
       await page.waitForURL(/\/analise\/\?/, { timeout: 15000 });
-      sessaoA = new URL(page.url()).searchParams.get('id_sessao');
+      sessaoA = new URL(idasA.find(u => new URL(u).pathname === '/analise/') || page.url()).searchParams.get('id_sessao');
       await naTelaDe(page)('abertura');
       await ateOContato(page, EXEMPLO);   // v21 (#135): o "Fazer a Análise" da abertura é o aceite
       await page.fill('#nome', PESSOA_ETAPAS.nome);
