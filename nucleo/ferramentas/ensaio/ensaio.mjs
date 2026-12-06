@@ -2682,7 +2682,13 @@ async function principal() {
     for (const e of ['nome', 'faturamento', 'contato', 'relatorio']) diretas[e] = await contar(`select count(distinct id_sessao) as n from public.etapas_vistas where etapa = $1 and gravado_em >= $2 and ${semEquipe}`, [e, corte]);
     const doFunil = (etapa) => { const l = daTabela('1 · funil').find(x => x.quebra === 'total' && x.item === etapa); return l ? Number(l.sessoes) : null; };
     const equipeFora = daTabela('0 · periodo').find(l => /equipe/.test(l.item));
-    const aceitouDireto = await contar(`select count(*) as n from public.escolhas_cookies where escolha = 'aceitou' and gravado_em >= $1 and ${semEquipe}`, [corte]);
+    // v21 (#135): a escolha é gravada no clique em "Fazer a Análise", antes da primeira etapa (nome). Como a consulta pronta, conta as
+    // sessões do período que aceitaram, seja qual for a hora da escolha (até a v20, a escolha do aviso vinha depois da primeira etapa)
+    const aceitouDireto = await contar(`select count(distinct id_sessao) as n from public.escolhas_cookies where escolha = 'aceitou' and ${semEquipe}
+      and id_sessao in (select id_sessao from public.eventos where tipo = 'inicio_quiz' and funil = 'funil-01' and gravado_em >= $1
+                        union select id_sessao from public.etapas_vistas where gravado_em >= $1
+                        union select id_sessao from public.escolhas_cookies where gravado_em >= $1
+                        union select id_sessao from public.barreiras_contato where gravado_em >= $1)`, [corte]);
     const aceitou = daTabela('2 · cookies').find(l => l.item === 'aceitou');
     const emailVazio = daTabela('3 · barreiras').find(l => l.item === 'email · vazio');
     const doAnuncio = daTabela('1 · funil').filter(l => l.quebra === 'utm_term' && l.utm_term === 'donos_de_agencia');
