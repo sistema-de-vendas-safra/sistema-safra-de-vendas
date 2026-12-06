@@ -6,7 +6,7 @@ aprovado_por:
   otavio: pendente
 depende_de:
   - id: decisoes
-    versao: 22
+    versao: 23
   - id: aviso-de-cookies
     versao: 5
   - id: politica-de-privacidade
@@ -28,7 +28,7 @@ desatualizado: true
 
 # APLICAR-29 · a versão b do quiz: o consentimento no clique
 
-Roteiro para levar ao ar o pedido 29 (prompts/29-quiz-versao-b.md; decisão do Otávio #135, em base/decisoes.md): a versão b do quiz, no mesmo endereço /analise/ (no banco, versão 3; nos registros e no painel, b), a landing com a mesma frase e a página da política sem medição.
+Roteiro para levar ao ar o pedido 29 (prompts/29-quiz-versao-b.md; decisões do Otávio #135 e #136, em base/decisoes.md): a versão b do quiz, no mesmo endereço /analise/ (no banco, versão 3; nos registros e no painel, b), com o texto novo da capa, a landing com a mesma frase e a página da política sem medição.
 
 **Versão 1 (06/12/2026): nada feito no ar.** O Claude parou antes de publicar, como o pedido manda.
 
@@ -38,7 +38,7 @@ O que vai ao ar:
 - **O clique conta como "aceitou":** guarda a escolha e só então carrega o Google Tag Manager, que carrega o Google Analytics e o Pixel da Meta, como o "Aceitar" fazia. Antes do clique, nada do Google nem da Meta. Não há recusa.
 - **A política fica sem medição** e, antes de ir ao ar, com o texto novo dos trechos que falam do aviso ou do aceite, aprovado por você (A2).
 - **No banco, o quiz passa a mandar a versão 3** no início, no fim e no clique. A versão 2 (a "a") fica no catálogo e nos eventos gravados até a hora da publicação.
-- **A headline da capa:** se o seu texto chegar antes da publicação, entra na b; se não, a b sai só com o consentimento e a headline vira a versão c.
+- **O texto da capa (#136):** o selo "Análise Estratégica do Funil", a headline "Recupere o dinheiro escondido nos leads que ficaram para trás", a sub-headline nova e, logo acima do botão da página, "Bônus Gratuito: Plano de Ação de 90 dias". No celular (375), tudo cabe na primeira tela com o botão à vista.
 
 **Nenhum lead de teste no quiz publicado:** o envio ao Triad CRM está ligado. A conferência no ar (B3) é como aparelho da equipe, com o envio do contato e dos cliques e o pedido ao Google segurados no próprio navegador.
 
@@ -47,7 +47,7 @@ O que vai ao ar:
 | Peça | Muda? |
 |---|---|
 | O banco (Supabase) | **Sim, antes de tudo:** uma linha nova no catálogo, (quiz-01, 3) (A1). Nenhuma tabela, função, permissão nem linha antiga muda. |
-| A página do quiz (/analise/) | **Sim:** v20, a versão b. Sem aviso; a frase embaixo dos três "Fazer a Análise", numa linha, no máximo da largura do botão; sem a nota da capa; o clique é o aceite; `versao_entrega` 3. Perguntas, pontuação, relatórios, caixa de aceite do contato, critério de qualificado e conversa iguais. |
+| A página do quiz (/analise/) | **Sim:** v20, a versão b. Sem aviso; a frase embaixo dos três "Fazer a Análise", numa linha, no máximo da largura do botão; sem a nota da capa; o selo, a headline, a sub-headline e o bônus novos (#136); o clique é o aceite; `versao_entrega` 3. Perguntas, pontuação, relatórios, caixa de aceite do contato, critério de qualificado e conversa iguais. |
 | A landing (/) | **Sim:** v9. Sem aviso; a frase embaixo das chamadas que levam ao quiz, numa linha, no máximo da largura da chamada; o clique é o aceite. No banco, continua a versão 1. |
 | A política (/politica-de-privacidade/) | **Sim:** sem aviso e sem medição; o texto novo dos trechos aprovados (política v12, feita depois da A2). |
 | O garçom (/api/) | Não (v8). Ele já aceita a versão 3; quem barra versão sem linha no catálogo é o banco. |
@@ -89,9 +89,9 @@ select id_entrega, versao, tipo_entrega, funil, publicada_em, retirada_em
 
 Leia em prompts/29-quiz-versao-b-resposta.md, seção "Os trechos da política", cada trecho que fala do aviso de cookies ou do aceite, com o texto proposto. Responda no chat: "aprovado", ou o que muda em cada um. O Claude aplica o texto aprovado na política (v12), sobe o commit no mesmo pull request e só então a B pode começar. A b não vai ao ar com a política dizendo que existe um aviso com "Aceitar" e "Recusar".
 
-## A3 · A headline da capa (você, se quiser, antes da B)
+## A3 · O texto da capa (feito)
 
-Mande o texto no chat. O Claude troca só a headline, roda o teste do quiz, sobe o commit e acrescenta a linha no registro de versões. Se não mandar, a b sai sem ela, e a headline vira a versão c, com a próxima linha do catálogo (quiz-01, 4).
+O texto chegou em 06/12/2026 (quarta mensagem do pedido 29; #136) e entrou na b: o selo, a headline, a sub-headline e o bônus acima do botão, com uma linha por elemento no registro de versões. Conferido antes de aplicar, em 375: tudo cabe na primeira tela com o botão à vista. Nada a fazer aqui; a b não leva a headline para a versão c.
 
 ## A4 · O merge e o "pode publicar" (você)
 
@@ -123,7 +123,7 @@ Faça o merge do pull request do pedido 29 no GitHub e diga no chat: "A1 feita, 
 Sem mandar contato. No navegador sem tela, como aparelho da equipe (o cookie svs_equipe=1), com o envio do contato e dos cliques (/api/fim-quiz e /api/evento) **e o pedido ao www.googletagmanager.com segurados no próprio navegador**, respondidos ali mesmo: nada sai para o garçom, o banco, o Triad CRM, o Google ou a Meta. Só as etapas vão ao banco, marcadas como da equipe (e ficam fora da leitura do funil).
 
 1. https://svsafra.gotriad.com.br/analise/ diz `versao: 20` no comentário do cabeçalho e manda `versao_entrega` 3; não tem aviso de cookies nem link "Cookies".
-2. Em 375, sem rolar: a frase embaixo do "Fazer a Análise" do cabeçalho, do da página e do botão fixo do rodapé, inteira, numa linha, sem passar da largura do botão e sem cobrir nada; em 1440, embaixo do cabeçalho e da página. A nota da capa não aparece. Antes do clique, nenhum pedido ao Google nem à Meta (o script de estatística da Cloudflare, que a própria Cloudflare põe nas páginas, continua, #133).
+2. Em 375, sem rolar: a frase embaixo do "Fazer a Análise" do cabeçalho, do da página e do botão fixo do rodapé, inteira, numa linha, sem passar da largura do botão e sem cobrir nada; em 1440, embaixo do cabeçalho e da página. A nota da capa não aparece. Em 375, sem rolar, o selo, a headline, a sub-headline, a linha do bônus, o botão da página e a frase dele, inteiros, com o texto da #136. Antes do clique, nenhum pedido ao Google nem à Meta (o script de estatística da Cloudflare, que a própria Cloudflare põe nas páginas, continua, #133).
 3. O link da frase abre /politica-de-privacidade/ numa aba nova, sem aceite.
 4. O clique no "Fazer a Análise" da página: o navegador guarda "aceito", o único pedido novo para fora é o gtm.js (segurado), e a página vai à primeira pergunta.
 5. https://svsafra.gotriad.com.br/: a frase embaixo das chamadas que levam ao quiz; o clique numa delas pede o gtm.js (segurado) e abre o quiz.
@@ -171,7 +171,7 @@ Na b, "aceitou" é quem clicou num "Fazer a Análise"; "sem escolha registrada" 
 ## Fontes
 
 - prompts/29-quiz-versao-b.md (o pedido) e prompts/29-quiz-versao-b-resposta.md (os trechos da política, os prints e as perguntas).
-- base/decisoes.md v22 (#135); entregas/documentos/aviso-de-cookies.md v5 (a frase); entregas/documentos/politica-de-privacidade.md v11.
+- base/decisoes.md v23 (#135 e #136); base/ficha-de-fatos.md v12 (analise-bonus); entregas/documentos/aviso-de-cookies.md v5 (a frase); entregas/documentos/politica-de-privacidade.md v11.
 - dados/banco/catalogo-prototipo.sql v4; dados/banco/README.md v11.
 - entregas/quizzes/quiz-01/pagina/ (v20); entregas/landings/landing-page-02/ (v9); entregas/prototipo-funil-01/medicao.mjs e montar-site.mjs (v27); entregas/registro-de-versoes/ (v1).
 - entregas/prototipo-funil-01/APLICAR-27.md v2 (o jeito de publicar e a volta, que este roteiro repete).

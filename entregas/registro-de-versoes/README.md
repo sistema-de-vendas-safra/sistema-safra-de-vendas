@@ -14,7 +14,9 @@ depende_de:
   - id: banco-catalogo-prototipo
     versao: 4
   - id: decisoes
-    versao: 22
+    versao: 23
+  - id: ficha-de-fatos
+    versao: 12
 desatualizado: true
 ---
 
@@ -47,6 +49,6 @@ Para separar os dados de cada versão no banco: pelo número (`versao_entrega` 2
 
 ## Estado
 
-A versão a está no ar desde 05/12/2026, 19h56min03s em Brasília (f3410d86). A b, a landing v9 e a política sem medição estão no repositório (pedido 29) e vão ao ar juntas pelo roteiro entregas/prototipo-funil-01/APLICAR-29.md; a data e a hora entram na publicação. A headline nova da capa do quiz depende do texto do Otávio: se não chegar até a publicação, ela vira a versão c.
+A versão a está no ar desde 05/12/2026, 19h56min03s em Brasília (f3410d86). A b, a landing v9 e a política sem medição estão no repositório (pedido 29) e vão ao ar juntas pelo roteiro entregas/prototipo-funil-01/APLICAR-29.md; a data e a hora entram na publicação. O texto novo da capa do quiz (o selo, a headline, a sub-headline e o bônus acima do botão) chegou em 06/12/2026 e entrou na b (#136), uma linha por elemento.
 
 Rascunho até o Otávio aprovar o formato. Desatualizado porque depende de documentos marcados (nucleo/regras/versionamento.md, 11.1).

@@ -43,7 +43,7 @@
 // carrega o Tag Manager, então, nos casos que entram pelo botão, a única requisição para outro endereço permitida é o gtm.js
 // (soOCarregador). Seção da medição, nas três larguras: sem clique (nenhum aviso, nada guardado, nada para fora; a frase do aceite
 // logo abaixo de cada "Fazer a Análise" com data-aceite, na tela e livre, numa linha só e no máximo da largura do botão, com o link
-// para a política numa aba nova; a nota da capa saiu; no celular, a barra fixa com a frase não cobre o fim da página); o link da
+// para a política numa aba nova; a nota da capa saiu; o texto da capa da b (#136) e, no celular, a capa na primeira tela com o botão à vista; no celular, a barra fixa com a frase não cobre o fim da página); o link da
 // frase (página e cabeçalho) abre a política sem aceitar, e o botão sobre o
 // relatório de exemplo leva ao quiz sem aceitar; o clique no botão da página com o id_sessao no endereço (o primeiro pedido para
 // fora é o gtm.js do GTM-T6L4QTB8, só o Google, pagina_limpa e origem_limpa sem o id_sessao, o endereço da barra limpo, só a análise
@@ -1165,6 +1165,20 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     }
     const semNota = await t.page.evaluate(() => !document.querySelector('.abertura__nota') && !/Suas respostas servem só|Como a gente cuida dos seus dados/.test(document.body.innerText));
     conferir(semNota, rotulo + ' · a nota da capa saiu (pedido 29: "Elimine esse texto. Toda distração mata a conversão."): nem a nota, nem o texto dela');
+    // A capa da b (#136; pedido 29, quarta mensagem): o texto do Otávio e, no celular, tudo na primeira tela com o botão à vista
+    const capa = await t.page.evaluate(async () => {
+      window.scrollTo(0, 0); await new Promise(r => setTimeout(r, 300));
+      const q = s => document.querySelector(s), txt = s => q(s) ? q(s).textContent.replace(/\s+/g, ' ').trim() : null;
+      const bo = q('.abertura__bonus'), b = q('#botaoAbertura').getBoundingClientRect(), f = q('.abertura__copy p.aceite').getBoundingClientRect();
+      return { selo: txt('.abertura__olho'), h1: txt('.abertura h1'), sub: txt('.abertura__lede'), bonus: txt('.abertura__bonus'),
+        forte: bo && bo.querySelector('strong') ? bo.querySelector('strong').textContent : null, colado: !!bo && bo.nextElementSibling === q('#botaoAbertura'),
+        fimBotao: Math.round(b.bottom), fimFrase: Math.round(f.bottom), alt: innerHeight };
+    });
+    const capaCerta = capa.selo === 'Análise Estratégica do Funil' && capa.h1 === 'Recupere o dinheiro escondido nos leads que ficaram para trás' &&
+      capa.sub === 'Responda algumas perguntas sobre o seu funil de vendas e veja, etapa por etapa, o que fazer a partir de hoje para vender mais, sem investir um único real em anúncios.' &&
+      capa.bonus === 'Bônus Gratuito: Plano de Ação de 90 dias' && capa.forte === 'Bônus Gratuito:' && capa.colado;
+    conferir(capaCerta, rotulo + ' · a capa da b (#136): o selo, a headline, a sub-headline e, logo acima do botão da página, o bônus, com o texto do Otávio' + (capaCerta ? '' : ' (veio: ' + JSON.stringify(capa) + ')'));
+    if (largura < 900) conferir(capa.fimFrase <= capa.alt, rotulo + ' · no celular, sem rolar, a capa cabe na primeira tela com o botão à vista (pedido 29): o botão da página termina a ' + capa.fimBotao + ' px do alto e a frase dele a ' + capa.fimFrase + ', numa tela de ' + capa.alt + ' (sobram ' + (capa.alt - capa.fimFrase) + ')');
     if (largura < 900) {
       // No fim da página, com a barra fixa (mais alta por causa da frase): o conteúdo da abertura acaba antes da barra
       const fim = await t.page.evaluate(() => {
