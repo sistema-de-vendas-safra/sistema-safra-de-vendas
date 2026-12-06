@@ -1,5 +1,9 @@
 // Monta a pasta do site do protótipo do funil-01 a partir das entregas · Node, sem dependências
-// id: prototipo-funil-01 · versao 22 · rascunho · otavio: pendente (ver README.md desta pasta)
+// id: prototipo-funil-01 · versao 27 · rascunho · otavio: pendente (ver README.md desta pasta)
+// v27 (#135, 06/12/2026; prompts/29-quiz-versao-b.md): o aviso de cookies sai. O bloco da medição (medicao.mjs v27) fica só em
+// / e em /analise/, com o aceite no clique dos botões marcados com data-aceite; a página da política fica sem medição nenhuma
+// (sem o bloco e sem nada do Google). A montagem confere que / e /analise/ têm a frase do aceite do aviso-de-cookies v5, com o
+// link para a política numa aba nova, e algum botão com data-aceite.
 // v22 (25/11/2026, respostas do Otávio ao pedido 24): (1) #130: no quiz montado, a meta safra-revisao = desligada, que esconde o
 // painel "Telas" e faz o endereço com #tela abrir sempre a abertura (a entrega não muda: aberta direto, o painel continua).
 // (2) Confere que o programa da landing não tem mais a contagem com os marcadores de antes (#131) e que a regra de estilo que
@@ -39,7 +43,7 @@
 import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync, cpSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { acrescentarMedicao, MARCA_INICIO, MARCA_FIM, CARREGADOR_GTM, CODIGO_GTM, CHAVE_ESCOLHA, VERSAO_DO_AVISO } from './medicao.mjs';
+import { acrescentarMedicao, MARCA_INICIO, MARCA_FIM, CARREGADOR_GTM, CODIGO_GTM, CHAVE_ESCOLHA, VERSAO_DO_AVISO, FRASE_DO_ACEITE, MARCA_DO_ACEITE } from './medicao.mjs';
 import { montarPaginaPolitica, CAMINHO_DA_POLITICA } from './pagina-politica.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -132,7 +136,7 @@ for (const item of MAPA) {
     // Medição (v9; #116): o bloco de medicao.mjs logo depois da meta charset
     try {
       html = acrescentarMedicao(html);
-      mudancas.push('aviso de cookies e Tag Manager acrescentados depois da meta charset');
+      mudancas.push('aceite no clique e Tag Manager acrescentados depois da meta charset');
       paginasComMedicao.push(nomeNoSite);
     } catch (e) { problema(nomeNoSite + ': ' + e.message); }
     writeFileSync(alvo, html);
@@ -146,19 +150,18 @@ for (const item of MAPA) {
     relatorio.push(posix.join(item.para, pasta) + '/ (cópia da pasta inteira)');
   }
 }
-// A política de privacidade (v11; #117): página montada do texto para o lead, com a medição como as outras
+// A política de privacidade (v11; #117): página montada do texto para o lead. Desde a v27 (#135), sem medição nenhuma
+const PAGINAS_SEM_MEDICAO = [CAMINHO_DA_POLITICA];
 try {
   const pol = montarPaginaPolitica();
   let html = pol.html;
   for (const [fn, nome] of [[garantirCharset, 'charset'], [h => garantirNoindex(h, CAMINHO_DA_POLITICA), 'noindex'], [h => garantirViewport(h, CAMINHO_DA_POLITICA), 'viewport']]) html = fn(html).html;
-  html = acrescentarMedicao(html);
   mkdirSync(join(SITE, dirname(CAMINHO_DA_POLITICA)), { recursive: true });
   writeFileSync(join(SITE, CAMINHO_DA_POLITICA), html);
-  paginasComMedicao.push(CAMINHO_DA_POLITICA);
-  relatorio.push(CAMINHO_DA_POLITICA + ' (montada da política de privacidade v' + pol.versao + ', ' + pol.status + ', só o texto para o lead; aviso de cookies e Tag Manager acrescentados)');
+  relatorio.push(CAMINHO_DA_POLITICA + ' (montada da política de privacidade v' + pol.versao + ', ' + pol.status + ', só o texto para o lead; sem medição, #135)');
 } catch (e) { problema(CAMINHO_DA_POLITICA + ': ' + e.message); }
-relatorio.push('medição (v9; #116): aviso de cookies (texto do aviso-de-cookies v' + VERSAO_DO_AVISO + ') e Google Tag Manager ' + CODIGO_GTM +
-  ', que só carrega depois do "Aceitar"; o navegador guarda só a escolha (' + CHAVE_ESCOLHA + '); em ' + (paginasComMedicao.join(' e ') || 'nenhuma página'));
+relatorio.push('medição (v27; #116, #122 e #135): aceite no clique dos botões com ' + MARCA_DO_ACEITE + ' (frase do aviso-de-cookies v' + VERSAO_DO_AVISO + ') e Google Tag Manager ' + CODIGO_GTM +
+  ', que só carrega depois do clique; o navegador guarda só a escolha (' + CHAVE_ESCOLHA + '); em ' + (paginasComMedicao.join(' e ') || 'nenhuma página') + '; sem medição em ' + PAGINAS_SEM_MEDICAO.join(' e '));
 
 // ··· 1b. Fontes de cada página (10.7): o arquivo de fonte e a licença do pacote, em fontes/ ao lado da página ···
 for (const item of MAPA) {
@@ -218,6 +221,11 @@ function separarMedicao(bruto, arquivo) {
   const inicios = bruto.split(MARCA_INICIO).length - 1, fins = bruto.split(MARCA_FIM).length - 1;
   if (!arquivo.endsWith('.html')) {
     if (inicios || fins) problema(arquivo + ': marcador do bloco da medição fora de um HTML');
+    return { bloco: '', fora: bruto, inicio: -1 };
+  }
+  // A página sem medição (v27; #135): nenhum marcador, e tudo conta como fora do bloco
+  if (PAGINAS_SEM_MEDICAO.includes(arquivo)) {
+    if (inicios || fins) problema(arquivo + ': a página da política fica sem medição, e tem o bloco (#135)');
     return { bloco: '', fora: bruto, inicio: -1 };
   }
   // Sem o bloco certo, tudo conta como fora dele: o carregador, se houver, vira pedido a outro endereço
@@ -313,6 +321,20 @@ for (const arquivo of arquivosDoSite.filter(a => a.endsWith('.js'))) {
   if (/O seu mês vira em \[/.test(readFileSync(join(SITE, arquivo), 'utf8'))) problema(arquivo + ': a contagem do mês ainda com os marcadores (#131)');
 }
 if (arquivosDoSite.includes('index.html') && !/\[data-name="Logo Safra"\]\s*\{\s*display:\s*none\s*!important/.test(readFileSync(join(SITE, 'index.html'), 'utf8'))) problema('index.html: sem a regra que esconde o logo do Safra (#129)');
+// v27 (#135): cada página com medição tem a frase do aceite (as três partes, com o link para a política numa aba nova) e algum
+// botão marcado com data-aceite; nenhuma página tem mais o aviso de cookies nem o link "Cookies"
+const escaparHtml = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+for (const arquivo of paginasComMedicao) {
+  if (!arquivosDoSite.includes(arquivo)) continue;
+  const bruto = readFileSync(join(SITE, arquivo), 'utf8');
+  const fora = separarMedicao(bruto, arquivo).fora;
+  const partes = [FRASE_DO_ACEITE.antes, FRASE_DO_ACEITE.link.texto, FRASE_DO_ACEITE.link.endereco];
+  if (!partes.every(t => fora.includes(t) || fora.includes(escaparHtml(t)))) problema(arquivo + ': sem a frase do aceite do aviso-de-cookies v' + VERSAO_DO_AVISO + ' ("' + FRASE_DO_ACEITE.antes + FRASE_DO_ACEITE.link.texto + FRASE_DO_ACEITE.depois + '")');
+  if (!fora.includes(MARCA_DO_ACEITE)) problema(arquivo + ': nenhum botão marcado com ' + MARCA_DO_ACEITE + ' (o clique que é o aceite, #135)');
+}
+for (const arquivo of arquivosDoSite.filter(a => a.endsWith('.html'))) {
+  if (/aviso-cookies/.test(readFileSync(join(SITE, arquivo), 'utf8'))) problema(arquivo + ': ainda tem o aviso de cookies (saiu na v27, #135)');
+}
 // As páginas do mapa de rotas existem (v11: e a política; v14: o quiz em analise/, e nada em quiz/)
 for (const p of ['index.html', 'analise/index.html', CAMINHO_DA_POLITICA]) if (!arquivosDoSite.includes(p)) problema('falta a página ' + p);
 if (arquivosDoSite.some(a => a.startsWith('quiz/'))) problema('sobrou a pasta quiz/ no site montado (o quiz fica em analise/; #120)');
@@ -327,4 +349,4 @@ if (problemas.length) {
   for (const p of problemas) console.log('  ' + p);
   process.exit(1);
 }
-console.log('Tudo certo: charset utf-8 no início, noindex e viewport em todo HTML, o bloco da medição uma vez em cada HTML, antes de qualquer outro programa, com o consentimento padrão negado antes do carregador do Tag Manager, todos os caminhos e todas as imagens do programa da landing existem no site e nenhuma página pede arquivo a outro endereço, salvo o carregador do Tag Manager (' + CARREGADOR_GTM + '), só dentro do bloco da medição, que só roda depois do "Aceitar".');
+console.log('Tudo certo: charset utf-8 no início, noindex e viewport em todo HTML, o bloco da medição uma vez em / e em /analise/, com a frase do aceite e o botão marcado, e nenhum na política, antes de qualquer outro programa, com o consentimento padrão negado antes do carregador do Tag Manager, todos os caminhos e todas as imagens do programa da landing existem no site e nenhuma página pede arquivo a outro endereço, salvo o carregador do Tag Manager (' + CARREGADOR_GTM + '), só dentro do bloco da medição, que só roda depois do clique num botão marcado com o aceite (ou com o aceite já guardado).');

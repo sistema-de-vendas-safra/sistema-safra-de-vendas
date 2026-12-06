@@ -1,41 +1,49 @@
 ---
 id: aviso-de-cookies
-versao: 4
+versao: 5
 status: decidido
 aprovado_por:
-  otavio: 2026-11-18
+  otavio: 2026-12-06
 depende_de:
   - id: politica-de-privacidade
     versao: 7
   - id: decisoes
-    versao: 12
+    versao: 22
 desatualizado: true
 ---
 
-# Aviso de cookies · rascunho
+# Aviso de cookies · o aceite no clique
 
 ## Para a equipe (não vai para a página)
 
-**Para que serve.** Pedir a quem visita a escolha entre aceitar e recusar as duas medições, a do Google Analytics e a do Pixel da Meta, antes de qualquer coisa do Google ou da Meta carregar (decisão do Otávio, 12/11/2026, #116, revista pela #122 em 18/11/2026). Um "Aceitar" só cobre as duas; "Recusar" recusa as duas. Até o "Aceitar", a página não guarda nada no navegador e não fala com ninguém de fora; depois da escolha, a página guarda só a escolha (com o aceite, o Google Analytics grava os cookies dele, como diz a política). O que fica guardado, o que o Google Analytics registra e como mudar a escolha estão na política (`politica-de-privacidade` v3, item 7); este documento tem só o texto do aviso.
+**Desde a v5 (decisão do Otávio, 06/12/2026, #135; prompts/29-quiz-versao-b.md), não há mais aviso de cookies.** O consentimento é dado no clique em "Fazer a Análise". Logo abaixo de cada botão que leva ao quiz, em letra pequena, vai a frase do bloco `consentimento`, abaixo, com "Política de Privacidade" como link para a política, numa aba nova. O clique conta como "aceitou": a página guarda a escolha como guardava com o "Aceitar" e só então carrega o Google Tag Manager, que carrega o Google Analytics e o Pixel da Meta, do mesmo jeito que o "Aceitar" carregava. Antes do clique, nada do Google nem da Meta. **Não há opção de recusa: quem não concorda não clica.** O jurídico deu o ok para esta forma de consentimento (Otávio, 06/12/2026); ele fica registrado na #135, no lugar do ok da #122, que era do aviso com "Aceitar" e "Recusar".
 
-**Onde aparece.** No protótipo do funil-01, no topo de / (landing-page-02), de /analise/ (o quiz; até 14/11/2026, em /quiz/; #120) e da página da política, sem cobrir nada: nem o botão "Fazer a Análise" nem a barra fixa do rodapé do quiz no celular. Entra pela montagem do site (entregas/prototipo-funil-01/montar-site.mjs, parte 17.2 do pedido 17), nunca nas entregas. Aparece enquanto não há escolha guardada; com a escolha guardada, não aparece de novo, também na outra página. O link discreto do fim da página (chave `reabrir`) abre o aviso de novo para mudar a escolha.
+**Onde a frase aparece.** No protótipo do funil-01: em /analise/ (o quiz, versão b, `quiz-01-pagina` v20), embaixo dos três "Fazer a Análise" da abertura (o do cabeçalho, o da página e o botão fixo do rodapé no celular); em / (`landing-page-02` v9), embaixo de cada botão que leva ao quiz ("Fazer a Análise" e "Faça uma Análise..."). A página da política fica sem medição nenhuma. Diferente do aviso, a frase mora nas páginas (entregas), porque o lugar dela depende do desenho de cada botão; a montagem do site e os testes conferem que o texto de cada página é o deste bloco. O que muda no aceite (guardar a escolha e carregar o Tag Manager) continua no bloco da medição que a montagem acrescenta (entregas/prototipo-funil-01/medicao.mjs): ele pega o clique em qualquer elemento marcado com `data-aceite`, a marca que as páginas põem nesses botões.
 
-**Regras do aviso** (#116 e #122; prompts/17-medicao-google.md): "Aceitar" e "Recusar" com o mesmo peso visual; nada do Google nem da Meta antes do "Aceitar" (o Pixel entra só pelo Google Tag Manager); o consentimento de anúncio do Google fica sempre negado; o código da visita (id_sessao) não vai ao Google nem à Meta.
+**Regras que continuam** (#116 e #122): nada do Google nem da Meta antes do aceite (o Pixel entra só pelo Google Tag Manager); o consentimento de anúncio do Google fica sempre negado; o código da visita (id_sessao) não vai ao Google nem à Meta; o navegador guarda só a escolha.
 
-**Status.** Decidido: o texto da v4 é o do pacote v7, aprovado pelo Otávio e pelo jurídico em 18/11/2026 (#122). Desatualizado porque a política, de que depende, está marcada (nucleo/regras/versionamento.md v3, 11.1).
+**Status.** Decidido: a frase é a do Otávio, com o ok do jurídico (#135). Desatualizado porque a política, de que depende, está marcada (nucleo/regras/versionamento.md v3, 11.1). A política ainda descreve o aviso com "Aceitar" e "Recusar": os trechos e o texto novo proposto estão em prompts/29-quiz-versao-b-resposta.md, para o Otávio aprovar antes da publicação.
 
-**Como ler o bloco.** A montagem do protótipo lê o texto do bloco `aviso` abaixo. Uma chave por linha, no formato `chave: valor`, com o valor numa linha só e sem aspas. As chaves são fixas: titulo, texto, aceitar, recusar, politica e reabrir. Mudar o texto é mudar aqui, subir a versão e montar o site de novo. Um link vai no formato `[texto](/caminho/)`, só para um endereço do próprio site, começando por "/"; na página, ele abre numa aba nova (desde a v2, a política, em /politica-de-privacidade/; #117). `{{a definir: ...}}` é dado que ainda não existe; na página, aparece como o texto visível "[a definir: ...]", como no quiz. A chave termina no primeiro dois-pontos seguido de espaço; o resto da linha é o valor, mesmo com outros dois-pontos. O `texto` cita o link "Cookies": se o valor de `reabrir` mudar, o `texto` muda junto.
+**Como ler o bloco.** Uma chave por linha, no formato `chave: valor`, com o valor numa linha só e sem aspas. A única chave é `frase`. Um link vai no formato `[texto](/caminho/)`, só para um endereço do próprio site, começando por "/"; na página, ele abre numa aba nova. Mudar a frase é mudar aqui, subir a versão, mudar a frase nas duas páginas e montar o site de novo: a montagem e os testes recusam a página com a frase diferente.
 
-## Texto do aviso
+## Texto do aceite
 
-```aviso
-titulo: Cookies e medição
-texto: A gente quer medir como este site é usado, com o Google Analytics, e medir os nossos anúncios no Facebook e no Instagram, com o Pixel da Meta. Os dois usam cookies e só entram se você aceitar. Se você recusar, nada muda na página. Dá para mudar a escolha depois, no link Cookies, no fim da página.
-aceitar: Aceitar
-recusar: Recusar
-politica: Como a gente cuida dos seus dados: [política de privacidade](/politica-de-privacidade/).
-reabrir: Cookies
+```consentimento
+frase: Ao clicar, você aceita a nossa [Política de Privacidade](/politica-de-privacidade/).
 ```
+
+## O que mudou na versão 5
+
+Decisão do Otávio, 06/12/2026 (base/decisoes.md, #135; prompts/29-quiz-versao-b.md), com o ok do jurídico. O aviso de cookies sai das três páginas, e o consentimento passa a ser dado no clique em "Fazer a Análise", com a frase do bloco `consentimento` embaixo de cada botão que leva ao quiz. O bloco `aviso` saiu; o texto dele, até a v4, era:
+
+- titulo: Cookies e medição
+- texto: A gente quer medir como este site é usado, com o Google Analytics, e medir os nossos anúncios no Facebook e no Instagram, com o Pixel da Meta. Os dois usam cookies e só entram se você aceitar. Se você recusar, nada muda na página. Dá para mudar a escolha depois, no link Cookies, no fim da página.
+- aceitar: Aceitar
+- recusar: Recusar
+- politica: Como a gente cuida dos seus dados: [política de privacidade](/politica-de-privacidade/).
+- reabrir: Cookies
+
+O aprovado_por do Otávio fica com a data de 06/12/2026, porque a frase é a dele. depende_de: politica-de-privacidade 7 e decisoes 22.
 
 ## O que mudou na versão 4
 
@@ -51,6 +59,7 @@ Respostas do Otávio aos "a definir" do funil, 13/11/2026 (base/decisoes.md, #11
 
 ## Fontes
 
+- base/decisoes.md (`decisoes` v22), #135: o aviso sai, o aceite no clique em "Fazer a Análise", a frase e o ok do jurídico; prompts/29-quiz-versao-b.md.
 - base/decisoes.md (`decisoes` v12), #122: o "Aceitar" cobre o Google Analytics e o Pixel da Meta; o texto do bloco, do pacote v7.
 - entregas/documentos/politica-de-privacidade.md (`politica-de-privacidade` v7), item 7: as duas medições, os cookies de cada uma e como mudar a escolha.
 
