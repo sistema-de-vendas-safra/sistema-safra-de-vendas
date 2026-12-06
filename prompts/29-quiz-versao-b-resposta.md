@@ -138,7 +138,7 @@ Rodar de novo não duplica nem muda nada. Se aparecer uma mensagem em vermelho, 
 
 Rodados inteiros em 06/12/2026, numa máquina Linux na nuvem, depois do ajuste dos prints:
 
-- **Quiz** (nucleo/ferramentas/prints/testar-quiz-01.js): **966 de 966**. São as 955 da primeira rodada do pedido 29 e 11 novas: a linha só e a largura de cada frase, com a letra que só diminui o que precisa, e a nota da capa fora, em 375, 360 e 1440.
+- **Quiz** (nucleo/ferramentas/prints/testar-quiz-01.js): **971 de 971**. São as 955 da primeira rodada do pedido 29, 11 do ajuste dos prints (a linha só e a largura de cada frase, com a letra que só diminui o que precisa, e a nota da capa fora, em 375, 360 e 1440) e 5 do texto da capa (o texto nas três larguras e, em 375 e 360, a capa na primeira tela com o botão à vista). Na primeira rodada com a capa nova, 2 falharam por erro do próprio teste (a conferência nova voltava a página ao topo antes da conferência da barra fixa, que conta com a página no fim); corrigido no teste, sem mudança na página.
 - **Landing** (testar-landing-02.js): **53 de 53**, com a linha só e a largura de cada uma das 10 frases nas três larguras.
 - **Garçom** (entregas/garcom/teste/testar-garcom.mjs): **569 de 569**.
 - **Migração do banco** (dados/banco/testar-migracao.mjs, com o catálogo v4): **232 de 232**.
