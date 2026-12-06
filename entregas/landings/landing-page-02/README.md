@@ -1,6 +1,6 @@
 ---
 id: landing-page-02
-versao: 8
+versao: 9
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -14,15 +14,19 @@ depende_de:
   - id: banco-catalogo-prototipo
     versao: 3
   - id: decisoes
-    versao: 16
+    versao: 22
   - id: ficha-de-fatos
     versao: 8
   - id: quiz-01-copy
     versao: 7
+  - id: aviso-de-cookies
+    versao: 5
 desatualizado: true
 ---
 
 # Landing-page-02 · página de vendas do Sistema de Vendas Safra
+
+**Versão 9 (06/12/2026, pedido 29, decisão do Otávio #135).** O aviso de cookies sai (o bloco da medição v27 não tem mais aviso nem link "Cookies"), e o consentimento passa a ser o clique numa chamada que leva ao quiz ("Fazer a Análise" do cabeçalho e "Faça uma Análise Estratégica do Sistema de Vendas"). No programa da página (index.html): cada uma dessas chamadas ganha a marca `data-aceite` e, logo abaixo, em letra pequena, a frase do bloco consentimento de entregas/documentos/aviso-de-cookies.md (v5), "Ao clicar, você aceita a nossa Política de Privacidade.", com "Política de Privacidade" como link para /politica-de-privacidade/, numa aba nova. O clique guarda "aceito" e só então carrega o Google Tag Manager, como o "Aceitar" fazia, e leva ao quiz como antes; o quiz já abre com a medição. Não há recusa. Dois acertos do desenho: numa coluna com espaço entre as peças (o gap do bloco), a frase fica a 8 px da chamada, e não a gap mais a margem (eram 23 a 26 px); e o clique no link da frase para ali (o programa da página, que leva todo link do cabeçalho até o cartão da oferta, não o recebe), para a política abrir na aba nova. O número da landing no banco continua 1: a etiqueta da visita não muda (o registro de versões, entregas/registro-de-versoes/, diz o que mudou). Teste: nucleo/ferramentas/prints/testar-landing-02.js, com a seção nova do aceite em 1440, 375 e 360 (sem aviso e nada carregado antes do clique; as 10 chamadas à vista marcadas, cada uma com a frase logo abaixo, na tela e sem nada por cima; o link da frase abrindo a política numa aba nova sem aceite; o clique guardando "aceito" e carregando só o gtm.js; a política sem medição), rodado inteiro em 06/12/2026 numa máquina Linux na nuvem: **50 conferências, todas certas**. Os prints topo e oferta, em 375 e em 1440, foram regravados com a frase. Publicação junto com o quiz b, pelo roteiro entregas/prototipo-funil-01/APLICAR-29.md.
 
 **Versão 8 (25/11/2026, #126, #127, #129 e #131; respostas do Otávio ao pedido 24).** Quatro mudanças, que vão ao ar na mesma publicação do pedido 24 (entregas/prototipo-funil-01/APLICAR-24.md, v2). Os textos da v7 ficam, aprovados pelo Otávio, com uma exceção, a primeira abaixo.
 

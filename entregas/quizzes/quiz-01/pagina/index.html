@@ -3,7 +3,7 @@
 <!--
 ---
 id: quiz-01-pagina
-versao: 19
+versao: 20
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -27,11 +27,13 @@ depende_de:
   - id: garcom
     versao: 8
   - id: decisoes
-    versao: 19
+    versao: 22
   - id: landing-page-02
-    versao: 8
+    versao: 9
   - id: politica-de-privacidade
     versao: 7
+  - id: aviso-de-cookies
+    versao: 5
 desatualizado: true
 ---
 Quiz-01 · pagina (rascunho, nada vai ao ar). Ponto de partida: fontes/quiz-01-repositorio-2026-11-08/mockups/quiz-diagnostico.html.
@@ -48,6 +50,7 @@ A partir da v16 (pedido do Junior, 03/12/2026), todo relatório termina com o co
 Etapas do quiz (v17; pedido 25 e o adendo do Google Analytics, 04/12/2026): para saber em que tela as pessoas param, medido no nosso banco, com ou sem o aceite dos cookies. A página manda ao garcom v8 (POST /api/medicao) cada etapa vista pela primeira vez na sessão (19 etapas, de nome a relatorio, com a ordem, os segundos desde a abertura e as cinco utm do inicio_quiz), cada campo que barra uma tentativa de envio no contato (o campo e o motivo, nunca o valor) e a primeira escolha no aviso de cookies. No mesmo momento, a etapa e a barreira vão ao dataLayer (quiz_etapa e quiz_barreira), sem sessão, resposta nem dado da pessoa; o Tag Manager decide o que sai. Antes de publicar (resposta do Otávio, 04/12/2026: nenhuma resposta ao Google, nem indireta), numeros e chute vão ao dataLayer como uma etapa só, valores (ordem 11), e a conversa (17) não vai; no banco, nada muda. Com o cookie svs_equipe=1, os avisos ao banco levam equipe: true. Dispara e esquece (fetch com keepalive, falha silenciosa); nada fica guardado no navegador. Fluxo, perguntas, pontuação, relatório, aceite, os eventos de antes e os avisos de antes ao dataLayer continuam iguais; versao_entrega continua 2.
 Critério do fim (v18; pedido 26, decisão do Otávio #132, 04/12/2026): qualificado é quem fatura a partir de R$ 50 mil por mês e tem pelo menos um vendedor (CRITERIO_DO_FIM = 'junior'); o lead score continua calculado e no pacote, só não decide. Passam a ser qualificados também a faixa c e o eliminatório só pelo valor médio. Seguem sozinhos o qualificado e o id_qualificado do pacote, o quiz_qualificado do dataLayer e a tela do fim (a conversa gratuita). A nota do "Tenho interesse" fica fixa na frase de antes (pergunta 2). Perguntas, pontuação, relatório, textos das telas, aceite e versao_entrega continuam iguais.
 A conversa para todo mundo (v19; pedido 27, decisão do Otávio #134, 05/12/2026): depois do "montando", todos vão para a conversa gratuita, também quem tem o funil saudável e quem não se qualificou. O qualificado vê o texto de hoje. Quem não se qualificou vê a pergunta "Quer conversar com o meu time sobre o seu diagnóstico? É gratuito, e a gente olha com você por onde começar com o que você já tem." e, depois do "Sim", "Fechou, [nome]. Alguém do meu time chama você no WhatsApp." (resposta do Otávio, opção b); o "Agora não" e o clique (quero-conversa ou agora-nao) são os de hoje. "Ver meu diagnóstico" abre o relatório certo (qualificado ou não, etapa fraca ou funil saudável), que termina só com o convite do WhatsApp, como depois da conversa desde a v16. A conversa volta ao dataLayer como quiz_etapa, etapa_id conversa, ordem 17. Perguntas, pontuação, cálculo, aceite, pacote e versao_entrega continuam iguais.
+A versão b (v20; pedido 29, decisão do Otávio #135, 06/12/2026; prompts/29-quiz-versao-b.md): o aviso de cookies sai e o consentimento é dado no clique em "Fazer a Análise". Logo abaixo de cada um dos três botões da abertura (o do cabeçalho, o da página e o fixo do rodapé no celular), em letra pequena, a frase "Ao clicar, você aceita a nossa Política de Privacidade.", com "Política de Privacidade" como link para /politica-de-privacidade/, numa aba nova (o texto é o do bloco consentimento de entregas/documentos/aviso-de-cookies.md v5; a montagem e o teste conferem). Os três botões levam a marca data-aceite: o bloco da medição que a montagem acrescenta pega o clique, guarda "aceito" e só então carrega o Tag Manager. O "Fazer a Análise" do relatório de exemplo (o botão sobre a prévia) continua levando ao quiz, mas não é aceite: não tem a frase embaixo (escolha provisória, pergunta 2 da resposta do pedido 29). A escolha que vai ao banco (/api/medicao, tipo cookies) passa a ser o primeiro clique num botão com data-aceite na sessão, sempre aceitou. versao_entrega sobe para 3 (no banco, versão 3; nos registros e no painel, b), com a linha nova do catálogo, que tem de estar no banco antes da publicação. Nada mais muda na capa; perguntas, pontuação, cálculo, relatório, aceite da caixa e pacote continuam iguais. A headline da capa entra quando o texto do Otávio chegar.
 -->
 <title>Análise Estratégica do Sistema de Vendas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -242,8 +245,17 @@ body[data-largura="abertura"] .cab-safra{display:block}
   .abertura__copy .btn-safra--grande{display:flex;width:100%;font-size:16px}
   .abertura__copy .btn-safra--grande .btn-safra__texto{flex:1}
   body[data-largura="abertura"][data-barra] .barra-safra{display:block;position:fixed;z-index:30;left:0;right:0;bottom:0;padding:12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));background:color-mix(in srgb,var(--papel) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--linha);animation:barra-safra-sobe .25s var(--curva)}
-  body[data-largura="abertura"][data-barra] .proto{bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
+  body[data-largura="abertura"][data-barra] .proto{bottom:calc(104px + env(safe-area-inset-bottom, 0px))}
+  /* v20: a barra ficou mais alta com a frase do aceite (cerca de 93px mais a margem do aparelho); o fim da capa reserva o espaço dela */
+  body[data-largura="abertura"]{padding-bottom:calc(116px + env(safe-area-inset-bottom, 0px))}
 }
+/* O aceite no clique (v20; #135): a frase em letra pequena logo abaixo de cada "Fazer a Análise" da abertura. No cabeçalho, ela fica
+   sob o botão, dentro da margem de baixo da faixa, sem mudar a altura do cabeçalho; na página e na barra do rodapé, em fluxo normal */
+.aceite{margin:10px 0 0;font-family:'Geist',system-ui,sans-serif;font-size:12px;font-weight:400;line-height:1.35;color:var(--ardosia)}
+.aceite a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.cab-safra__acao{position:relative;flex:none;display:flex}
+.cab-safra .aceite{position:absolute;top:calc(100% + 3px);right:0;margin:0;font-size:11px;line-height:1.3;white-space:nowrap;color:#a9b7af}
+.barra-safra .aceite{margin:6px 0 0;font-size:11.5px;text-align:center}
 @media (max-width:419px){ .cab-safra__linha{zoom:.893} }
 @media (max-width:374px){ .cab-safra__linha{zoom:.857} }
 @media (max-width:359px){ .cab-safra__linha{zoom:.76} }
@@ -741,6 +753,9 @@ const fato = (k, parte) => { const f = FATOS[k]; return f.bloqueado ? '[a defini
 // A política de privacidade, publicada no site do protótipo (#117): o link abre numa aba nova, para o diagnóstico não se perder
 const POLITICA = {endereco:'/politica-de-privacidade/'};
 const LINK_POLITICA = '<a href="' + POLITICA.endereco + '" target="_blank" rel="noopener">política de privacidade</a>';
+// O aceite no clique (v20; #135): a frase que vai logo abaixo de cada "Fazer a Análise" da abertura, com o texto do bloco
+// consentimento de entregas/documentos/aviso-de-cookies.md (v5). Mudou lá, muda aqui: a montagem e o teste conferem.
+const FRASE_ACEITE = '<p class="aceite">Ao clicar, você aceita a nossa <a href="' + POLITICA.endereco + '" target="_blank" rel="noopener">Política de Privacidade</a>.</p>';
 
 /* ··· LEAD SCORE: a regra de base/lead-score.md, versao 3 (pendente-aprovacao), num lugar só ···
    Para ajustar pontos, faixas ou eliminatórios, mude só este objeto. As respostas entre aspas são as opções do quiz, letra por letra.
@@ -789,9 +804,11 @@ const LEAD_SCORE = {
 const CRITERIO_DO_FIM = 'junior';
 
 /* ··· Etiquetas do pacote (dados/planta/planta.md, versao 4, "Etiquetas obrigatórias em todo evento") ···
-   versao_entrega 2: esta versão da página muda o fim do quiz (14.2) e o aceite (13.4), então é uma versão nova da entrega
-   no catálogo (dados/banco/catalogo-prototipo.sql, linha quiz-01 versão 2; 10.15). A versão 1 foi a da página v2. */
-const ETIQUETAS = {funil:'funil-01', entrega:'quiz-01', versao_entrega:2};
+   versao_entrega 3 (v20; pedido 29, #135): a versão b, com o aceite no clique em "Fazer a Análise", no lugar do aviso de cookies.
+   Precisa da linha quiz-01 versão 3 no catálogo (dados/banco/catalogo-prototipo.sql v4) antes de ir ao ar: sem ela, todo envio
+   volta "pacote recusado". Nos registros e no painel, a versão 2 é a "a" e a 3 é a "b" (entregas/registro-de-versoes/).
+   versao_entrega 2 (página v3 a v19): o fim do quiz (14.2) e o aceite da caixa (13.4). A versão 1 foi a da página v2. */
+const ETIQUETAS = {funil:'funil-01', entrega:'quiz-01', versao_entrega:3};
 // Valores aceitos de cada utm, da tabela de origens do funil-01 (funis/funil-01/funil.md, "Origens e links"). Fora da lista: vazio (pergunta 5.5).
 // meta-ads saiu da reserva na v10 (#121). utm_campaign continua fechada em funil-01.
 const UTM_ACEITAS = {utm_source:['stories', 'bio', 'reels', 'email', 'whatsapp', 'meta-ads'], utm_campaign:['funil-01']};
@@ -1088,7 +1105,8 @@ function graficoBarras(vol, o){
    O botão "Fazer a Análise" (Botão/Primário), como na página de vendas. O desenho da seta vem da landing-page-02 (pagina/a/) e
    fica embutido aqui, sem pedir arquivo a ela. O logo do Safra saiu na v13 (#129: ele não aparece em página nenhuma do site). */
 const SETA_SAFRA = '<svg class="btn-safra__seta" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.33333 10H15.8333M10.8333 15L15.8333 10L10.8333 5" fill="none" stroke="#0A100D" stroke-width="1.875" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const botaoSafra = (texto, classe, id) => '<button type="button" class="btn-safra' + (classe ? ' ' + classe : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-acao="proximo">' +
+// v20 (#135): os três "Fazer a Análise" levam a marca data-aceite: o clique é o aceite (o bloco da medição pega o clique)
+const botaoSafra = (texto, classe, id) => '<button type="button" class="btn-safra' + (classe ? ' ' + classe : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-acao="proximo" data-aceite>' +
   '<span class="btn-safra__brilho" aria-hidden="true"></span><span class="btn-safra__faixa" aria-hidden="true"></span><span class="btn-safra__reflexo" aria-hidden="true"></span>' +
   '<span class="btn-safra__texto">' + texto + '</span>' + SETA_SAFRA + '<span class="btn-safra__borda" aria-hidden="true"></span></button>';
 // Celular: quando o botão da abertura sai da tela (ou fica sob o cabeçalho), o mesmo botão aparece fixo no rodapé (CSS: [data-barra])
@@ -1134,7 +1152,7 @@ function telaAbertura(){
     '<h1 id="foco" tabindex="-1"><span class="l">Descubra onde sua</span> <span class="l">equipe de vendas está</span> <span class="l">perdendo performance</span></h1>' +
     '<p class="abertura__lede">Diagnóstico completo das 4 etapas do funil de vendas: <strong>pré-qualificação</strong>, <strong>agendamento</strong>, <strong>comparecimento</strong> e <strong>fechamento</strong>.</p>' +
     '<ul class="abertura__meta"><li>' + ICO.relogio + '8 minutos</li><li>' + ICO.ok + fato('analise_gratuidade') + '</li></ul>' +
-    botaoSafra('Fazer a Análise', 'btn-safra--grande', 'botaoAbertura') +
+    botaoSafra('Fazer a Análise', 'btn-safra--grande', 'botaoAbertura') + FRASE_ACEITE +
     '<p class="abertura__nota">Suas respostas servem só para montar o seu diagnóstico e para a nossa equipe falar com você. Como a gente cuida dos seus dados: ' + LINK_POLITICA + '.</p></div></section>';
 }
 /* ··· Conversa: o que o Junior fala antes e depois de cada pergunta ··· */
@@ -1920,7 +1938,7 @@ $('#avisoEnvio').addEventListener('click', e => {
 /* ··· Medição das etapas do quiz (v17; pedido 25; garçom v8, POST /api/medicao; migração 006) ···
    Para saber em que tela as pessoas param, medido no nosso banco, com ou sem o aceite dos cookies. Três avisos ao banco, todos
    sem dado de pessoa: a etapa vista (uma vez por etapa por sessão: voltar uma tela não manda de novo), cada campo que barra uma
-   tentativa de envio no contato (o campo e o motivo, nunca o valor) e a primeira escolha no aviso de cookies. A etapa e a
+   tentativa de envio no contato (o campo e o motivo, nunca o valor) e a primeira escolha de cookies da sessão (desde a v20, o primeiro clique num "Fazer a Análise" da abertura, #135). A etapa e a
    barreira vão também ao dataLayer, no mesmo momento (quiz_etapa e quiz_barreira; adendo do Google Analytics ao pedido 25), sem
    sessão, resposta nem dado da pessoa, nem indireta (ETAPA_NO_DATALAYER: numeros e chute viram valores; a conversa, que até a v18 não ia, vai desde a v19, porque aparece para todo mundo), com ou sem aceite: quem decide o que sai é o Tag Manager, que só carrega depois do
    "Aceitar". A página não espera a resposta, não avisa e não tenta de novo (fetch com keepalive; falha silenciosa), e tudo fica
@@ -2004,16 +2022,16 @@ function tentativaBarrada(ev){
 }
 document.addEventListener('pointerup', tentativaBarrada, {capture:true, passive:true});
 document.addEventListener('touchend', tentativaBarrada, {capture:true, passive:true});
-// A escolha no aviso de cookies (o aviso é do bloco da medição, montado pela montagem do site): só a primeira da sessão, só
-// ao banco. Quem já escolheu numa visita anterior não vê o aviso, e a sessão fica sem escolha registrada.
+// A escolha de cookies (v20; #135): não há mais aviso; o clique num "Fazer a Análise" da abertura (os três botões com data-aceite)
+// é o aceite. Vai ao banco como aceitou, só o primeiro da sessão, mesmo que a pessoa já tenha aceitado antes, na landing ou numa
+// visita anterior. Não há recusa. Até a v19, ia a escolha feita no aviso (aceitou ou recusou), e quem já tinha escolhido não ia.
 document.addEventListener('click', ev => {
   try {
     if (escolhaMedida) return;
-    const b = ev.target && ev.target.closest ? ev.target.closest('#aviso-cookies [data-escolha]') : null;
-    const escolha = b ? {aceito:'aceitou', recusado:'recusou'}[b.getAttribute('data-escolha')] : null;
-    if (!escolha) return;
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-aceite]') : null;
+    if (!b) return;
     escolhaMedida = true;
-    medir({tipo:'cookies', id_sessao:ID_SESSAO, escolha:escolha});
+    medir({tipo:'cookies', id_sessao:ID_SESSAO, escolha:'aceitou'});
   } catch (x) {}
 }, true);
 
@@ -2330,8 +2348,9 @@ document.title = fato('analise_nome_publico');
 $('#topo .marca').lastChild.nodeValue = fato('nome_agencia');
 const h = (location.hash || '').slice(1);
 // Cabeçalho e barra do rodapé da landing-page-02: só aparecem na abertura (CSS). Os botões levam ao mesmo próximo passo (v4)
-$('#cabSafra').innerHTML = '<div class="cab-safra__linha"><p class="cab-safra__titulo">Você já pagou pelas suas próximas vendas</p>' + botaoSafra('Fazer a Análise') + '</div>';
-$('#barraSafra').innerHTML = botaoSafra('Fazer a Análise');
+// v20 (#135): a frase do aceite logo abaixo do botão, no cabeçalho e na barra do rodapé
+$('#cabSafra').innerHTML = '<div class="cab-safra__linha"><p class="cab-safra__titulo">Você já pagou pelas suas próximas vendas</p><div class="cab-safra__acao">' + botaoSafra('Fazer a Análise') + FRASE_ACEITE + '</div></div>';
+$('#barraSafra').innerHTML = botaoSafra('Fazer a Análise') + FRASE_ACEITE;
 [$('#cabSafra'), $('#barraSafra')].forEach(el => el.addEventListener('click', e => { if (atual === 'abertura' && e.target.closest('[data-acao="proximo"]')) { clearTimeout(tAuto); avancar(); } }));
 // A capa saiu do funil (v4): o quiz abre na abertura
 mostrar(REVISAO && tela(h) ? h : 'abertura', {revisao:true});
