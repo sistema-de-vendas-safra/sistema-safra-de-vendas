@@ -1153,19 +1153,8 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       rotulo + ' · os três "Fazer a Análise" da abertura (cabeçalho, página e barra do rodapé) levam a marca do aceite, e só eles (' + marcados.join(' | ') + ')');
     const previa = await t.page.evaluate(sel => { const b = document.querySelector('.previa__botao'); return !!b && !b.matches(sel) && !(b.nextElementSibling && b.nextElementSibling.matches('p.aceite')); }, ACEITE);
     conferir(previa, rotulo + ' · o botão sobre o relatório de exemplo não é aceite: sem a marca e sem a frase (pergunta 2 da resposta do pedido 29)');
-    const lugares = [['#cabSafra', 'do cabeçalho', 'topo'], ['.abertura__copy', 'da página', 'botao']].concat(largura < 900 ? [['#barraSafra', 'fixo do rodapé', 'fim']] : []);
-    for (const [onde, nome, rolar] of lugares) {
-      const f = await lerFrase(t.page, onde, rolar);
-      conferir(fraseCerta(f), rotulo + ' · embaixo do "Fazer a Análise" ' + nome + ', a frase "' + medicao.TEXTO_DO_ACEITE + '", com "' + F.link.texto + '" como link para ' + F.link.endereco + ', numa aba nova' +
-        (f && !fraseCerta(f) ? ' (veio: ' + JSON.stringify(f) + ')' : ''));
-      conferir(!!f && f.visivel && f.abaixo && f.junto && f.naTela && f.livre && f.letra <= 12,
-        rotulo + ' · a frase ' + nome + ' fica logo abaixo do botão, na tela, em letra pequena (' + (f && f.letra) + ' px), sem nada por cima dela nem do botão (' + (f && f.r) + ')');
-      conferir(!!f && f.umaLinha && f.dentro && f.justa,
-        rotulo + ' · a frase ' + nome + ' fica numa linha só, no máximo da largura do botão, e a letra só diminui o que precisa (pedido 29): texto de ' + (f && f.larguraTexto) + ' px, botão de ' + (f && f.larguraBotao) + ' px, letra de ' + (f && f.letraVisual) + ' px à vista');
-    }
-    const semNota = await t.page.evaluate(() => !document.querySelector('.abertura__nota') && !/Suas respostas servem só|Como a gente cuida dos seus dados/.test(document.body.innerText));
-    conferir(semNota, rotulo + ' · a nota da capa saiu (pedido 29: "Elimine esse texto. Toda distração mata a conversão."): nem a nota, nem o texto dela');
-    // A capa da b (#136; pedido 29, quarta mensagem): o texto do Otávio e, no celular, tudo na primeira tela com o botão à vista
+    // A capa da b (#136; pedido 29, quarta mensagem): o texto do Otávio e, no celular, tudo na primeira tela com o botão à vista.
+    // Antes das frases: a leitura da frase do rodapé deixa a página no fim, e a conferência da barra, logo depois, conta com isso.
     const capa = await t.page.evaluate(async () => {
       window.scrollTo(0, 0); await new Promise(r => setTimeout(r, 300));
       const q = s => document.querySelector(s), txt = s => q(s) ? q(s).textContent.replace(/\s+/g, ' ').trim() : null;
@@ -1179,6 +1168,18 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       capa.bonus === 'Bônus Gratuito: Plano de Ação de 90 dias' && capa.forte === 'Bônus Gratuito:' && capa.colado;
     conferir(capaCerta, rotulo + ' · a capa da b (#136): o selo, a headline, a sub-headline e, logo acima do botão da página, o bônus, com o texto do Otávio' + (capaCerta ? '' : ' (veio: ' + JSON.stringify(capa) + ')'));
     if (largura < 900) conferir(capa.fimFrase <= capa.alt, rotulo + ' · no celular, sem rolar, a capa cabe na primeira tela com o botão à vista (pedido 29): o botão da página termina a ' + capa.fimBotao + ' px do alto e a frase dele a ' + capa.fimFrase + ', numa tela de ' + capa.alt + ' (sobram ' + (capa.alt - capa.fimFrase) + ')');
+    const lugares = [['#cabSafra', 'do cabeçalho', 'topo'], ['.abertura__copy', 'da página', 'botao']].concat(largura < 900 ? [['#barraSafra', 'fixo do rodapé', 'fim']] : []);
+    for (const [onde, nome, rolar] of lugares) {
+      const f = await lerFrase(t.page, onde, rolar);
+      conferir(fraseCerta(f), rotulo + ' · embaixo do "Fazer a Análise" ' + nome + ', a frase "' + medicao.TEXTO_DO_ACEITE + '", com "' + F.link.texto + '" como link para ' + F.link.endereco + ', numa aba nova' +
+        (f && !fraseCerta(f) ? ' (veio: ' + JSON.stringify(f) + ')' : ''));
+      conferir(!!f && f.visivel && f.abaixo && f.junto && f.naTela && f.livre && f.letra <= 12,
+        rotulo + ' · a frase ' + nome + ' fica logo abaixo do botão, na tela, em letra pequena (' + (f && f.letra) + ' px), sem nada por cima dela nem do botão (' + (f && f.r) + ')');
+      conferir(!!f && f.umaLinha && f.dentro && f.justa,
+        rotulo + ' · a frase ' + nome + ' fica numa linha só, no máximo da largura do botão, e a letra só diminui o que precisa (pedido 29): texto de ' + (f && f.larguraTexto) + ' px, botão de ' + (f && f.larguraBotao) + ' px, letra de ' + (f && f.letraVisual) + ' px à vista');
+    }
+    const semNota = await t.page.evaluate(() => !document.querySelector('.abertura__nota') && !/Suas respostas servem só|Como a gente cuida dos seus dados/.test(document.body.innerText));
+    conferir(semNota, rotulo + ' · a nota da capa saiu (pedido 29: "Elimine esse texto. Toda distração mata a conversão."): nem a nota, nem o texto dela');
     if (largura < 900) {
       // No fim da página, com a barra fixa (mais alta por causa da frase): o conteúdo da abertura acaba antes da barra
       const fim = await t.page.evaluate(() => {
