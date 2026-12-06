@@ -1,6 +1,6 @@
 # 29 · A versão b do quiz: o consentimento no clique e a headline da capa
 
-Pedido do Otávio, em duas mensagens coladas na conversa com o Claude Code online em 06/12/2026, e um ajuste na terceira, no mesmo dia, depois dos prints. O pedido do aviso de cookies que a primeira mensagem cita não tinha chegado à conversa; a segunda mensagem é o pedido completo, que junta os dois. Os textos abaixo são os das mensagens, como vieram. Resposta: prompts/29-quiz-versao-b-resposta.md.
+Pedido do Otávio, em duas mensagens coladas na conversa com o Claude Code online em 06/12/2026, um ajuste na terceira, no mesmo dia, depois dos prints, e o texto da capa na quarta. O pedido do aviso de cookies que a primeira mensagem cita não tinha chegado à conversa; a segunda mensagem é o pedido completo, que junta os dois. Os textos abaixo são os das mensagens, como vieram. Resposta: prompts/29-quiz-versao-b-resposta.md.
 
 ---
 
@@ -56,3 +56,20 @@ Com dois recortes dos prints em 375: o primeiro mostra a frase do cabeçalho pas
 
 - O texto deve ocupar no máximo a largura do botao em uma linha.
 - Elimine esse texto. Toda distração mata a conversão.
+
+## Quarta mensagem, o texto da capa
+
+Depois do pull request #14 aberto. O texto da mensagem, como veio:
+
+A headline chegou. A versão b leva estas mudanças na capa, além do aceite no clique:
+
+· Selo acima da headline: "Análise Estratégica do Funil"
+· Headline: "Recupere o dinheiro escondido nos leads que ficaram para trás"
+· Sub-headline: "Responda algumas perguntas sobre o seu funil de vendas e veja, etapa por etapa, o que fazer a partir de hoje para vender mais, sem investir um único real em anúncios."
+· Acima do botão "Fazer a Análise": "Bônus Gratuito: Plano de Ação de 90 dias". O plano de ação de 90 dias existe e é entregue; está confirmado.
+
+Antes de aplicar:
+1. Confira no celular (375) se tudo cabe na primeira tela com o botão à vista, e me mande o print. Se não couber, me diga o que sobra; não corte texto por conta própria.
+2. Registre cada elemento no registro de versões, com o antes (o texto atual, ou "não havia") e o depois.
+
+O resto do pedido continua igual. Pare antes de publicar.

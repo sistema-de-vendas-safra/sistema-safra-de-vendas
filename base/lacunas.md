@@ -1,6 +1,6 @@
 ---
 id: lacunas
-versao: 11
+versao: 12
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -217,6 +217,7 @@ Cada item traz: **o que é**, **valores e fontes**, **quem decide** e **o que de
 - **O que é:** o PDV-90 como saída da Análise; as iscas; o "AVS" (citado pelo Júnior, a esclarecer); o preço real do curso e da sessão; o fechamento que o Euclides queria fazer no fim da call de 07/11.
 - **Valores e fontes:** ficha-de-fatos#bonus-curso, ficha-de-fatos#bonus-caso; CTX §10; Doc Mestre online (Campanhas); Oferta online (Decisões do cliente, item 8).
 - **Quem decide:** o preço do curso e da sessão está entre as "Decisões do cliente" da Oferta online; o PDV-90 é do Júnior, com o Otávio (plano aprovado, parte 5, conflito 10); os demais, não registrado.
+- **Situação em 06/12/2026:** o Otávio confirmou o plano de ação de 90 dias como bônus gratuito da Análise (#136; ficha-de-fatos#analise-bonus); falta o Júnior (conflito-10). O resto da lacuna continua sem decisão.
 - **O que destrava:** a saída da Análise e o valor de referência dos bônus.
 - **Ver também:** conflito-10.
 
@@ -337,6 +338,7 @@ Cada item traz: **o que é**, **valores e fontes**, **quem decide** e **o que de
 - **Valores e fontes:** CTX §10 (lacuna 22); quiz; landing; Doc Mestre online (E.M.V.).
 - **Quem decide:** o Júnior, com o Otávio.
 - **O que destrava:** o fim do quiz-01 e a promessa da seção da Análise na landing-page-01.
+- **Situação em 06/12/2026:** do lado do Otávio, o plano existe e é entregue: "O plano de ação de 90 dias existe e é entregue; está confirmado." Ele entra na capa do quiz, versão b, como "Bônus Gratuito: Plano de Ação de 90 dias" (#136; ficha-de-fatos#analise-bonus, pendente-aprovacao do Júnior). Falta o Júnior; o que o plano traz e quando é entregue continuam sem decisão.
 - **Ver também:** lacuna-22.
 
 ### conflito-11

@@ -1,9 +1,9 @@
 ---
 id: ficha-de-fatos
-versao: 11
+versao: 12
 status: decidido
 aprovado_por:
-  otavio: 2026-12-05
+  otavio: 2026-12-06
 depende_de: []
 desatualizado: false
 ---
@@ -259,7 +259,15 @@ Aqui moram os fatos do Safra: preço, vagas, prazos, número de entregas, bônus
   - Botão "Faça uma Análise Estratégica do seu Sistema de Vendas" (landing, decidido pelo Otávio; até a #127, 25/11/2026).
   - "Diagnóstico de vendas" e o selo "Teste gratuito" (quiz).
 - **Status:** decidido (otavio: 2026-11-13, #117; 2026-11-25, #127). O conflito-02 é do Otávio; o Júnior e o Euclides ficam sabendo pela pauta de aprovação.
+- **Obs. (06/12/2026, #136):** na versão b do quiz, o selo acima da headline da capa diz "Análise Estratégica do Funil", com o texto do Otávio. O nome deste campo continua no resto: o título da aba do quiz, o relatório de exemplo da capa, o relatório do fim e as chamadas da landing ("Faça uma Análise Estratégica do Sistema de Vendas"). Se o selo é só da capa ou o nome novo da Análise está em pergunta (prompts/29-quiz-versao-b-resposta.md); se for o nome novo, este campo muda e a cascata segue dele.
 - **Obs.:** com a #92, a Análise passa a ser o diagnóstico do quiz. O nome público ficou em conflito de 08/11 a 13/11/2026 (Otávio, 08/11/2026; #117) e está decidido desde então. A #107 (09/11/2026) deu nome à conversa de venda (ficha-de-fatos#nome-call-de-venda), não à Análise.
+
+### analise-bonus
+- **Valor:** Plano de Ação de 90 dias, bônus gratuito de quem faz a Análise. Existe e é entregue.
+- **Forma de escrever na capa do quiz (#136):** "Bônus Gratuito: Plano de Ação de 90 dias", logo acima do botão "Fazer a Análise".
+- **Fonte:** #136 (Otávio, 06/12/2026, prompts/29-quiz-versao-b.md, quarta mensagem): "O plano de ação de 90 dias existe e é entregue; está confirmado."
+- **Status:** pendente-aprovacao (otavio: 2026-12-06, #136; junior: pendente). O conflito-10 diz que o plano de ação de 90 dias é do Júnior, com o Otávio; até a confirmação dele, o bônus vale para o protótipo, como ficha-de-fatos#nome-agencia.
+- **Obs.:** o que o plano traz e quando é entregue não estão escritos numa decisão. Na página do quiz, a conversa gratuita com o Júnior diz "Eu te apresento um plano de ação de 90 dias para aumentar a eficácia do sistema de vendas da sua empresa." Os 90 dias do nome não são ficha-de-fatos#duracao (os 90 dias do serviço). Ver conflito-10 e lacuna-22.
 
 ### analise-valor
 - **Valor:** não se aplica. A Análise não é cobrada: é sempre gratuita (ficha-de-fatos#analise-gratuidade; #124).
