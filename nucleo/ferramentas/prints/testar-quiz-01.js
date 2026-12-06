@@ -1264,14 +1264,19 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     // M5. Teclado: o Tab chega ao "Fazer a Análise" do cabeçalho e, logo depois, ao link da frase; o Enter no botão é o aceite
     t = await abrir(browser, largura, PAGINA, [201], 201);
     await naTela(t.page, 'abertura');
-    const focado = () => t.page.evaluate(sel => { const e = document.activeElement, c = getComputedStyle(e);
-      return { aceite: e.matches(sel), noCabecalho: !!e.closest('#cabSafra'), link: e.matches('p.aceite a'), texto: (e.textContent || '').trim(), visivel: e.matches(':focus-visible') && c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) >= 2 }; }, ACEITE);
+    // O contorno do foco à vista: a largura calculada vezes o zoom do cabeçalho (0,893 em 375 e 0,857 em 360). Os 2 px da página, com o
+    // zoom, dão 1,79 px, que o navegador arredonda para 1 pixel de tela. Antes de a frase ficar sem transição (pedido 29), o teste
+    // lia o contorno no meio da transição de 0,001 s do movimento reduzido, ainda nos 3 px iniciais, e pedia 2 px
+    const focado = () => t.page.evaluate(sel => { const e = document.activeElement, c = getComputedStyle(e), r = e.getBoundingClientRect();
+      const zoom = e.offsetWidth ? r.width / e.offsetWidth : 1, contorno = Math.round(parseFloat(c.outlineWidth) * zoom * 100) / 100;
+      return { aceite: e.matches(sel), noCabecalho: !!e.closest('#cabSafra'), link: e.matches('p.aceite a'), texto: (e.textContent || '').trim(), contorno,
+        visivel: e.matches(':focus-visible') && c.outlineStyle !== 'none' && contorno >= 0.99 }; }, ACEITE);
     let fb = null;
     for (let k = 0; k < 8; k++) { await t.page.keyboard.press('Tab'); fb = await focado(); if (fb.aceite) break; }
     await t.page.keyboard.press('Tab');
     const fl = await focado();
     conferir(fb.aceite && fb.noCabecalho && fl.link && fl.noCabecalho && fl.texto === F.link.texto && fl.visivel,
-      rotulo + ' · teclado: o Tab chega ao "Fazer a Análise" do cabeçalho e, logo depois, ao link "' + F.link.texto + '" da frase, com o foco visível (' + fb.texto + ', ' + fl.texto + ')');
+      rotulo + ' · teclado: o Tab chega ao "Fazer a Análise" do cabeçalho e, logo depois, ao link "' + F.link.texto + '" da frase, com o foco visível (' + fb.texto + ', ' + fl.texto + '; contorno de ' + fl.contorno + ' px à vista)');
     await t.page.keyboard.press('Shift+Tab');
     pedido = pedidoAoGoogle(t.page);
     await t.page.keyboard.press('Enter');
