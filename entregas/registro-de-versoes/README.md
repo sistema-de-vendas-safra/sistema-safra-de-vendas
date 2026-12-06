@@ -1,0 +1,52 @@
+---
+id: registro-de-versoes
+versao: 1
+status: rascunho
+aprovado_por:
+  otavio: pendente
+depende_de:
+  - id: quiz-01-pagina
+    versao: 20
+  - id: landing-page-02
+    versao: 9
+  - id: prototipo-funil-01
+    versao: 27
+  - id: banco-catalogo-prototipo
+    versao: 4
+  - id: decisoes
+    versao: 22
+desatualizado: true
+---
+
+# Registro de versões das páginas no ar
+
+Pedido do Otávio (06/12/2026, prompts/29-quiz-versao-b.md): um registro de cada versão das páginas, com o nome e o número, a data e a hora em que entrou no ar e cada mudança, com o elemento, o antes, o depois e o motivo. Começa pela a (versão 2 no banco) e pela b (versão 3) do quiz.
+
+## Onde estão os dados
+
+Em [versoes.csv](versoes.csv), uma linha por mudança. O GitHub mostra o arquivo como tabela; uma planilha abre direto.
+
+| Coluna | O que diz |
+|---|---|
+| pagina | o id da entrega (quiz-01, landing-page-02, politica-de-privacidade) |
+| endereco | o caminho no site svsafra.gotriad.com.br |
+| versao_nome | o nome da versão nos registros e no painel (a, b, c...). Só o quiz tem nome por enquanto |
+| versao_banco | o número que a página manda ao banco (versao_entrega), que precisa estar no catálogo public.entregas |
+| versao_da_pagina | a versão do documento da página no repositório (o cabeçalho do README da entrega) |
+| no_ar_desde_brasilia e no_ar_desde_utc | a hora em que a Cloudflare registrou a publicação, como no log.md |
+| publicacao | o id da versão na Cloudflare (wrangler deployments list) |
+| elemento, antes, depois, motivo | a mudança; o motivo cita a decisão (#n, em base/decisoes.md) ou o pedido |
+
+Para separar os dados de cada versão no banco: pelo número (`versao_entrega` 2 é a a, 3 é a b). As etapas da medição (`etapas_quiz`) não levam o número: separe pela hora de publicação (pergunta 4 da resposta do pedido 29).
+
+## Como acrescentar uma versão
+
+1. Antes da publicação: uma linha por mudança, com a data e a hora "a preencher na publicação". Uma versão nova do quiz ganha a letra seguinte e o número seguinte no banco, com a linha nova no catálogo (dados/banco/catalogo-prototipo.sql) rodada antes de publicar.
+2. Na publicação: a data e a hora exatas, em Brasília e em UTC, e o id da versão na Cloudflare, nas linhas da versão, iguais às do log.md.
+3. Nada se apaga: a versão que sai do ar continua no registro.
+
+## Estado
+
+A versão a está no ar desde 05/12/2026, 19h56min03s em Brasília (f3410d86). A b, a landing v9 e a política sem medição estão no repositório (pedido 29) e vão ao ar juntas pelo roteiro entregas/prototipo-funil-01/APLICAR-29.md; a data e a hora entram na publicação. A headline nova da capa do quiz depende do texto do Otávio: se não chegar até a publicação, ela vira a versão c.
+
+Rascunho até o Otávio aprovar o formato. Desatualizado porque depende de documentos marcados (nucleo/regras/versionamento.md, 11.1).
