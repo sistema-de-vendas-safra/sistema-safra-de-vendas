@@ -1,6 +1,6 @@
 ---
 id: ensaio-prototipo-funil-01
-versao: 21
+versao: 22
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -30,23 +30,25 @@ depende_de:
   - id: quiz-01-pagina
     versao: 20
   - id: landing-page-02
-    versao: 9
+    versao: 10
   - id: planilha-sdr-funil-01
     versao: 7
   - id: lead-score
     versao: 7
   - id: decisoes
-    versao: 22
+    versao: 24
   - id: regra-seguranca
     versao: 3
   - id: aviso-de-cookies
     versao: 5
   - id: politica-de-privacidade
-    versao: 7
+    versao: 12
 desatualizado: true
 ---
 
 # Ensaio geral do protótipo do funil-01
+
+**Versão 22 (07/12/2026, pedido 29, respostas do Otávio #137 e #138; quiz-01-pagina v20, ainda a b; landing-page-02 v10; decisoes v24).** Só os valores esperados mudam. (1) O nome da Análise é "Análise Estratégica do Funil" (#137): o título da aba do quiz, conferido no quiz feito a partir da landing e no link antigo, e, na conferência do programa "no ar" da landing, as chamadas "Faça uma Análise Estratégica do Funil", sem o nome de antes. (2) A mesma jornada para todos (#138): o TESTE Paulo Ensaio, que não se qualifica, vê na conversa a pergunta do qualificado e, depois do "Sim, eu quero", lê "Fechou, Paulo. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar." Na planilha e no aviso, nada muda: ele continua com qualificado = não, e o aviso com "Qualificado: não" na primeira linha. Rodado em 07/12/2026, numa máquina Linux na nuvem: **382 de 382**, em 309 segundos (o mesmo número da v21: as conferências são as mesmas, com os valores esperados novos).
 
 **Versão 21 (06/12/2026, pedido 29, decisão do Otávio #135; quiz-01-pagina v20, a versão b; landing-page-02 v9; prototipo-funil-01 v27; catálogo v4).** O aviso de cookies sai das três páginas, e o clique em "Fazer a Análise" (ou numa chamada da landing que leva ao quiz) é o aceite, com a frase "Ao clicar, você aceita a nossa Política de Privacidade." logo abaixo, numa linha, no máximo da largura do botão. (1) O catálogo v4 tem a linha (quiz-01, 3): sem ela, o início do quiz da versão b é recusado, como as outras linhas novas; com ela, o início e o fim do quiz levam a versão 3. (2) Como toda ida ao quiz passa por um clique de aceite, o gtm.js pode ser pedido em qualquer contexto: o ensaio o responde com 404, anota à parte e, no fechamento, confere que todo pedido ao Google foi o gtm.js do contêiner GTM-T6L4QTB8, e nada mais. (3) A seção 9, a medição, refeita, em 375, 360 e 1440: sem aviso; sem clique, nada guardado e nada para fora; um "recusado" de antes não carrega nada até o clique; o clique na chamada da landing pede o gtm.js primeiro, a pagina_limpa sai sem o id_sessao, e o quiz já abre com a medição; no banco, a visita e o início com a mesma sessão. (4) Na 12d, a escolha de cookies de cada sessão é o "aceitou" do clique em "Fazer a Análise". (5) A nota da capa saiu (pedido 29): o link da política da abertura, que as pessoas de teste clicam, passa a ser o da frase do aceite, embaixo do botão da página. A página da política fica sem medição. (6) Com o aceite no clique, a medição tira o id_sessao da barra do quiz logo que ele abre (para o código da visita não ir ao Google): o ensaio passa a ler a sessão do primeiro pedido de navegação a /analise/, e uma conferência nova diz que a barra fica sem o id_sessao e com as utm. (7) Na consulta pronta, a contagem direta dos cookies conta, como a função do banco, as sessões do período que aceitaram, seja qual for a hora da escolha: a escolha agora é gravada no clique em "Fazer a Análise", antes da primeira etapa. Rodado em 06/12/2026, numa máquina Linux na nuvem: **382 de 382**, em 305 segundos; de novo com o texto da capa da versão b (#136), sem mudança no ensaio: **382 de 382**, em 312 segundos.
 
