@@ -1,6 +1,6 @@
 ---
 id: prototipo-funil-01-aplicar-30
-versao: 1
+versao: 2
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -22,11 +22,11 @@ depende_de:
   - id: politica-de-privacidade
     versao: 13
   - id: registro-de-versoes
-    versao: 4
+    versao: 5
   - id: ensaio-prototipo-funil-01
     versao: 23
   - id: prototipo-funil-01
-    versao: 29
+    versao: 30
 desatualizado: true
 ---
 
@@ -35,6 +35,8 @@ desatualizado: true
 Roteiro para levar ao ar o pedido 30 (prompts/30-marca-do-clique-na-visita.md; decisão do Otávio #140, em base/decisoes.md): a visita grava, na coluna fbclid do próprio evento de visita, uma marca do código do clique da Meta, feita pelo garçom com uma chave secreta, na landing e no quiz; e a landing grava na visita a origem completa (as cinco utm).
 
 **Versão 1 (07/12/2026): nada feito no ar.** O Claude parou antes de publicar, como o pedido manda. Falta: a chave (A1), a migração 008 (A2), a aprovação da política v13 (A3) e o merge com o "pode publicar" (A4). **Em 07/12/2026, com as respostas do Otávio** (prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md; #141): a A1 e a A2 feitas pelo Otávio ("A1 feita. A2 feita, 24 de 24."); a A3 aprovada ("P1, P2 e P3 aprovados como estão."; o jurídico aprovou o P3) e aplicada pelo Claude na política v13; a A4 pelo Claude, numa exceção à regra 7 que o Otávio autorizou só para esta publicação, com o "Pode publicar." na mesma mensagem.
+
+**Versão 2 (07/12/2026): as partes A e B feitas.** O merge do #15 na main pelo Claude, no commit 8499d11f9772b26965b00498f383b634aba5fc3d. **No ar desde 07/12/2026, 12h41min25s em Brasília (15h41min25s UTC): a versão b35d875a-20ee-44ba-aa4e-2f85dcfedc4c da Cloudflare**, com o garçom v9, o quiz v21, a landing v11 e a política v13. A versão de volta é a 714deb48-fd1c-4b64-9758-5c6fc60afe4d (a 00524a0a com a chave da A1, criada pelo painel às 12h10min39s). Conferida no ar, 66 de 66. As consultas da C1 e da C2 já com a hora. Correção da B1, passo 4: o cofre tem cinco segredos, e não quatro; o quinto é SAFRA_CRM_WEBHOOK_URL, o endereço do envio ao Triad CRM, que já estava na 00524a0a (entregas/garcom/crm-outbox.mjs). Falta a parte C, sua.
 
 O que vai ao ar:
 
@@ -170,8 +172,10 @@ Os trechos P1 a P3 estão em prompts/30-marca-do-clique-na-visita-resposta.md, c
 1. A A1, a A2 com 24 de 24 e a A3 ditas por você no chat; a A4 feita.
 2. O que sobe é a main depois do merge. Entre ela e o que está no ar (o commit da 00524a0a), nas pastas do site, só o previsto: o garçom, a página do quiz, a landing, a política, os documentos e os READMEs; o wrangler.toml só nos comentários.
 3. A chave de publicação na variável **CLOUDFLARE_API_TOKEN**. O Claude confere sem mostrar o valor.
-4. `wrangler secret list --config entregas/prototipo-funil-01/wrangler.toml` mostra **só os nomes** dos quatro segredos: CHAVE_MARCA_DO_CLIQUE, CHAVE_PLANILHA, SUPABASE_CHAVE_PUBLICAVEL e SUPABASE_CHAVE_SECRETA. Os valores nunca aparecem. Sem a CHAVE_MARCA_DO_CLIQUE, o Claude **para e pede** a A1.
+4. `wrangler secret list --config entregas/prototipo-funil-01/wrangler.toml` mostra **só os nomes** dos cinco segredos: CHAVE_MARCA_DO_CLIQUE, CHAVE_PLANILHA, SAFRA_CRM_WEBHOOK_URL, SUPABASE_CHAVE_PUBLICAVEL e SUPABASE_CHAVE_SECRETA (na v1, "quatro", sem o do Triad CRM). Os valores nunca aparecem. Sem a CHAVE_MARCA_DO_CLIQUE, o Claude **para e pede** a A1.
 5. `wrangler deployments list --config entregas/prototipo-funil-01/wrangler.toml`: a versão no ar é a **00524a0a-e9c2-4a89-b168-caee59f022c7** ou uma criada depois dela só pela troca de segredo da A1. Essa é a **versão de volta**; o Claude anota o id. Se for outra, o Claude **para e pergunta**.
+
+**Feita (07/12/2026):** a A1, a A2 (24 de 24) e a A3 ditas no chat; a A4 feita (8499d11). Entre o commit da 00524a0a (57895f5) e a main, nas pastas do site, só o previsto; o wrangler.toml só nos comentários. A chave na CLOUDFLARE_API_TOKEN, sem mostrar o valor. Os cinco segredos, só os nomes, com a CHAVE_MARCA_DO_CLIQUE. No ar, a 714deb48, criada pelo painel às 12h10min39s com a mensagem "Add secret: CHAVE_MARCA_DO_CLIQUE", com o mesmo programa da 00524a0a (a mesma etag do script): é a versão de volta.
 
 ## B2 · A publicação (o Claude, 5 min)
 
@@ -182,6 +186,8 @@ Os trechos P1 a P3 estão em prompts/30-marca-do-clique-na-visita-resposta.md, c
 **Deu certo se:** a saída mostra o Current Version ID novo, os três limitadores de sempre, SAFRA_CRM_ENABLED como antes e os dois endereços; são enviados /, /analise/ e /politica-de-privacidade/ (o programa da landing não muda nesta versão).
 
 **Se der errado:** qualquer erro antes do fim não muda nada no ar. O Claude para e traz a mensagem.
+
+**Feita (07/12/2026):** montagem "Tudo certo", a partir da main (8499d11). O comando começou às 12h41min17s e terminou às 12h41min29s. **Current Version ID b35d875a-20ee-44ba-aa4e-2f85dcfedc4c, registrada às 12h41min25s em Brasília (15h41min25s UTC)**, com 100% do tráfego. 3 arquivos enviados (/, /analise/ e /politica-de-privacidade/), 332 já no ar; os três limitadores, SAFRA_CRM_ENABLED "true", o envio agendado e os dois endereços como antes; os cinco segredos na versão nova. /analise/ diz `versao: 21`.
 
 ## B3 · A conferência do Claude no ar (o Claude, 10 min)
 
@@ -197,13 +203,15 @@ A marca no banco não é conferida pelo Claude: isso exigiria gravar uma visita 
 
 **Se algo der errado:** o Claude volta à versão de volta ("Como voltar atrás") e avisa você.
 
+**Feita (07/12/2026, das 12h41min51s às 12h43min53s): 66 de 66.** O quiz em 375 (qualificado) e em 1440 (faturamento abaixo de R$ 50 mil), a landing em 375 e em 1440, a política e as duas páginas sem nada no endereço, com utm_content aplicar-30 e o fbclid IwAR_conferencia_30. Os passos 1 a 4 conferidos; a tela é a da b; o fim do quiz continua com o fbclid inteiro. Só a /api/medicao foi ao site, marcada como da equipe; o resto ficou no navegador, e o único endereço barrado foi o script da Cloudflare.
+
 ---
 
 # Parte C · O que você confere
 
 ## C1 · A marca nas visitas depois da hora (você, só leitura, 2 min)
 
-Espere umas 20 visitas vindas dos anúncios (umas horas). No SQL Editor, **New query**, cole e clique em **Run**. O Claude troca `HORA_DA_B2` pela hora da publicação antes de mandar.
+Espere umas 20 visitas vindas dos anúncios (umas horas). No SQL Editor, **New query**, cole e clique em **Run**. A hora já é a da publicação: 07/12/2026, 12h41min25s em Brasília, 15h41min25s UTC.
 
 ```sql
 select entrega,
@@ -215,7 +223,7 @@ select entrega,
        pg_catalog.count(*) filter (where utm_medium <> '') as com_utm_medium
   from public.eventos
  where tipo = 'visita' and utm_source = 'meta-ads'
-   and gravado_em >= timestamptz 'HORA_DA_B2'
+   and gravado_em >= timestamptz '2026-12-07 15:41:25+00'
  group by 1
  order by 1;
 ```
@@ -240,7 +248,7 @@ Poucas visitas não dizem nada sobre a contagem do painel (CLAUDE.md, aprendizad
 
 ## Como voltar atrás
 
-**As páginas e o garçom de antes (o Claude, 2 min).** `wrangler rollback <a versão de volta da B1> --config entregas/prototipo-funil-01/wrangler.toml`, com a chave da variável CLOUDFLARE_API_TOKEN. Voltam o garçom v8, o quiz v20, a landing v10 e a política v12: a visita volta a ir sem fbclid, e a da landing, só com utm_source e utm_campaign. **A migração 008 pode ficar** no banco: as páginas de antes não mandam fbclid na visita, e a 008 aceita a visita sem ele, como a v2. **A chave pode ficar** no cofre: o garçom v8 não a lê. A hora da volta também vai para o log.md e para o registro de versões.
+**As páginas e o garçom de antes (o Claude, 2 min).** `wrangler rollback 714deb48-fd1c-4b64-9758-5c6fc60afe4d --config entregas/prototipo-funil-01/wrangler.toml`, com a chave da variável CLOUDFLARE_API_TOKEN. Voltam o garçom v8, o quiz v20, a landing v10 e a política v12: a visita volta a ir sem fbclid, e a da landing, só com utm_source e utm_campaign. **A migração 008 pode ficar** no banco: as páginas de antes não mandam fbclid na visita, e a 008 aceita a visita sem ele, como a v2. **A chave pode ficar** no cofre: o garçom v8 não a lê. A hora da volta também vai para o log.md e para o registro de versões.
 
 **Deu certo se:** /analise/ volta a dizer `versao: 20` e `wrangler deployments list` mostra a versão de volta com 100% do tráfego.
 
