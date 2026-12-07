@@ -1,6 +1,6 @@
 ---
 id: lacunas
-versao: 12
+versao: 13
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -218,6 +218,7 @@ Cada item traz: **o que é**, **valores e fontes**, **quem decide** e **o que de
 - **Valores e fontes:** ficha-de-fatos#bonus-curso, ficha-de-fatos#bonus-caso; CTX §10; Doc Mestre online (Campanhas); Oferta online (Decisões do cliente, item 8).
 - **Quem decide:** o preço do curso e da sessão está entre as "Decisões do cliente" da Oferta online; o PDV-90 é do Júnior, com o Otávio (plano aprovado, parte 5, conflito 10); os demais, não registrado.
 - **Situação em 06/12/2026:** o Otávio confirmou o plano de ação de 90 dias como bônus gratuito da Análise (#136; ficha-de-fatos#analise-bonus); falta o Júnior (conflito-10). O resto da lacuna continua sem decisão.
+- **Situação em 07/12/2026:** o Júnior confirmou o plano, na palavra do Otávio (#139); o bônus está decidido, para todos os leads (#138), e o conflito-10 está resolvido. O resto da lacuna (as iscas, o "AVS", o preço do curso e da sessão, o fechamento do Euclides) continua sem decisão.
 - **O que destrava:** a saída da Análise e o valor de referência dos bônus.
 - **Ver também:** conflito-10.
 
@@ -266,6 +267,7 @@ Cada item traz: **o que é**, **valores e fontes**, **quem decide** e **o que de
 - **Resolvido em parte (#92, 08/11/2026):** a Análise passa a ser o diagnóstico do quiz (ficha-de-fatos#analise-conteudo); valor e gratuidade decididos (ficha-de-fatos#analise-valor, ficha-de-fatos#analise-gratuidade, ficha-de-fatos#analises-gratuitas); a reunião com o Júnior é a conversa de venda, sem preço. O Júnior e o Euclides devem ser informados na pauta de aprovação.
 - **Revisto pela #124 (25/11/2026):** a Análise é sempre gratuita, sem número de análises gratuitas e sem cobrança depois (ficha-de-fatos#analise-gratuidade); ficha-de-fatos#analise-valor e #analises-gratuitas deixam de valer.
 - **Resolvido em parte (#117, 13/11/2026):** o nome público é o de ficha-de-fatos#analise-nome-publico, decidido pelo Otávio; confirmado pela #127 (25/11/2026), o mesmo nome também no botão da landing. Sobre o nome, nada fica em aberto.
+- **Nome novo (#137, 07/12/2026):** o Otávio trocou o nome em ficha-de-fatos#analise-nome-publico, com a regra de um nome só, em tudo (#127). Continua sem nada em aberto sobre o nome.
 - **Continua em aberto:** o que a #92 não define sobre a reunião com o Júnior: a duração (ficha-de-fatos#analise-duracao) e quem conduz (ficha-de-fatos#analise-quem-conduz).
 - **Resolvido em parte (#107, 09/11/2026):** a conversa de venda com o Júnior passa a ser a Call de Direcionamento (ficha-de-fatos#nome-call-de-venda), com a duração em ficha-de-fatos#duracao-call-de-venda e o condutor em ficha-de-fatos#quem-faz-a-reuniao; nela fica a demonstração com os números do cliente (4.5, #114). Os campos ficha-de-fatos#analise-duracao e ficha-de-fatos#analise-quem-conduz continuam em conflito na ficha, com observação que aponta para a #107 (prompts/11-fila-perguntas.md, 30.6). Continua em aberto o nome público da Análise (ficha-de-fatos#analise-nome-publico; 30.1).
 - **Ver também:** lacuna-11, conflito-04.
@@ -339,6 +341,7 @@ Cada item traz: **o que é**, **valores e fontes**, **quem decide** e **o que de
 - **Quem decide:** o Júnior, com o Otávio.
 - **O que destrava:** o fim do quiz-01 e a promessa da seção da Análise na landing-page-01.
 - **Situação em 06/12/2026:** do lado do Otávio, o plano existe e é entregue: "O plano de ação de 90 dias existe e é entregue; está confirmado." Ele entra na capa do quiz, versão b, como "Bônus Gratuito: Plano de Ação de 90 dias" (#136; ficha-de-fatos#analise-bonus, pendente-aprovacao do Júnior). Falta o Júnior; o que o plano traz e quando é entregue continuam sem decisão.
+- **Resolvido (#139 e #138, 07/12/2026):** "o Júnior já confirmou o plano de ação de 90 dias. O bônus passa a decidido." (ficha-de-fatos#analise-bonus, decidido). A quem chega: a todos os leads, qualificados ou não, na mesma conversa do fim do quiz (#138). Continuam fora desta resolução: o que o plano traz, que nenhuma decisão descreve (a capa e a conversa do quiz dizem só o nome do plano), e a promessa de percentual na oferta do plano, no conflito-19.
 - **Ver também:** lacuna-22.
 
 ### conflito-11

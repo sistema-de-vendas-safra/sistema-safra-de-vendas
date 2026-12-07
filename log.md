@@ -2,6 +2,16 @@
 
 Toda alteração na base sobe a versão e ganha uma linha aqui, com o motivo. Entradas mais novas no topo.
 
+## 2026-12-07 · pedido 29, respostas do Otávio: o nome novo da Análise, a mesma jornada para todos e a política v12 (#137 a #139)
+
+Respostas do Otávio às perguntas da resposta do pedido 29 (07/12/2026, no Claude Code online; prompts/29-quiz-versao-b-respostas-do-otavio.md). No mesmo branch claude/quiz-versao-b e no mesmo pull request #14. Nada publicado.
+
+- **decisoes 23 para 24:** **#137**, o nome da Análise passa a ser "Análise Estratégica do Funil", em tudo, ainda na b (revê a #117 no item 1 e a #127 no valor; continua um nome só); **#138**, todos os leads, qualificados ou não, têm a mesma jornada depois do relatório, com a mesma conversa e o mesmo plano de ação de 90 dias (revê em parte a #134: sai a conversa da opção b; a coluna "qualificado" continua na planilha do SDR e no painel, para a prioridade e para as contas); **#139**, as outras respostas: os trechos T1 a T14 aprovados, na política v12; a base legal continua "a definir" (o ok do jurídico foi à forma do consentimento); a frase do aceite como está, sem mudar botão nem tirar o título do cabeçalho; sem link "Retirar o aceite"; o Júnior confirmou o plano de ação de 90 dias; as recomendações das perguntas 1, 2, 3, 4, 5, 8, 10, 11, 12, 14, 15 e 19 aceitas. "Revista por" na #117, #127, #134 (#138), #135 e #136; o status da #136 com o bônus decidido. Motivo: a palavra do Otávio.
+- **ficha-de-fatos 12 para 13:** analise-nome-publico passa a "Análise Estratégica do Funil" (#137), com o nome de antes no histórico; analise-bonus decidido (junior: 2026-12-07, na palavra do Otávio, #139), chegando a todos os leads (#138). Motivo: #137, #138 e #139.
+- **lacunas 12 para 13:** conflito-10 resolvido (#139 e #138; continuam fora o que o plano traz e a promessa de percentual do conflito-19); lacuna-22 com a situação de 07/12; conflito-02 com a nota do nome novo. Motivo: #137 a #139.
+- **glossario 6 para 7 e persona 6 para 7:** o nome novo (o verbete passa a "Análise Estratégica do Funil", com o nome de antes em _Avoid_; a persona cita o campo da ficha em vez de copiar o nome). Motivo: #137 ("e a base, com a cascata da casa").
+- **Cascata:** nenhum documento novo marcado como desatualizado; os que dependem dessas bases já estavam marcados.
+
 ## 2026-12-06 · pedido 29, quarta mensagem: o texto da capa da versão b (#136)
 
 Pedido do Otávio (06/12/2026, no Claude Code online, depois do pull request #14 aberto; prompts/29-quiz-versao-b.md, quarta mensagem). No mesmo branch claude/quiz-versao-b e no mesmo pull request. Nada publicado.

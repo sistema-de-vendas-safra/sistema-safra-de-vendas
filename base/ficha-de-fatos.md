@@ -1,9 +1,9 @@
 ---
 id: ficha-de-fatos
-versao: 12
+versao: 13
 status: decidido
 aprovado_por:
-  otavio: 2026-12-06
+  otavio: 2026-12-07
 depende_de: []
 desatualizado: false
 ---
@@ -250,24 +250,26 @@ Aqui moram os fatos do Safra: preço, vagas, prazos, número de entregas, bônus
 ## Análise (a porta de entrada)
 
 ### analise-nome-publico
-- **Valor:** Análise Estratégica do Sistema de Vendas.
-- **Fonte:** decisão do Otávio, 13/11/2026 (#117), confirmada em 25/11/2026 (#127): "'Análise Estratégica do Sistema de Vendas' em tudo."
-- **Onde vale (#127):** em todo lugar: a página do quiz, o botão e os rótulos da landing ("Faça uma Análise Estratégica do Sistema de Vendas"), a base e o glossário. Os OKRs, fora do repositório, o Otávio ajusta.
+- **Valor:** Análise Estratégica do Funil.
+- **Fonte:** decisão do Otávio, 07/12/2026 (#137): "'Análise Estratégica do Funil' passa a ser o nome da Análise em tudo, ainda na b: a ficha (analise-nome-publico), o título da aba, o relatório de exemplo, o relatório do fim, as chamadas da landing (v10) e a base, com a cascata da casa."
+- **Onde vale (#127, #137):** em todo lugar, um nome só: a página do quiz (o título da aba, o selo acima da headline da capa, o relatório de exemplo e o relatório do fim), as chamadas e os rótulos da landing ("Faça uma Análise Estratégica do Funil"), a base e o glossário. Os OKRs, fora do repositório, o Otávio ajusta.
+- **Nome de antes (histórico, não é valor):** "Análise Estratégica do Sistema de Vendas", de 13/11 a 07/12/2026 (#117; #127: "'Análise Estratégica do Sistema de Vendas' em tudo."), com as chamadas da landing "Faça uma Análise Estratégica do Sistema de Vendas" (#127, de 25/11 a 07/12/2026). Fica no ar até a publicação da versão b do quiz e da landing v10 (entregas/prototipo-funil-01/APLICAR-29.md).
 - **Valores que concorriam (histórico):**
   - "Análise Estratégica do seu Comercial", ou "do seu Sistema de Vendas" (#66; CTX §3, §6, §13; Doc Mestre online).
   - "Análise Estratégica das Safras, na versão da call" (Ficha do Serviço online, "Porta de entrada"; Oferta online; One pager online). É também o nome da entrega 1.
   - Botão "Faça uma Análise Estratégica do seu Sistema de Vendas" (landing, decidido pelo Otávio; até a #127, 25/11/2026).
   - "Diagnóstico de vendas" e o selo "Teste gratuito" (quiz).
-- **Status:** decidido (otavio: 2026-11-13, #117; 2026-11-25, #127). O conflito-02 é do Otávio; o Júnior e o Euclides ficam sabendo pela pauta de aprovação.
-- **Obs. (06/12/2026, #136):** na versão b do quiz, o selo acima da headline da capa diz "Análise Estratégica do Funil", com o texto do Otávio. O nome deste campo continua no resto: o título da aba do quiz, o relatório de exemplo da capa, o relatório do fim e as chamadas da landing ("Faça uma Análise Estratégica do Sistema de Vendas"). Se o selo é só da capa ou o nome novo da Análise está em pergunta (prompts/29-quiz-versao-b-resposta.md); se for o nome novo, este campo muda e a cascata segue dele.
+- **Status:** decidido (otavio: 2026-11-13, #117; 2026-11-25, #127; 2026-12-07, #137). O conflito-02 é do Otávio; o Júnior e o Euclides ficam sabendo pela pauta de aprovação.
+- **Obs. (06/12 e 07/12/2026, #136 e #137):** o selo acima da headline da capa do quiz, na versão b, veio com o texto do Otávio, "Análise Estratégica do Funil" (#136), e por um dia ficou só no selo, com este campo ainda no nome de antes. Com a #137, o selo volta a ser este campo, com o mesmo texto.
 - **Obs.:** com a #92, a Análise passa a ser o diagnóstico do quiz. O nome público ficou em conflito de 08/11 a 13/11/2026 (Otávio, 08/11/2026; #117) e está decidido desde então. A #107 (09/11/2026) deu nome à conversa de venda (ficha-de-fatos#nome-call-de-venda), não à Análise.
 
 ### analise-bonus
 - **Valor:** Plano de Ação de 90 dias, bônus gratuito de quem faz a Análise. Existe e é entregue.
 - **Forma de escrever na capa do quiz (#136):** "Bônus Gratuito: Plano de Ação de 90 dias", logo acima do botão "Fazer a Análise".
-- **Fonte:** #136 (Otávio, 06/12/2026, prompts/29-quiz-versao-b.md, quarta mensagem): "O plano de ação de 90 dias existe e é entregue; está confirmado."
-- **Status:** pendente-aprovacao (otavio: 2026-12-06, #136; junior: pendente). O conflito-10 diz que o plano de ação de 90 dias é do Júnior, com o Otávio; até a confirmação dele, o bônus vale para o protótipo, como ficha-de-fatos#nome-agencia.
-- **Obs.:** o que o plano traz e quando é entregue não estão escritos numa decisão. Na página do quiz, a conversa gratuita com o Júnior diz "Eu te apresento um plano de ação de 90 dias para aumentar a eficácia do sistema de vendas da sua empresa." Os 90 dias do nome não são ficha-de-fatos#duracao (os 90 dias do serviço). Ver conflito-10 e lacuna-22.
+- **Fonte:** #136 (Otávio, 06/12/2026, prompts/29-quiz-versao-b.md, quarta mensagem): "O plano de ação de 90 dias existe e é entregue; está confirmado."; #139 (Otávio, 07/12/2026, prompts/29-quiz-versao-b-respostas-do-otavio.md, item 17): "o Júnior já confirmou o plano de ação de 90 dias. O bônus passa a decidido."
+- **Status:** decidido (otavio: 2026-12-06, #136; junior: 2026-12-07, na palavra do Otávio, #139). De 06/12 a 07/12/2026, pendente-aprovacao do Júnior, porque o conflito-10 diz que o plano é dele, com o Otávio.
+- **A quem chega (#138):** a todos os leads, qualificados ou não: "A jornada do não qualificado passa a ser idêntica à do qualificado, com a mesma conversa e o mesmo plano de ação de 90 dias." No fim do quiz, a conversa gratuita com o Júnior diz, para todos, "Eu te apresento um plano de ação de 90 dias para aumentar a eficácia do sistema de vendas da sua empresa."
+- **Obs.:** o que o plano traz não está escrito numa decisão. Os 90 dias do nome não são ficha-de-fatos#duracao (os 90 dias do serviço). Ver conflito-10 (resolvido em 07/12/2026) e lacuna-22.
 
 ### analise-valor
 - **Valor:** não se aplica. A Análise não é cobrada: é sempre gratuita (ficha-de-fatos#analise-gratuidade; #124).
