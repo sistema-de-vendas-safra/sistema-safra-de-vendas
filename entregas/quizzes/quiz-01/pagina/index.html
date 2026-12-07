@@ -3,7 +3,7 @@
 <!--
 ---
 id: quiz-01-pagina
-versao: 21
+versao: 22
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -11,13 +11,13 @@ aprovado_por:
   euclides: pendente
 depende_de:
   - id: quiz-01-copy
-    versao: 7
+    versao: 9
   - id: quiz-01-briefing
-    versao: 5
+    versao: 7
   - id: lead-score
     versao: 7
   - id: ficha-de-fatos
-    versao: 13
+    versao: 15
   - id: planta-do-banco
     versao: 8
   - id: funil-01
@@ -27,9 +27,9 @@ depende_de:
   - id: garcom
     versao: 9
   - id: decisoes
-    versao: 25
+    versao: 28
   - id: landing-page-02
-    versao: 11
+    versao: 12
   - id: politica-de-privacidade
     versao: 12
   - id: aviso-de-cookies
@@ -235,11 +235,11 @@ body[data-largura="abertura"] .cab-safra{display:block}
 .cab-safra__titulo{margin:0;min-width:0;font-family:'Geist',system-ui,sans-serif;font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.01em;color:#e5ece7;text-wrap:balance}
 @media (max-width:899px){ .cab-safra__titulo{font-size:18px} }
 @media (max-width:599px){ .cab-safra__titulo{font-size:16px;line-height:1.25} }
-/* A frase sob o título (pedido do Otávio, 07/12/2026): a mesma fonte do cabeçalho, menor e mais clara que o título, em todas as larguras */
+/* A frase sob o título (pedido do Otávio, 07/12/2026): a mesma fonte do cabeçalho, menor e mais clara que o título; só no computador (#143) */
 .cab-safra__textos{min-width:0}
 .cab-safra__sub{margin:4px 0 0;font-family:'Geist',system-ui,sans-serif;font-weight:400;font-size:16px;line-height:1.3;color:#a9b7af;text-wrap:balance}
-@media (max-width:899px){ .cab-safra__sub{font-size:14px} }
-@media (max-width:599px){ .cab-safra__sub{margin-top:3px;font-size:13px} }
+/* Só no computador (decisão do Otávio #143, 07/12/2026): no celular, abaixo de 900px, a frase não aparece */
+@media (max-width:899px){ .cab-safra__sub{display:none} }
 @media (min-width:900px){ .cab-safra__textos{min-height:52px} }
 .btn-safra{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none;margin:0;padding:12px 18px 12px 22px;border:1px solid rgba(10,16,13,.28);border-radius:12px;overflow:hidden;background:#8bd6b1;box-shadow:0 4px 10px rgba(0,0,0,.4),0 12px 40px -4px rgba(139,214,177,.28);color:#0a100d;font-family:'Geist',system-ui,sans-serif;font-size:15px;font-weight:600;line-height:1.3;text-align:left;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .btn-safra > *{pointer-events:none}
@@ -1133,15 +1133,27 @@ const SETA_SAFRA = '<svg class="btn-safra__seta" viewBox="0 0 20 20" aria-hidden
 const botaoSafra = (texto, classe, id) => '<button type="button" class="btn-safra' + (classe ? ' ' + classe : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-acao="proximo" data-aceite>' +
   '<span class="btn-safra__brilho" aria-hidden="true"></span><span class="btn-safra__faixa" aria-hidden="true"></span><span class="btn-safra__reflexo" aria-hidden="true"></span>' +
   '<span class="btn-safra__texto">' + texto + '</span>' + SETA_SAFRA + '<span class="btn-safra__borda" aria-hidden="true"></span></button>';
-// Celular: quando o botão da abertura sai da tela (ou fica sob o cabeçalho), o mesmo botão aparece fixo no rodapé (CSS: [data-barra])
+// Celular: o mesmo botão da abertura aparece fixo no rodapé (CSS: [data-barra]) só depois que o botão da página passa para cima,
+// saindo pelo alto da tela ou ficando sob o cabeçalho. Com o botão ainda abaixo da primeira tela, a barra não aparece: o botão fixo
+// do rodapé não cobre nenhum texto da capa (decisão do Otávio #143, 07/12/2026). Até então, a barra aparecia também com o botão abaixo
+// da primeira tela (um IntersectionObserver); agora a conta é feita a cada rolagem, porque um salto de baixo para cima da tela não
+// cruza a área à vista e o observador não avisaria.
 let vigiaBotao = null;
 function vigiarBotaoAbertura(){
-  if (vigiaBotao) { vigiaBotao.disconnect(); vigiaBotao = null; }
+  if (vigiaBotao) { removeEventListener('scroll', vigiaBotao); removeEventListener('resize', vigiaBotao); vigiaBotao = null; }
   document.body.removeAttribute('data-barra');
   const b = document.getElementById('botaoAbertura');
-  if (!b || !('IntersectionObserver' in window)) return;
-  vigiaBotao = new IntersectionObserver(([e]) => document.body.toggleAttribute('data-barra', !e.isIntersecting), {rootMargin:'-80px 0px 0px 0px'});
-  vigiaBotao.observe(b);
+  if (!b) return;
+  let quadro = 0;
+  const medir = () => {
+    quadro = 0;
+    const cab = document.getElementById('cabSafra').getBoundingClientRect();
+    document.body.toggleAttribute('data-barra', b.isConnected && b.getBoundingClientRect().bottom <= Math.max(0, cab.bottom));
+  };
+  vigiaBotao = () => { if (!quadro) quadro = requestAnimationFrame(medir); };
+  addEventListener('scroll', vigiaBotao, {passive:true});
+  addEventListener('resize', vigiaBotao);
+  vigiaBotao();
 }
 // A frase do aceite fica numa linha só, no máximo da largura do botão de cima (Otávio, 06/12/2026, pedido 29):
 // a frase ganha a largura do botão e, se não couber, a letra diminui até caber. Refeito quando o botão muda de largura.
@@ -1237,7 +1249,7 @@ function perfilConversa(){
   return Object.assign({exemplo:cc.exemplo}, k.partes.length ? PERFIS[k.partes[0].i] : PERFIL_OK);
 }
 function antes(id){
-  if (id === 'nome') return [bot('Oi! Sou o ' + fato('grafia_junior') + ' e vou guiar você neste diagnóstico.'), bot('São perguntas sobre sua empresa e seu time de vendas. Leva cerca de 8 minutos, e o relatório sai no final.')];
+  if (id === 'nome') return [bot('Oi! Sou o ' + fato('grafia_junior') + ' e vou guiar você neste diagnóstico.'), bot('São perguntas sobre sua empresa e seu time de vendas, e o relatório sai no final.')];
   if (id === 'chute') return [perg('Se fosse chutar, quantos dos leads com perfil marcam a conversa de venda?'), eu('Menos de ' + METAS[1] + '%')];
   if (id === 'causa') return [bot('Uma coisa chamou atenção no agendamento. São três perguntas rápidas para entender o motivo.')];
   if (id === 'contato') {
@@ -2398,7 +2410,7 @@ $('#topo .marca').lastChild.nodeValue = fato('nome_agencia');
 const h = (location.hash || '').slice(1);
 // Cabeçalho e barra do rodapé da landing-page-02: só aparecem na abertura (CSS). Os botões levam ao mesmo próximo passo (v4)
 // v20 (#135): a frase do aceite logo abaixo do botão, no cabeçalho e na barra do rodapé
-// Pedido do Otávio (07/12/2026): sob o título, a frase "Chegou a hora de colocar esse dinheiro no caixa", menor, em todas as larguras
+// Pedido do Otávio (07/12/2026): sob o título, a frase "Chegou a hora de colocar esse dinheiro no caixa", menor; só no computador (#143)
 $('#cabSafra').innerHTML = '<div class="cab-safra__linha"><div class="cab-safra__textos"><p class="cab-safra__titulo">Você já pagou pelas suas próximas vendas</p><p class="cab-safra__sub">Chegou a hora de colocar esse dinheiro no caixa</p></div><div class="cab-safra__acao">' + botaoSafra('Fazer a Análise') + FRASE_ACEITE + '</div></div>';
 $('#barraSafra').innerHTML = botaoSafra('Fazer a Análise') + FRASE_ACEITE;
 vigiarFrases();

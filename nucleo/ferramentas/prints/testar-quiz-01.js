@@ -575,9 +575,10 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
   const regraDaBarra = page => page.evaluate(async () => {
     await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
     const b = document.getElementById('botaoAbertura').getBoundingClientRect(), cab = document.getElementById('cabSafra').getBoundingClientRect();
-    const fora = b.bottom <= Math.max(0, cab.bottom) || b.top >= innerHeight;
+    // #143 (07/12/2026): "passou" é o botão acima, fora da tela pelo alto ou sob o cabeçalho; "abaixo", ainda fora da primeira tela
+    const passou = b.bottom <= Math.max(0, cab.bottom), abaixo = b.top >= innerHeight;
     const aparece = document.body.hasAttribute('data-barra') && getComputedStyle(document.getElementById('barraSafra')).display !== 'none';
-    return { fora, aparece, celular: innerWidth < 900, botao: Math.round(b.top) + '-' + Math.round(b.bottom), visivel: Math.max(0, Math.round(Math.min(b.bottom, innerHeight) - Math.max(b.top, cab.bottom))) };
+    return { passou, abaixo, aparece, celular: innerWidth < 900, botao: Math.round(b.top) + '-' + Math.round(b.bottom), visivel: Math.max(0, Math.round(Math.min(b.bottom, innerHeight) - Math.max(b.top, cab.bottom))) };
   });
 
   // v8: no arquivo da página (o programa inteiro, não só a tela), nenhum texto da oferta antiga do plano de 90 dias
@@ -625,7 +626,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     conferir(gratuidade.meta.join('|') === 'Gratuito por pouco tempo' && !/promoção|vai custar|R\$ 497|R\$ 4\.997/i.test(gratuidade.texto), 'abertura (#142): o fato curto diz só "Gratuito por pouco tempo", sem o "8 minutos", e a página não fala de promoção nem de cobrança depois (' + gratuidade.meta.join(' | ') + ')');
     await t.page.waitForTimeout(200);
     const rb = await regraDaBarra(t.page);
-    conferir(rb.aparece === (rb.fora && rb.celular), 'abertura, antes de rolar: a barra do rodapé aparece se, e só se, o botão da abertura está fora da tela ou sob o cabeçalho (botão ' + rb.botao + ', ' + rb.visivel + ' pixels à vista; barra ' + (rb.aparece ? 'aparece' : 'não aparece') + ')');
+    conferir(!rb.aparece && !rb.passou, 'abertura, antes de rolar (#143): a barra do rodapé não aparece, mesmo com o botão da página abaixo da primeira tela, e não cobre nenhum texto da capa (botão ' + rb.botao + (rb.abaixo ? ', abaixo da tela' : ', ' + rb.visivel + ' pixels à vista') + '; barra ' + (rb.aparece ? 'aparece' : 'não aparece') + ')');
     // espera a entrada da tela (desliza alguns pixels) terminar; as animações sem fim (a luz dos botões) não contam
     await t.page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
     // A medida começa do alto (v20: sem o aviso de cookies, a abertura encosta no alto; até a v19, a medida começava com o aviso rolado para fora)
@@ -640,6 +641,21 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     } else {
       conferir(antes[0] < antes[3] && depois[4] === 0, 'abertura (celular): o texto vem antes do relatório e o cabeçalho fica no alto (' + antes.join(',') + ' → ' + depois.join(',') + ')');
       conferir(comBarra, 'abertura (celular): rolando, o botão sai da tela e "Fazer a Análise" fica fixo no rodapé');
+      // #143 (07/12/2026): rolando de 40 em 40 pixels, do alto ao fim, a barra nunca fica por cima de um texto da capa
+      // (o selo, a headline, as pílulas, a sub-headline, a gratuidade, o bônus, o botão da página e a frase dele)
+      const cobre = await t.page.evaluate(async () => {
+        const quadro = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        const textos = [...document.querySelectorAll('.abertura__olho, .abertura__copy h1, .abertura__pilulas li, .abertura__lede, .abertura__meta li, .abertura__bonus, #botaoAbertura, .abertura__copy p.aceite')];
+        const achados = [];
+        for (let y = 0; y <= document.documentElement.scrollHeight; y += 40) {
+          window.scrollTo(0, y); await quadro();
+          if (!document.body.hasAttribute('data-barra')) continue;
+          const bar = document.getElementById('barraSafra').getBoundingClientRect();
+          for (const e of textos) { const r = e.getBoundingClientRect(); if (r.bottom > bar.top + 0.5 && r.top < bar.bottom && r.height > 0) achados.push(y + ':' + (e.className || e.tagName)); }
+        }
+        return achados;
+      });
+      conferir(cobre.length === 0, 'abertura (celular, #143): rolando do alto ao fim, o botão fixo do rodapé não cobre nenhum texto da capa' + (cobre.length ? ' (cobriu: ' + cobre.slice(0, 6).join(', ') + ')' : ''));
     }
     await t.page.evaluate(() => window.scrollTo(0, 0)); await t.page.waitForTimeout(300);
     await t.page.waitForTimeout(300);
