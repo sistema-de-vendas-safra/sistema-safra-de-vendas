@@ -68,3 +68,16 @@ Escolhas provisórias, pelo caminho mais conservador (Regra de pausas).
 11. **A base legal da nossa medição.** A política diz que a medição que é nossa não depende do aceite, mas não diz a base legal dela; a marca vem de um código do clique. **Feito:** nada. **Recomendação:** levar P3 ao jurídico junto com a base legal das medições do Google e da Meta, que continua a definir (#139); não precisa travar a publicação. **Se decidir diferente:** a v13 espera o jurídico, e a publicação também.
 12. **O pedido 30 no mesmo pull request #15.** Esta sessão trabalha num branch só, e o #15 (os registros da publicação da b) ainda não entrou na main. **Feito:** o pedido 30 subiu no mesmo branch e no mesmo pull request. **Recomendação:** um merge só do #15, depois da A3. **Se decidir diferente:** o Claude separa os commits do pedido 30 num pull request novo.
 13. **P1 descreve também as utm que já eram lidas.** Desde o quiz v14 (pedido 24), a página lê utm_medium, utm_content e utm_term; a política dizia só "origem e campanha". **Feito:** P1 inclui "outros detalhes do anúncio, como o formato e a peça". **Recomendação:** aprovar junto. **Se decidir diferente:** P1 fica só com a frase da marca.
+
+## Parte 2 · As suas respostas, aplicadas (07/12/2026)
+
+As suas respostas estão em prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md, como vieram; a decisão #141 (base/decisoes.md, v26) as registra.
+
+- **Mantidas as recomendações 1 a 4, 6 a 8, 12 e 13:** o quiz manda a visita; o quiz v21 continua a versão 3 no banco, e a landing, a versão 1; a marca com 32 caracteres, sem prefixo; troca da chave só se vazar; sem a chave, a visita vai sem a marca; a chave só no cofre do Worker; um merge só do #15; P1 com as utm aprovado junto.
+- **Pergunta 5:** o painel conta as marcas diferentes no total, no funil, e por página, na tela Páginas. É do painel; nada mudou aqui.
+- **Pergunta 9:** P1, P2 e P3 aplicados como estavam na política v13 (entregas/documentos/politica-de-privacidade.md), com o parágrafo "Versão 13" na seção "Para a equipe" e o aprovado_por do Otávio em 07/12/2026; o Júnior e o Euclides seguem pendentes, como nas versões anteriores. O registro de versões (v4) ganha três linhas, P1 a P3, "a preencher na publicação".
+- **Pergunta 10:** a frase do prazo de guarda das visitas não entrou. O item 8 fica como estava.
+- **Pergunta 11:** o ok do jurídico ao P3 está registrado na #141. A base legal das medições do Google e da Meta continua a definir (#139).
+- **A1 e A2:** feitas por você (a chave no cofre do Worker; a 008 no Supabase, 24 de 24). Anotadas no APLICAR-30.
+- **A4, o merge:** pela exceção à regra 7 que você autorizou só para esta publicação, o Claude faz o merge do #15 na main depois dos testes; o log.md registra a exceção com o commit do merge.
+- **Os testes, de novo, com a v13:** rodados antes do merge; o resultado está no log.md e no pull request.

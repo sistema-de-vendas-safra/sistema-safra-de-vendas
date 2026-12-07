@@ -6,7 +6,7 @@ aprovado_por:
   otavio: pendente
 depende_de:
   - id: decisoes
-    versao: 25
+    versao: 26
   - id: planta-do-banco
     versao: 8
   - id: banco-migracao-008
@@ -20,9 +20,9 @@ depende_de:
   - id: landing-page-02
     versao: 11
   - id: politica-de-privacidade
-    versao: 12
+    versao: 13
   - id: registro-de-versoes
-    versao: 3
+    versao: 4
   - id: ensaio-prototipo-funil-01
     versao: 23
   - id: prototipo-funil-01
@@ -34,7 +34,7 @@ desatualizado: true
 
 Roteiro para levar ao ar o pedido 30 (prompts/30-marca-do-clique-na-visita.md; decisão do Otávio #140, em base/decisoes.md): a visita grava, na coluna fbclid do próprio evento de visita, uma marca do código do clique da Meta, feita pelo garçom com uma chave secreta, na landing e no quiz; e a landing grava na visita a origem completa (as cinco utm).
 
-**Versão 1 (07/12/2026): nada feito no ar.** O Claude parou antes de publicar, como o pedido manda. Falta: a chave (A1), a migração 008 (A2), a aprovação da política v13 (A3) e o merge com o "pode publicar" (A4).
+**Versão 1 (07/12/2026): nada feito no ar.** O Claude parou antes de publicar, como o pedido manda. Falta: a chave (A1), a migração 008 (A2), a aprovação da política v13 (A3) e o merge com o "pode publicar" (A4). **Em 07/12/2026, com as respostas do Otávio** (prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md; #141): a A1 e a A2 feitas pelo Otávio ("A1 feita. A2 feita, 24 de 24."); a A3 aprovada ("P1, P2 e P3 aprovados como estão."; o jurídico aprovou o P3) e aplicada pelo Claude na política v13; a A4 pelo Claude, numa exceção à regra 7 que o Otávio autorizou só para esta publicação, com o "Pode publicar." na mesma mensagem.
 
 O que vai ao ar:
 
@@ -63,6 +63,8 @@ O que vai ao ar:
 # Parte A · O que você faz
 
 ## A1 · A chave da marca (você, 5 min)
+
+**Feita pelo Otávio (07/12/2026):** "A1 feita."
 
 **Por quê.** O garçom v9 precisa da chave para fazer a marca. Sem ela, nada quebra: a visita é gravada com o fbclid vazio, e o painel não conta essas visitas pela marca. Pôr a chave antes de publicar não muda nada no ar: o garçom de hoje (v8) não lê esse segredo.
 
@@ -118,6 +120,8 @@ O que vai ao ar:
 
 ## A2 · A migração 008 e a conferência (você, 5 min)
 
+**Feita pelo Otávio (07/12/2026):** "A2 feita, 24 de 24."
+
 **Por quê.** Ensina o banco a aceitar a marca na visita. Tem de vir **antes** da publicação: com o garçom v9 no ar e sem a 008, o banco recusa toda visita que tiver a marca, e essas visitas se perdem (o quiz e o fim do quiz continuam funcionando). Rodar antes não muda nada no ar: as páginas de hoje não mandam fbclid na visita.
 
 **Faça:**
@@ -142,6 +146,8 @@ O que vai ao ar:
 
 ## A3 · A política v13 (você, 5 min)
 
+**Feita (07/12/2026):** "P1, P2 e P3 aprovados como estão. Aplique na política v13." O jurídico aprovou o P3 (#141). O Claude aplicou o texto na v13, com uma linha por trecho no registro de versões (v4); a frase do prazo de guarda das visitas não entrou (pergunta 10).
+
 Os trechos P1 a P3 estão em prompts/30-marca-do-clique-na-visita-resposta.md, com o antes e o depois. A marca é medição nossa, feita antes do clique de aceite, e a política v12 não fala dela: por isso a v13 vai ao ar junto, na mesma publicação, como o item 7 da política promete ("Se a medição mudar, esta política muda antes").
 
 **Faça:** diga no chat "P1 a P3 aprovados" ou mande o ajuste. Com a aprovação, o Claude aplica o texto na v13, com uma linha por trecho no registro de versões, roda de novo a montagem e o ensaio e sobe o commit no mesmo pull request.
@@ -149,6 +155,8 @@ Os trechos P1 a P3 estão em prompts/30-marca-do-clique-na-visita-resposta.md, c
 **Sem a aprovação, a publicação espera.**
 
 ## A4 · O merge e o "pode publicar" (você, 2 min)
+
+**Pela exceção à regra 7 (07/12/2026):** "Autorizo, só para esta publicação, a mesma exceção à regra 7: você mesmo faz o merge do #15 na main, depois de aplicar a v13 e rodar os testes." O merge fica registrado no log.md, com o commit. O passo a passo abaixo é o de antes da exceção.
 
 1. Com a A3 feita e o commit da v13 no pull request #15, faça o merge do #15 na main, no GitHub.
 2. No chat: "A1 feita; A2 feita, 24 de 24; pode publicar".
@@ -242,8 +250,8 @@ Poucas visitas não dizem nada sobre a contagem do painel (CLAUDE.md, aprendizad
 
 ## Fontes
 
-- prompts/30-marca-do-clique-na-visita.md (o pedido) e prompts/30-marca-do-clique-na-visita-resposta.md (os trechos da política, os testes e as perguntas).
-- base/decisoes.md v25 (#140); dados/planta/planta.md v8; entregas/documentos/politica-de-privacidade.md v12.
+- prompts/30-marca-do-clique-na-visita.md (o pedido), prompts/30-marca-do-clique-na-visita-resposta.md (os trechos da política, os testes e as perguntas) e prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md (as respostas, a aprovação da v13 e a exceção à regra 7).
+- base/decisoes.md v26 (#140 e #141); dados/planta/planta.md v8; entregas/documentos/politica-de-privacidade.md v13.
 - dados/banco/migracoes/008-marca-do-clique-na-visita.sql; dados/banco/conferir.sql v9; dados/banco/README.md v12.
-- entregas/garcom/ (v9); entregas/quizzes/quiz-01/pagina/ (v21); entregas/landings/landing-page-02/ (v11); entregas/registro-de-versoes/ (v3); nucleo/ferramentas/ensaio/ (v23).
+- entregas/garcom/ (v9); entregas/quizzes/quiz-01/pagina/ (v21); entregas/landings/landing-page-02/ (v11); entregas/registro-de-versoes/ (v4); nucleo/ferramentas/ensaio/ (v23).
 - entregas/prototipo-funil-01/APLICAR-29.md v2 (o jeito de publicar, a conferência como aparelho da equipe e a volta, que este roteiro repete) e LIGAR.md, parte 3 (a CHAVE_PLANILHA, gerada do mesmo jeito).
