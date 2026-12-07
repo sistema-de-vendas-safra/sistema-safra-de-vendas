@@ -1,6 +1,6 @@
 ---
 id: registro-de-versoes
-versao: 4
+versao: 5
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -54,5 +54,7 @@ Para separar os dados de cada versão no banco: pelo número (`versao_entrega` 2
 **Versão 3 (07/12/2026, pedido 30, #140): quatro linhas novas, "a preencher na publicação".** O quiz v21, ainda na b (no banco, versão 3): o evento de visita ao abrir, que o quiz não mandava, e o fbclid na visita, gravado como a marca do clique. A landing v11 (no banco, versão 1): a origem completa na visita (as três utm de texto livre) e o fbclid na visita, também como a marca. Nenhuma letra nova: a mudança é só do que vai ao banco, nada muda na tela, e a hora da publicação separa os dados de antes e de depois (pergunta da resposta do pedido 30). Vão ao ar pelo roteiro entregas/prototipo-funil-01/APLICAR-30.md.
 
 **Versão 4 (07/12/2026, pedido 30, #141): três linhas da política v13, "a preencher na publicação".** Os trechos P1 a P3, aprovados pelo Otávio, com o antes e o depois: o item 2 na página de apresentação e no diagnóstico, e o item 7, "A medição que é nossa" (o jurídico aprovou o P3). Vão ao ar junto com as quatro linhas da v3, pelo APLICAR-30.
+
+**Versão 5 (07/12/2026): no ar desde 07/12/2026, 12h41min25s em Brasília (15h41min25s UTC), na versão b35d875a-20ee-44ba-aa4e-2f85dcfedc4c da Cloudflare,** pelo APLICAR-30 (v2, a parte B): o quiz v21, ainda a b (versão 3 no banco), a landing v11 (versão 1) e a política v13. Só a data, a hora e o id da publicação nas 7 linhas que diziam "a preencher na publicação" (as quatro da v3 e as três da v4). A b com o quiz v20 ficou no ar de 07/12/2026, 10h23min54s, até essa hora (00524a0a; a versão de volta é a 714deb48, o mesmo código com a chave nova da A1). Para separar os dados de antes e de depois, a hora (a versao_entrega não mudou).
 
 Rascunho até o Otávio aprovar o formato. Desatualizado porque depende de documentos marcados (nucleo/regras/versionamento.md, 11.1).
