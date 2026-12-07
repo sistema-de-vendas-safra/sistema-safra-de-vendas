@@ -1,6 +1,6 @@
 ---
 id: ficha-de-fatos
-versao: 13
+versao: 14
 status: decidido
 aprovado_por:
   otavio: 2026-12-07
@@ -67,7 +67,7 @@ Aqui moram os fatos do Safra: preço, vagas, prazos, número de entregas, bônus
 - **Valor:** a única urgência é o preço até a 10ª venda. Nenhuma data, nenhum prazo.
 - **Fonte:** #57, #65; CTX §6 ("Nunca dizer: ... prazo ou data para as 10 vagas"); Ficha do Serviço online; Doc Mestre online (regra 3).
 - **Status:** decidido.
-- **Obs.:** vale para a oferta da Implementação Avançada. A Análise não tem escassez: é sempre gratuita (ficha-de-fatos#analise-gratuidade; #124).
+- **Obs.:** vale para a oferta da Implementação Avançada. A Análise não tem número de vagas: a gratuidade é dita só na forma de ficha-de-fatos#analise-gratuidade (#124; #142).
 
 ### inicio-de-cada-cliente
 - **Valor:** em aberto. Propostas na fonte, nenhuma confirmada: venda com data de início marcada, em janelas de até 3 clientes a cada duas semanas (Engenharia reversa online, caminho A); duas datas fixas por mês para os inícios, sem criar turma (CTX §13, "Janela de início"); teto de 4 a 5 inícios por mês, em duas janelas fixas (Oferta online, "O que as 10 vagas exigem").
@@ -272,7 +272,7 @@ Aqui moram os fatos do Safra: preço, vagas, prazos, número de entregas, bônus
 - **Obs.:** o que o plano traz não está escrito numa decisão. Os 90 dias do nome não são ficha-de-fatos#duracao (os 90 dias do serviço). Ver conflito-10 (resolvido em 07/12/2026) e lacuna-22.
 
 ### analise-valor
-- **Valor:** não se aplica. A Análise não é cobrada: é sempre gratuita (ficha-de-fatos#analise-gratuidade; #124).
+- **Valor:** não se aplica. A Análise não é cobrada: é gratuita (ficha-de-fatos#analise-gratuidade; #124; #142).
 - **O R$ 497 riscado da landing (#126)** não é valor de cobrança: é ficha-de-fatos#analise-preco-riscado.
 - **Fonte:** #124 (revê a #92 no valor).
 - **Status:** decidido (otavio: 2026-11-25). O Júnior e o Euclides devem ser informados (#124).
@@ -281,18 +281,19 @@ Aqui moram os fatos do Safra: preço, vagas, prazos, número de entregas, bônus
 ### analise-preco-riscado
 - **Valor:** R$ 497, riscado, ao lado de "Gratuita" no cartão da oferta da landing-page-02, nas duas versões da página (computador e celular), como estava antes do pedido 24.
 - **Fonte:** decisão do Otávio, 25/11/2026 (#126): "O R$ 497 riscado volta para a landing como estava antes. Não aprovo a retirada."
-- **Status:** decidido (otavio: 2026-11-25). Exceção decidida pelo Otávio à regra do preço "de" (provas-e-conformidade, "Preço 'depois' e 'valor de'"; #19): a Análise nunca foi cobrada e é sempre gratuita (ficha-de-fatos#analise-gratuidade; #124), e o valor riscado não pode virar promessa de cobrança, prazo ou promoção em peça nenhuma.
+- **Status:** decidido (otavio: 2026-11-25). Exceção decidida pelo Otávio à regra do preço "de" (provas-e-conformidade, "Preço 'depois' e 'valor de'"; #19): a Análise nunca foi cobrada e é gratuita (ficha-de-fatos#analise-gratuidade; #124; #142), e o valor riscado não pode virar promessa de cobrança, prazo ou promoção em peça nenhuma.
 - **Obs.:** só no cartão da oferta da landing, onde já estava. Nenhuma outra peça leva o valor.
 
 ### analise-gratuidade
-- **Valor:** sempre gratuita, para todos: sem número de análises gratuitas, sem promoção e sem cobrança depois.
-- **Forma de escrever nas peças (aprovada pelo Otávio em 25/11/2026, #126; quiz-01-copy v6, M6):** "Sempre gratuita". Nunca "na promoção de lançamento", "por pouco tempo", "por enquanto" nem o valor de uma cobrança futura.
-- **Fonte:** #124 (substitui a #92 na gratuidade e na cobrança).
-- **Status:** decidido (otavio: 2026-11-25); informar o Júnior e o Euclides (#124).
-- **Histórico (não é valor):** gratuita nas primeiras 100 análises e cobrada depois (#92, de 08/11 a 25/11/2026); gratuita nas 10 primeiras vendas da Avançada (#49, #59, #62; CTX §3; Ficha do Serviço online; Oferta online); gratuita "na promoção de lançamento", sem citar o fim (landing; pedido do Otávio de 03/11, fora do registro numerado).
+- **Valor:** gratuita, para todos: sem número de análises gratuitas, sem promoção e sem cobrança hoje. Desde a #142 (07/12/2026), a forma de escrever diz que a gratuidade é "por pouco tempo": quando ela acaba e o que vem depois (se a Análise passa a ser cobrada, e por quanto) estão a definir pelo Otávio.
+- **Forma de escrever nas peças (Otávio, 07/12/2026, #142; antes, "Sempre gratuita", #126, quiz-01-copy v6, M6):** "Gratuito por pouco tempo". Nunca "na promoção de lançamento", "por enquanto", um prazo, uma data nem o valor de uma cobrança futura, enquanto o fim não for decidido.
+- **Fonte:** #142 (a forma de escrever); #124 (substitui a #92 na gratuidade e na cobrança).
+- **Status:** decidido (otavio: 2026-12-07); informar o Júnior e o Euclides (#124; #142).
+- **Em aberto (não é valor):** a forma nova está só na capa do quiz-01 (o pedido de 07/12/2026 vale só para a página do quiz). A landing-page-02 continua com "Sempre gratuita" e "A Análise não tem custo, nem hoje nem depois."; provas-e-conformidade continua dizendo que nenhuma peça usa "por pouco tempo", porque não havia fim (CDC, art. 37; CONAR). Os dois lados ficam registrados aqui até o Otávio decidir; nenhum dos dois documentos muda sem ele.
+- **Histórico (não é valor):** "Sempre gratuita", sem fim e sem cobrança depois (#124 e #126, de 25/11 a 07/12/2026); gratuita nas primeiras 100 análises e cobrada depois (#92, de 08/11 a 25/11/2026); gratuita nas 10 primeiras vendas da Avançada (#49, #59, #62; CTX §3; Ficha do Serviço online; Oferta online); gratuita "na promoção de lançamento", sem citar o fim (landing; pedido do Otávio de 03/11, fora do registro numerado).
 
 ### analises-gratuitas
-- **Valor:** não se aplica. Sem número de análises gratuitas: a Análise é sempre gratuita (ficha-de-fatos#analise-gratuidade; #124).
+- **Valor:** não se aplica. Sem número de análises gratuitas: a Análise é gratuita (ficha-de-fatos#analise-gratuidade; #124; #142).
 - **Fonte:** #124 (revê a #92).
 - **Status:** decidido (otavio: 2026-11-25).
 - **Histórico (não é valor):** 100 análises gratuitas (#92, de 08/11 a 25/11/2026), contadas pelo banco de dados (#93).
@@ -330,7 +331,7 @@ Aqui moram os fatos do Safra: preço, vagas, prazos, número de entregas, bônus
 - **Obs.:** com a #92, a Análise paga é a que vem depois de ficha-de-fatos#analises-gratuitas, não mais depois da 10ª venda. A proposta não foi revista.
 
 ### barra-de-resgates
-- **Valor (regra):** sem objeto desde a #124. A Análise é sempre gratuita e não tem número de análises gratuitas: nenhuma porcentagem de resgate, nenhuma barra de vagas e nenhum contador de escassez da Análise, em nenhuma peça.
+- **Valor (regra):** sem objeto desde a #124. A Análise é gratuita e não tem número de análises gratuitas: nenhuma porcentagem de resgate, nenhuma barra de vagas e nenhum contador de escassez da Análise, em nenhuma peça.
 - **Regra antiga (não é valor):** o contador de escassez contava as análises gratuitas reais já usadas, a partir do banco de dados, e só aparecia na página quando mais de 60 das análises gratuitas já tivessem sido usadas (#93, de 08/11 a 25/11/2026).
 - **Fonte:** #93; #124; CTX §7, §8 e Doc Mestre online, regra 3 (contagem real, número fixo de Análises gratuitas e promoção com fim real).
 - **Status:** decidido (otavio: 2026-11-25).

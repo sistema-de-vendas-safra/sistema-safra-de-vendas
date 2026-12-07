@@ -619,9 +619,10 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     conferir(ab.cab && !ab.topo && !ab.logo && !!ab.titulo && ab.titulo.texto === 'Você já pagou pelas suas próximas vendas' && ab.titulo.dentro,
       'abertura (v13): cabeçalho da landing-page-02 com a headline "Você já pagou pelas suas próximas vendas" no lugar do logo do Safra, inteira dentro do cabeçalho (' + (ab.titulo ? ab.titulo.alt + ' pixels de altura' : 'sem headline') + '), no lugar do cabeçalho do quiz');
     conferir(ab.botoes.join('|') === 'Fazer a Análise|Fazer a Análise' && !ab.comecar, 'abertura: botões do cabeçalho e da página dizem "Fazer a Análise" (' + ab.botoes.join(' | ') + ')');
-    // v14 (pedido 24, 24.3; #124): a Análise é sempre gratuita, sem promoção nem cobrança depois
+    // v14 (pedido 24, 24.3; #124): sem promoção nem cobrança depois. Pedido do Otávio de 07/12/2026 (#142): na lista curta, só
+    // "Gratuito por pouco tempo" (ficha-de-fatos#analise-gratuidade, v14), sem o "8 minutos"
     const gratuidade = await t.page.evaluate(() => ({ meta: [...document.querySelectorAll('.abertura__meta li')].map(e => e.textContent.trim()), texto: document.body.innerText }));
-    conferir(gratuidade.meta.includes('Sempre gratuita') && !/promoção|por pouco tempo|vai custar|R\$ 497|R\$ 4\.997/i.test(gratuidade.texto), 'abertura (v14): o fato curto diz "Sempre gratuita", e a página não fala de promoção nem de cobrança depois (' + gratuidade.meta.join(' | ') + ')');
+    conferir(gratuidade.meta.join('|') === 'Gratuito por pouco tempo' && !/promoção|vai custar|R\$ 497|R\$ 4\.997/i.test(gratuidade.texto), 'abertura (#142): o fato curto diz só "Gratuito por pouco tempo", sem o "8 minutos", e a página não fala de promoção nem de cobrança depois (' + gratuidade.meta.join(' | ') + ')');
     await t.page.waitForTimeout(200);
     const rb = await regraDaBarra(t.page);
     conferir(rb.aparece === (rb.fora && rb.celular), 'abertura, antes de rolar: a barra do rodapé aparece se, e só se, o botão da abertura está fora da tela ou sob o cabeçalho (botão ' + rb.botao + ', ' + rb.visivel + ' pixels à vista; barra ' + (rb.aparece ? 'aparece' : 'não aparece') + ')');
@@ -1218,7 +1219,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       (nomeCerto ? '' : ' (veio: ' + JSON.stringify({ titulo: capa.titulo, exemplo: capa.nomeExemplo, antes: capa.corpo.includes(NOME_ANTES) }) + ')'));
     delete capa.corpo;
     const capaCerta = capa.selo === 'Análise Estratégica do Funil' && capa.h1 === 'Recupere o dinheiro escondido nos leads que ficaram para trás' &&
-      capa.sub === 'Responda algumas perguntas sobre o seu funil de vendas e veja, etapa por etapa, o que fazer a partir de hoje para vender mais, sem investir um único real em anúncios.' &&
+      capa.sub === 'Responda as perguntas sobre o seu funil de vendas e veja, etapa por etapa, o que fazer a partir de hoje para multiplicar as vendas, sem investir um único real a mais em anúncios.' &&
       capa.bonus === 'Bônus Gratuito: Plano de Ação de 90 dias' && capa.forte === 'Bônus Gratuito:' && capa.colado;
     conferir(capaCerta, rotulo + ' · a capa da b (#136): o selo, a headline, a sub-headline e, logo acima do botão da página, o bônus, com o texto do Otávio' + (capaCerta ? '' : ' (veio: ' + JSON.stringify(capa) + ')'));
     if (largura < 900) conferir(capa.fimFrase <= capa.alt, rotulo + ' · no celular, sem rolar, a capa cabe na primeira tela com o botão à vista (pedido 29): o botão da página termina a ' + capa.fimBotao + ' px do alto e a frase dele a ' + capa.fimFrase + ', numa tela de ' + capa.alt + ' (sobram ' + (capa.alt - capa.fimFrase) + ')');

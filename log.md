@@ -2,6 +2,14 @@
 
 Toda alteração na base sobe a versão e ganha uma linha aqui, com o motivo. Entradas mais novas no topo.
 
+## 2026-12-07 · a capa do quiz: sub-headline, pílulas, "Gratuito por pouco tempo" e a frase do cabeçalho (#142)
+
+Pedido do Otávio (07/12/2026, no Claude Code online, duas mensagens de "mudança rápida, só na página do quiz (/analise/), na capa"), com a resposta "Atualizar a ficha também" à pergunta sobre a gratuidade. A página muda sem subir de versão no cabeçalho e com o versao_entrega em 3, como ele pediu; o teste do quiz troca só a conferência do texto antigo da gratuidade.
+
+- **ficha-de-fatos 13 para 14:** analise-gratuidade com a forma "Gratuito por pouco tempo" (antes, "Sempre gratuita"), o fim e o que vem depois a definir pelo Otávio, e um "Em aberto" com os dois lados (a landing e provas-e-conformidade continuam sem "por pouco tempo"); nas outras menções da ficha, "sempre gratuita" passa a "gratuita", com a remissão ao campo. Motivo: #142.
+- **decisoes 26 para 27:** #142; "Revista por #142" na #124 e na #126. Motivo: o pedido e a resposta acima.
+- **Cascata:** o README da página do quiz depende da ficha v13 e fica para trás sem mudar, porque o pedido diz "nem nos READMEs"; a copy e o briefing do quiz e a landing continuam com "Sempre gratuita". Fica como pergunta ao Otávio.
+
 ## 2026-12-07 · o merge do #16 pelo Claude (exceção à regra 7)
 
 Pedido do Otávio (07/12/2026, no Claude Code online; prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md, segunda mensagem): "Autorizo a mesma exceção à regra 7 para o #16: você mesmo faz o merge dele na main. Registre a exceção no log.md, com o commit do merge, e me confirme quando estiver feito."
