@@ -1,6 +1,6 @@
 ---
 id: landing-page-02
-versao: 11
+versao: 12
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -14,9 +14,9 @@ depende_de:
   - id: banco-catalogo-prototipo
     versao: 3
   - id: decisoes
-    versao: 25
+    versao: 28
   - id: ficha-de-fatos
-    versao: 13
+    versao: 15
   - id: quiz-01-copy
     versao: 7
   - id: aviso-de-cookies
@@ -25,6 +25,8 @@ desatualizado: true
 ---
 
 # Landing-page-02 · página de vendas do Sistema de Vendas Safra
+
+**Versão 12 (07/12/2026, decisão do Otávio #143): a gratuidade alinhada com o quiz.** No programa (assets/index-BSwcbsoR.js), nas duas versões da página (computador e celular), só dois textos do cartão da oferta, nas palavras do Otávio: "Troque 'Sempre gratuita' por 'Gratuito por pouco tempo', com o mesmo ícone e o mesmo visual, e troque 'A Análise não tem custo, nem hoje nem depois.' por 'A Análise não tem custo.' Na landing, só isso." O selo fica mais largo e cabe no cartão em 375 e em 1440. A forma vem de ficha-de-fatos#analise-gratuidade (v15). `versao_entrega` continua 1. Teste: nucleo/ferramentas/prints/testar-landing-02.js, só a conferência desses textos.
 
 **Versão 11 (07/12/2026, pedido 30, decisão do Otávio #140): a origem completa e a marca do clique na visita.** Só no programa do fim do index.html; nada muda na tela nem em assets/. (1) A visita passa a levar a origem completa, como o quiz: utm_source e utm_campaign como antes, e utm_medium, utm_content e utm_term saneadas como no quiz (em minúsculas; letras, números, hífen e sublinhado, até 100; fora disso, ou sem elas, vazias, 10.8). Até a v10, a visita da landing levava só utm_source e utm_campaign. (2) A visita leva o fbclid do endereço, o código do clique da Meta, como veio, se estiver no formato (letras, números, hífen e sublinhado, até 500); fora dele, ou sem ele, a visita vai sem o campo. O garçom v9 troca o código por uma marca feita com uma chave secreta antes de gravar (entregas/garcom/README.md, v9): no banco, a visita guarda só a marca, e o painel conta as visualizações de página pelas marcas diferentes. O repasse ao quiz (as utm, o fbclid e o id_sessao no endereço de /analise/) não muda. No banco, continua a versão 1: a hora da publicação separa os dados (registro de versões). Teste: nucleo/ferramentas/prints/testar-landing-02.js v4, com a seção nova da visita, em 375 (uma visita só por abertura, com as cinco utm e o fbclid como veio; a visita passa nas conferências do garçom v9, e pelo garçom, com uma chave de mentira, o código vira a marca de 32 caracteres; um fbclid com espaço, com ponto, de 501 caracteres ou vazio não vai, e a visita vai assim mesmo; sem nada no endereço, as cinco utm vazias e sem fbclid), rodado inteiro em 07/12/2026 numa máquina Linux na nuvem: **62 de 62** (as 53 da v10 e 9 novas), em 4 minutos. Os prints não foram regravados. Ponta a ponta, o ensaio v23. Publicação pelo roteiro entregas/prototipo-funil-01/APLICAR-30.md.
 

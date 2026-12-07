@@ -1,6 +1,6 @@
 ---
 id: quiz-01-copy
-versao: 8
+versao: 9
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -8,19 +8,19 @@ aprovado_por:
   euclides: pendente
 depende_de:
   - id: quiz-01-briefing
-    versao: 3
+    versao: 7
   - id: lead-score
     versao: 9
   - id: ficha-de-fatos
-    versao: 11
+    versao: 15
   - id: lacunas
     versao: 11
   - id: decisoes
-    versao: 21
+    versao: 28
   - id: tom-de-voz
     versao: 4
   - id: provas-e-conformidade
-    versao: 4
+    versao: 7
   - id: persona
     versao: 4
   - id: glossario
@@ -33,6 +33,8 @@ desatualizado: true
 ---
 
 # Copy · quiz-01
+
+**Versão 9 (07/12/2026, #142 e #143, decisões do Otávio).** A seção 2 (Abertura) passa a ter os textos da capa que está na página, para nenhuma sessão voltar ao texto antigo: a capa da versão b (#136), o selo com o nome da ficha (#137) e a capa nova de 07/12/2026 (pílulas, sub-headline nova, "Gratuito por pouco tempo", sem o "8 minutos", a frase sob o título do cabeçalho só no computador). A lista de antes fica no fim da seção, como histórico. Na seção 3, a fala 2 perde o tempo (#143). Na tabela das mudanças, M6 passa à forma nova. A ficha citada é a v15.
 
 **Versão 8 (05/12/2026, pedido 28).** A cascata da #132 e da #134, decisões do Otávio (prompts/28-cascata-nos-documentos-do-funil.md), sem mexer na página no ar: os finais (seção 10) deixam o {{BLOQUEADO: conflito-16}} e seguem o critério de qualificação da #132; entra a conversa de quem não se qualificou (10.1b), com os textos da opção b do Otávio, como estão na página v19; a nota do "Tenho interesse" (M27) fica uma só, a de hoje (pedido 26, pergunta 2). Nenhum texto novo: os textos que entram são os que já estão no ar. **Esta copy está atrás da página em outros pontos** (por exemplo, a pergunta da conversa do qualificado em 10.1 e o fim do relatório só com o convite do WhatsApp, desde a página v16); o texto no ar está em `quiz-01-pagina` e no README dela, versão por versão.
 
@@ -93,23 +95,29 @@ O texto do quiz-01, tela por tela e pergunta por pergunta, na ordem do roteiro d
 
 ## 2. Abertura do teste
 
-- **Cabeçalho:** o logo do Safra sai; no lugar dele, a headline "Você já pagou pelas suas próximas vendas" (muda, v5: pedido do Otávio, 25/11/2026). O botão "Fazer a Análise" do cabeçalho fica.
-- **Prévia:** folha de relatório de exemplo (Marina Souza, Dona, Serviços para empresas, R$ 150 a 500 mil por mês), com funil, perfil do funil, selos, leitura em 4 quadros e "dinheiro na mesa · valor calculado no final" (fica; título da folha muda, M4; a faixa de faturamento muda, M30; o gráfico muda, M29).
-- **Olho:** "diagnóstico de vendas" (no mockup, com um travessão na frente) vira {{BLOQUEADO: ficha-de-fatos#analise-nome-publico}} (muda, M4)
-- **Título:** "Descubra onde sua equipe de vendas está perdendo performance" (fica)
-- **Apoio:** "Diagnóstico completo das 4 etapas do funil de vendas: **pré-qualificação**, **agendamento**, **comparecimento** e **fechamento**." (muda, M5)
-- **Fatos curtos:** "8 minutos" · "Sempre gratuita" {{ficha-de-fatos#analise-gratuidade}} (muda, M6; v6: #124, a forma de escrever da ficha, aprovada pelo Otávio em 25/11/2026, v7; antes, proposta do mentor a aprovar)
-- **Botão:** "Começar diagnóstico →" (fica)
-- **Letra miúda:** "Suas respostas servem só para montar o seu diagnóstico e para a nossa equipe falar com você. Como a gente cuida dos seus dados: [política de privacidade]({{a definir: link da politica de privacidade}})." (muda, M7)
+Os textos da capa como estão na página (quiz-01-pagina v22), da versão b (#135 e #136) à capa nova de 07/12/2026 (#142 e #143).
 
-**Notas.** "8 minutos" é do próprio quiz, não da ficha; fica até o teste da etapa 14 (pergunta 13.12). A gratuidade segue ficha-de-fatos#analise-gratuidade: desde a #124, sempre gratuita, sem número, sem promoção e sem cobrança depois (v6). O olho da abertura no mockup começa com um travessão; a regra da casa não deixa (regra 5).
+- **Cabeçalho:** a headline "Você já pagou pelas suas próximas vendas" (v5: pedido do Otávio, 25/11/2026) e, logo abaixo, menor, "Chegou a hora de colocar esse dinheiro no caixa", só no computador (v9: pedido do Otávio, 07/12/2026, #142; só no computador, #143). O botão "Fazer a Análise" do cabeçalho fica, com a frase do aceite embaixo (#135).
+- **Prévia:** folha de relatório de exemplo (Marina Souza, Dona, Serviços para empresas, R$ 150 a 500 mil por mês), com funil, perfil do funil, selos, leitura em 4 quadros e "dinheiro na mesa · valor calculado no final" (fica; título da folha muda, M4; a faixa de faturamento muda, M30; o gráfico muda, M29).
+- **Selo:** {{ficha-de-fatos#analise-nome-publico}} (#137)
+- **Título:** "Recupere o dinheiro escondido nos leads que ficaram para trás" (#136)
+- **Pílulas:** "menor CAC" · "maior ticket médio" · "maior LTV", nesta grafia e nesta ordem, cada uma com uma bolinha no verde dos botões, piscando (parada com "reduzir movimento") (v9: pedido do Otávio, 07/12/2026)
+- **Sub-headline:** "Responda as perguntas sobre o seu funil de vendas e veja, etapa por etapa, o que fazer a partir de hoje para ***multiplicar as vendas, sem investir um único real a mais em anúncios***." O trecho em negrito e itálico é 2px maior que o resto (calc(1em + 2px)); o ponto final fica fora do destaque (v9: pedido do Otávio, 07/12/2026)
+- **Fato curto:** "Gratuito por pouco tempo" {{ficha-de-fatos#analise-gratuidade}}, com o ícone de confirmação (v9: #142 e #143)
+- **Bônus:** "**Bônus Gratuito:** " + {{ficha-de-fatos#analise-bonus}}, logo acima do botão (#136; #139)
+- **Botão:** "Fazer a Análise", com a frase do aceite embaixo: "Ao clicar, você aceita a nossa Política de Privacidade." (#135)
+- **Botão fixo do rodapé (celular):** o mesmo "Fazer a Análise", com a frase do aceite, só depois que o botão da página passa para cima; nunca por cima de um texto da capa (#143)
+
+**Notas.** A gratuidade segue ficha-de-fatos#analise-gratuidade: "Gratuito por pouco tempo", por decisão do Otávio (#143), sem data nem condição de fim; fora dessa forma, nenhuma promoção, prazo, data ou valor depois (exceção registrada em provas-e-conformidade). O quiz não promete tempo: o "8 minutos" saiu da capa (#142) e da fala 2 da seção 3 (#143). A letra miúda saiu na versão b (pedido 29: "Elimine esse texto. Toda distração mata a conversão.").
+
+**Histórico da seção (não usar).** Até a v8 desta copy, a seção trazia os textos do mockup e das versões antigas: olho {{BLOQUEADO: ficha-de-fatos#analise-nome-publico}} (M4); título "Descubra onde sua equipe de vendas está perdendo performance"; apoio "Diagnóstico completo das 4 etapas do funil de vendas: pré-qualificação, agendamento, comparecimento e fechamento." (M5); fatos curtos "8 minutos" · "Sempre gratuita" (M6; #124, aprovado em 25/11/2026, v7); botão "Começar diagnóstico →"; letra miúda com o link da política (M7). Na versão b, de 06/12 a 07/12/2026, a sub-headline era "Responda algumas perguntas sobre o seu funil de vendas e veja, etapa por etapa, o que fazer a partir de hoje para vender mais, sem investir um único real em anúncios." (#136). O olho da abertura no mockup começa com um travessão; a regra da casa não deixa (regra 5).
 
 ---
 
 ## 3. Conversa · nome
 
 - **Fala 1:** "Oi! Sou o Junior Neves e vou guiar você neste diagnóstico." (muda, M8)
-- **Fala 2:** "São perguntas sobre sua empresa e seu time de vendas. Leva cerca de 8 minutos, e o relatório sai no final." (fica)
+- **Fala 2:** "São perguntas sobre sua empresa e seu time de vendas, e o relatório sai no final." (muda, v9: #143, sem o tempo; antes, "São perguntas sobre sua empresa e seu time de vendas. Leva cerca de 8 minutos, e o relatório sai no final.")
 - **Pergunta:** "Para começar: como você se chama?" (fica)
 - **Campo:** exemplo "Ex.: Marina". Botão "Continuar".
 - **Depois:** "Prazer, [nome]. Conforme você responde, seu diagnóstico vai sendo preenchido aqui ao lado." No celular: "na aba Resultado". (fica)
@@ -464,7 +472,7 @@ Toda alteração feita no texto do mockup (fontes/quiz-01-repositorio-2026-11-08
 | M3 | Capa, rodapé | "Triad" · "Diagnóstico de vendas para empresas que vendem por reunião." · "© 2026 Triad Marketing USA LLC" | {{BLOQUEADO: ficha-de-fatos#nome-agencia}} · "Diagnóstico de vendas para empresas que vendem por conversa de venda." · {{BLOQUEADO: ficha-de-fatos#nome-agencia}} | Nome e empresa em conflito (conflito-07); "reunião" é palavra queimada para a persona (13.1) |
 | M4 | Título da aba, abertura (olho e folha de exemplo), painel (topo e título), relatório (olho), erro | "Quiz Diagnóstico de Vendas" (título da aba); "diagnóstico de vendas" (com um travessão na frente) e "Diagnóstico de vendas" como nome; "outubro 2026" | {{BLOQUEADO: ficha-de-fatos#analise-nome-publico}}; mês e ano do preenchimento | "Diagnóstico de vendas" é um dos nomes em conflito (conflito-02); travessão proibido (regra 5); a data do protótipo era fixa |
 | M5 | Abertura, apoio | "Diagnóstico completo e gratuito nas 4 etapas do funil de vendas: ..." | "Diagnóstico completo das 4 etapas do funil de vendas: ..." | "Diagnóstico gratuito" é frase gasta (`tom-de-voz`); a gratuidade vai para a linha de baixo, pela ficha |
-| M6 | Abertura, fatos curtos | "100% gratuito" | "Sempre gratuita" ({{ficha-de-fatos#analise-gratuidade}}; v6, #124) | Gratuidade pela ficha; desde a #124, sem fim e sem cobrança depois (antes da v6: "Sem custo na promoção de lançamento") |
+| M6 | Abertura, fatos curtos | "100% gratuito" | "Gratuito por pouco tempo" ({{ficha-de-fatos#analise-gratuidade}}; v9, #142 e #143), sem o "8 minutos" | Gratuidade pela ficha, na forma decidida pelo Otávio (#143). De 25/11 a 07/12/2026: "Sempre gratuita" (v6, #124); antes da v6: "Sem custo na promoção de lançamento" |
 | M7 | Abertura, letra miúda | "Suas respostas servem só para montar o seu diagnóstico e para a equipe da Triad falar com você." | "Suas respostas servem só para montar o seu diagnóstico e para a nossa equipe falar com você. Como a gente cuida dos seus dados: [política de privacidade]." | Nome da agência em conflito; link da política pedido pela LGPD (`provas-e-conformidade`) |
 | M8 | Conversa, fala 1 | "Oi! Sou o Junior, da Triad, e vou guiar você neste diagnóstico." | "Oi! Sou o Junior Neves e vou guiar você neste diagnóstico." | Nome da agência em conflito; grafia pública "Junior Neves" (ficha-de-fatos#grafia-junior) |
 | M9 | Pergunta dos vendedores | "Quantos vendedores fazem reunião de vendas com clientes?" | "Quantos vendedores conduzem conversas de venda com clientes?" | "Reunião" queimada (13.1); a ajuda dele já dizia "conduz a conversa"; opções iguais, como o lead score pontua |

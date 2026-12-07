@@ -1,6 +1,6 @@
 ---
 id: ficha-de-fatos
-versao: 14
+versao: 15
 status: decidido
 aprovado_por:
   otavio: 2026-12-07
@@ -285,11 +285,10 @@ Aqui moram os fatos do Safra: preço, vagas, prazos, número de entregas, bônus
 - **Obs.:** só no cartão da oferta da landing, onde já estava. Nenhuma outra peça leva o valor.
 
 ### analise-gratuidade
-- **Valor:** gratuita, para todos: sem número de análises gratuitas, sem promoção e sem cobrança hoje. Desde a #142 (07/12/2026), a forma de escrever diz que a gratuidade é "por pouco tempo": quando ela acaba e o que vem depois (se a Análise passa a ser cobrada, e por quanto) estão a definir pelo Otávio.
-- **Forma de escrever nas peças (Otávio, 07/12/2026, #142; antes, "Sempre gratuita", #126, quiz-01-copy v6, M6):** "Gratuito por pouco tempo". Nunca "na promoção de lançamento", "por enquanto", um prazo, uma data nem o valor de uma cobrança futura, enquanto o fim não for decidido.
-- **Fonte:** #142 (a forma de escrever); #124 (substitui a #92 na gratuidade e na cobrança).
-- **Status:** decidido (otavio: 2026-12-07); informar o Júnior e o Euclides (#124; #142).
-- **Em aberto (não é valor):** a forma nova está só na capa do quiz-01 (o pedido de 07/12/2026 vale só para a página do quiz). A landing-page-02 continua com "Sempre gratuita" e "A Análise não tem custo, nem hoje nem depois."; provas-e-conformidade continua dizendo que nenhuma peça usa "por pouco tempo", porque não havia fim (CDC, art. 37; CONAR). Os dois lados ficam registrados aqui até o Otávio decidir; nenhum dos dois documentos muda sem ele.
+- **Valor:** gratuita, para todos: sem número de análises gratuitas, sem promoção e sem cobrança hoje. Desde a #142 (07/12/2026), a forma de escrever diz que a gratuidade é "por pouco tempo", por decisão do Otávio (#143), sem data nem condição de fim. Não é pergunta em aberto: a forma fica assim até ele decidir outra coisa.
+- **Forma de escrever nas peças (Otávio, 07/12/2026, #142 e #143; antes, "Sempre gratuita", #126, quiz-01-copy v6, M6):** "Gratuito por pouco tempo", na lista curta da capa do quiz e no selo do cartão da oferta da landing-page-02. Nunca "na promoção de lançamento", "por enquanto", um prazo, uma data nem o valor de uma cobrança futura. Na landing, a frase do cartão é "A Análise não tem custo." (#143; antes, "A Análise não tem custo, nem hoje nem depois.").
+- **Fonte:** #142 e #143 (a forma de escrever, no quiz e na landing); #124 (substitui a #92 na gratuidade e na cobrança).
+- **Status:** decidido (otavio: 2026-12-07); informar o Júnior e o Euclides (#124; #142; #143). Exceção decidida pelo Otávio à regra de provas-e-conformidade que tirava "por pouco tempo" de toda peça, registrada lá, com o risco (#143).
 - **Histórico (não é valor):** "Sempre gratuita", sem fim e sem cobrança depois (#124 e #126, de 25/11 a 07/12/2026); gratuita nas primeiras 100 análises e cobrada depois (#92, de 08/11 a 25/11/2026); gratuita nas 10 primeiras vendas da Avançada (#49, #59, #62; CTX §3; Ficha do Serviço online; Oferta online); gratuita "na promoção de lançamento", sem citar o fim (landing; pedido do Otávio de 03/11, fora do registro numerado).
 
 ### analises-gratuitas

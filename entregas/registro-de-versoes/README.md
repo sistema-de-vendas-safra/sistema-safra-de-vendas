@@ -1,22 +1,22 @@
 ---
 id: registro-de-versoes
-versao: 5
+versao: 6
 status: rascunho
 aprovado_por:
   otavio: pendente
 depende_de:
   - id: quiz-01-pagina
-    versao: 21
+    versao: 22
   - id: landing-page-02
-    versao: 11
+    versao: 12
   - id: prototipo-funil-01
     versao: 27
   - id: banco-catalogo-prototipo
     versao: 4
   - id: decisoes
-    versao: 26
+    versao: 28
   - id: ficha-de-fatos
-    versao: 13
+    versao: 15
 desatualizado: true
 ---
 
@@ -56,5 +56,7 @@ Para separar os dados de cada versão no banco: pelo número (`versao_entrega` 2
 **Versão 4 (07/12/2026, pedido 30, #141): três linhas da política v13, "a preencher na publicação".** Os trechos P1 a P3, aprovados pelo Otávio, com o antes e o depois: o item 2 na página de apresentação e no diagnóstico, e o item 7, "A medição que é nossa" (o jurídico aprovou o P3). Vão ao ar junto com as quatro linhas da v3, pelo APLICAR-30.
 
 **Versão 5 (07/12/2026): no ar desde 07/12/2026, 12h41min25s em Brasília (15h41min25s UTC), na versão b35d875a-20ee-44ba-aa4e-2f85dcfedc4c da Cloudflare,** pelo APLICAR-30 (v2, a parte B): o quiz v21, ainda a b (versão 3 no banco), a landing v11 (versão 1) e a política v13. Só a data, a hora e o id da publicação nas 7 linhas que diziam "a preencher na publicação" (as quatro da v3 e as três da v4). A b com o quiz v20 ficou no ar de 07/12/2026, 10h23min54s, até essa hora (00524a0a; a versão de volta é a 714deb48, o mesmo código com a chave nova da A1). Para separar os dados de antes e de depois, a hora (a versao_entrega não mudou).
+
+**Versão 6 (07/12/2026, #143): cinco linhas novas, "a preencher na publicação".** O quiz v22, ainda a b (versão 3 no banco): a frase sob o título do cabeçalho só no computador, o botão fixo do rodapé só depois que o botão da página passa para cima, e a fala da tela Nome sem o tempo. A landing v12 (versão 1 no banco): o selo e a frase do cartão da oferta. A capa nova de 14h38min29s (#142, versão 57ced5cd) não tem linhas aqui: o Otávio pediu que aquela mudança não mexesse no registro.
 
 Rascunho até o Otávio aprovar o formato. Desatualizado porque depende de documentos marcados (nucleo/regras/versionamento.md, 11.1).

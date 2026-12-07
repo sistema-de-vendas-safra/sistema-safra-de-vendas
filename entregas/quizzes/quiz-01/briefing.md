@@ -1,6 +1,6 @@
 ---
 id: quiz-01-briefing
-versao: 6
+versao: 7
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -8,9 +8,9 @@ aprovado_por:
   euclides: pendente
 depende_de:
   - id: decisoes
-    versao: 21
+    versao: 28
   - id: ficha-de-fatos
-    versao: 11
+    versao: 15
   - id: lacunas
     versao: 11
   - id: lead-score
@@ -20,7 +20,7 @@ depende_de:
   - id: tom-de-voz
     versao: 4
   - id: provas-e-conformidade
-    versao: 4
+    versao: 7
   - id: glossario
     versao: 4
   - id: funil-01
@@ -33,6 +33,8 @@ desatualizado: true
 ---
 
 # Briefing · quiz-01
+
+**Versão 7 (07/12/2026, #142 e #143, decisões do Otávio).** Os textos novos da capa e a ficha de fatos v15, para nenhuma sessão voltar ao texto antigo. A gratuidade passa a ser dita "Gratuito por pouco tempo" (ficha-de-fatos#analise-gratuidade; decisão do Otávio, exceção registrada em provas-e-conformidade); o "8 minutos" sai da capa e da conversa; o nome público é o da ficha v13 (#137); a estrutura da abertura aponta para a capa de hoje, em quiz-01-copy, seção 2. Nada mais muda.
 
 **Versão 6 (05/12/2026, pedido 28).** A cascata da #132 e da #134, decisões do Otávio (prompts/28-cascata-nos-documentos-do-funil.md), sem mexer na página no ar. Mudam só o caminho do fim e o que depende dele: o final segue o critério de qualificação (#132), e não mais o mais restritivo dos dois cortes; o conflito-16 sai de "O que está em conflito" e de "Bloqueios", porque foi resolvido; a tabela "Finais" fica com uma coluna só de quem cai em cada caminho, e quem não é qualificado vê a conversa gratuita e conversa com o time pelo WhatsApp, sem Call de Direcionamento (#134; decisão do Otávio, 05/12/2026). O resto do briefing não foi revisto nesta versão e continua desatualizado.
 
@@ -58,7 +60,7 @@ O ponto de partida do quiz-01 do funil-01: para que ele serve, para quem, o que 
 
 O quiz-01 é o passo 2 do caminho do lead no funil-01 (`funil-01`, "Caminho do lead"): o lead chega da landing-page-01 com a etiqueta do link, responde, deixa o contato com consentimento e recebe o diagnóstico.
 
-- O diagnóstico do quiz é a própria Análise (#92; ficha-de-fatos#analise-conteudo), sempre gratuita, sem número e sem cobrança depois (ficha-de-fatos#analise-gratuidade; #124, v4 deste briefing). O nome público é "Análise Estratégica do Sistema de Vendas", o mesmo em todo lugar (ficha-de-fatos#analise-nome-publico; #117; #127). A conversa de venda com o Júnior, que vem depois, é a Call de Direcionamento (ficha-de-fatos#nome-call-de-venda; #107).
+- O diagnóstico do quiz é a própria Análise (#92; ficha-de-fatos#analise-conteudo), gratuita, sem número e sem cobrança hoje, dita na forma de ficha-de-fatos#analise-gratuidade (#124; #142 e #143, v7 deste briefing). O nome público é o de ficha-de-fatos#analise-nome-publico, o mesmo em todo lugar (#137; antes, #117 e #127). A conversa de venda com o Júnior, que vem depois, é a Call de Direcionamento (ficha-de-fatos#nome-call-de-venda; #107).
 - Todo lead que termina o quiz recebe o diagnóstico (`lead-score`, "Eliminatórios"; fonte do quiz, CLAUDE.md, "Não qualificado"). Desde a #134, todo lead com a caixa de aceite marcada entra na planilha do SDR, qualificado ou não, e o SDR chama primeiro os qualificados (`funil-01-planilha-sdr`).
 - No fim, o quiz calcula a nota e a faixa do lead score e monta o pacote de dados no formato da planta do banco (`planta-do-banco`). No protótipo de teste, o pacote vai ao garçom (#101); o destino dos contatos continua em conflito (conflito-17).
 - O final segue o critério de qualificação (ficha-de-fatos#criterio-de-qualificacao; #132, decisão do Otávio, 04/12/2026). A nota e a faixa do lead score são calculadas e guardadas para todos, também para quem cai num eliminatório (14.8), e só ordenam a fila do SDR. Até a página v17, valia o mais restritivo dos dois cortes (14.2, #114).
@@ -74,7 +76,7 @@ Responder até o fim, deixar nome, e-mail e WhatsApp com a caixa de aceite (uma 
 
 ### Meta
 
-As metas da operação são as do funil-01. O quiz em si não tem meta de conclusão registrada; não foi inventada. O "8 minutos" fica até cronometrar pessoas reais, antes de ir ao ar (13.12, 14.12, #114).
+As metas da operação são as do funil-01. O quiz em si não tem meta de conclusão registrada; não foi inventada. O quiz não promete tempo: o "8 minutos" saiu da capa (#142) e da fala da tela Nome (#143), em 07/12/2026. Até então, ficava até cronometrar pessoas reais (13.12, 14.12, #114).
 
 ---
 
@@ -117,7 +119,7 @@ Outros pontos em aberto que tocam o quiz: quem assina e nome da agência (confli
 Na ordem do mockup (fontes do quiz, mockups/quiz-diagnostico.html, lista "Telas"):
 
 1. **Capa** (C1 a C11 da REA): foto do Júnior, cartão do teste, cartão do vídeo, WhatsApp, rodapé.
-2. **Abertura do teste** (A1 a A9): relatório de exemplo, título, apoio com as 4 etapas, tempo, gratuidade, botão, letra miúda com o link da política de privacidade.
+2. **Abertura do teste** (A1 a A9): relatório de exemplo, título, apoio com as 4 etapas, tempo, gratuidade, botão, letra miúda com o link da política de privacidade. Na página de hoje (v7 deste briefing): selo, título, pílulas, sub-headline, gratuidade, bônus e o botão com a frase do aceite, sem o tempo e sem a letra miúda; os textos estão em quiz-01-copy, seção 2.
 3. **Conversa** (T1 a T19), em três blocos com marco ("1 de 3"):
    - Nome.
    - Empresa: ramo, faturamento, vendedores, quem marca, valor médio da venda, origem dos leads, CRM, cargo.
@@ -151,7 +153,7 @@ O critério decide o caminho desde a página v18 (#132; conflito-16 resolvido). 
 - **Voz:** a do Júnior em primeira pessoa, porque o formato da conversa é o Júnior guiando (REA, T4 e T6; decisão do quiz). Passou pela skill junior-neves-voice; onde chocou com a base, venceu a base: sem gíria, sem autoridade autodeclarada, sem "mentoria" nem "curso" (tom-de-voz; pergunta 9.4). Quem assina segue em conflito (pauta, item 8; pergunta 13.8).
 - **Nome da agência:** onde o mockup diz "Triad", a copy diz "a nossa equipe" ou leva {{BLOQUEADO: ficha-de-fatos#nome-agencia}} (conflito-07).
 - **Nome da Análise:** "Diagnóstico de vendas" como nome e o selo "Teste gratuito" são valores de ficha-de-fatos#analise-nome-publico e ficam bloqueados; "diagnóstico" como palavra comum fica (pergunta 13.2). Sem "diagnóstico gratuito", que é frase gasta (`tom-de-voz`).
-- **Gratuidade:** só pela ficha, na forma dela (ficha-de-fatos#analise-gratuidade, "Sempre gratuita"; #124). Nunca promoção, prazo ou valor depois.
+- **Gratuidade:** só pela ficha, na forma dela (ficha-de-fatos#analise-gratuidade, "Gratuito por pouco tempo"; #142 e #143, decisão do Otávio, exceção registrada em provas-e-conformidade). Fora dessa forma, nunca promoção, data, prazo ou valor depois. De 25/11 a 07/12/2026, a forma era "Sempre gratuita" (#124).
 - **"Reunião":** palavra queimada para a persona; vira "conversa de venda" ou "conversa", como na landing (pergunta 9.6; pergunta 13.1).
 - **Etapas:** pré-qualificação, agendamento, comparecimento e fechamento (ficha-de-fatos#metas-por-etapa; `glossario`, Etapas).
 - **Sem promessa:** sem "vai dobrar", dinheiro na mesa como conta. Exceção decidida pelo Otávio: a promessa "até X%" do plano de 90 dias fica, como no quiz do Júnior (#110).

@@ -118,8 +118,9 @@ function servir() {
       rodapes: ['412:204', '473:5588'].map(id => document.querySelector('[data-node-id="' + id + '"]')).filter(e => e && vis(e)).length,
       botaoADireita: !!(rb && rc && Math.abs(rc.right - rb.right) < 2),
       riscado, mes: [...new Set(folhas.filter(t => /^O seu mês vira em/.test(t)).map(t => t.match(/O seu mês vira em [^.]*\./)[0]))],
-      escassez: folhas.filter(t => /resgatadas|Restam|pouco tempo|promoção|por enquanto/.test(t)),
-      textos: ['Sempre gratuita', 'Gratuita', 'agora e depois.', 'A Análise não tem custo, nem hoje nem depois.'].filter(x => folhas.includes(x)),
+      // #143 (07/12/2026): o selo diz "Gratuito por pouco tempo", como o quiz, e a frase fica "A Análise não tem custo."; fora o selo, nada de prazo
+      escassez: folhas.filter(t => t !== 'Gratuito por pouco tempo' && /resgatadas|Restam|pouco tempo|promoção|por enquanto/.test(t)),
+      textos: ['Gratuito por pouco tempo', 'Gratuita', 'agora e depois.', 'A Análise não tem custo.'].filter(x => folhas.includes(x)),
       chamadas: folhas.filter(t => t === 'Faça uma Análise Estratégica do Funil').length,
       nomeNaOferta: folhas.filter(t => t === 'Análise Estratégica do Funil').length,
       doSeu: folhas.filter(t => /Análise Estratégica do seu/i.test(t)),
@@ -141,7 +142,7 @@ function servir() {
     conferir(v.rodapes === 0, '#129 · o rodapé, que só tinha o logo, não aparece');
     conferir(v.botaoADireita, '#129 · sem o logo, o "Fazer a Análise" do cabeçalho fica à direita, onde estava');
     conferir(v.riscado.length === 1 && v.riscado[0] === true, '#126 · o R$ 497 riscado de volta no cartão da oferta (' + v.riscado.length + ' à vista, riscado: ' + v.riscado.join(', ') + ')');
-    conferir(v.textos.length === 4 && v.escassez.length === 0, '#124 e #126 · os textos aprovados no cartão da oferta (' + v.textos.join(' | ') + '), sem promoção, prazo nem resgate à vista' + (v.escassez.length ? ' (sobrou: ' + v.escassez.join(' | ') + ')' : ''));
+    conferir(v.textos.length === 4 && v.escassez.length === 0, '#126 e #143 · os textos aprovados no cartão da oferta (' + v.textos.join(' | ') + '), sem promoção, prazo nem resgate à vista' + (v.escassez.length ? ' (sobrou: ' + v.escassez.join(' | ') + ')' : ''));
     conferir(v.chamadas >= 1 && v.nomeNaOferta === 1 && v.doSeu.length === 0 && v.nomeAntes.length === 0, '#127 e #137 · as chamadas dizem "' + NOME + '" (' + v.chamadas + ' à vista), o título do alto da seção da oferta diz "Análise Estratégica do Funil" (' + v.nomeNaOferta + '), e nenhum texto diz "Análise Estratégica do seu" nem "Análise Estratégica do Sistema de Vendas"' + (v.nomeAntes.length ? ' (sobrou: ' + v.nomeAntes.length + ')' : ''));
     conferir(v.mes.length === 1 && v.mes[0] === DATAS[0][1] && v.mes[0] === contaAParte(DATAS[0][0]) && !v.marcadores, '#131 · com a hora em 25/11/2026, 15h, a contagem diz "' + v.mes[0] + '", a mesma da conta à parte, e nenhum marcador na página' + (v.mes.length !== 1 || v.marcadores ? ' (contagens à vista: ' + v.mes.length + '; marcador: ' + v.marcadores + ')' : ''));
     await ctx.close();
@@ -295,7 +296,7 @@ function servir() {
         if (nome === 'oferta') {
           await rolarTudo(page);
           await page.evaluate(() => {
-            const alvo = [...document.querySelectorAll('p,span')].filter(e => e.children.length === 0 && /Sempre gratuita/.test(e.textContent) && e.getBoundingClientRect().height > 0).pop();
+            const alvo = [...document.querySelectorAll('p,span')].filter(e => e.children.length === 0 && /Gratuito por pouco tempo/.test(e.textContent) && e.getBoundingClientRect().height > 0).pop();
             if (alvo) window.scrollTo(0, Math.max(0, alvo.getBoundingClientRect().top + scrollY - 200));
           });
           await page.waitForTimeout(1200);

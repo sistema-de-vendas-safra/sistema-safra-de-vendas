@@ -1,6 +1,6 @@
 ---
 id: quiz-01-pagina
-versao: 21
+versao: 22
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -8,13 +8,13 @@ aprovado_por:
   euclides: pendente
 depende_de:
   - id: quiz-01-copy
-    versao: 7
+    versao: 9
   - id: quiz-01-briefing
-    versao: 5
+    versao: 7
   - id: lead-score
     versao: 7
   - id: ficha-de-fatos
-    versao: 13
+    versao: 15
   - id: planta-do-banco
     versao: 8
   - id: funil-01
@@ -24,9 +24,9 @@ depende_de:
   - id: garcom
     versao: 9
   - id: decisoes
-    versao: 25
+    versao: 28
   - id: landing-page-02
-    versao: 11
+    versao: 12
   - id: politica-de-privacidade
     versao: 12
   - id: aviso-de-cookies
@@ -35,6 +35,12 @@ desatualizado: true
 ---
 
 # Quiz-01 · página
+
+**Versão 22 (07/12/2026, decisões do Otávio #142 e #143): a capa nova.** Em duas publicações, sem mudar o banco (`versao_entrega` continua 3, a b).
+
+(1) **A capa nova (#142), no ar desde 07/12/2026, 14h38min29s em Brasília (17h38min29s UTC), na versão 57ced5cd-c4ab-4c2e-b9a8-ae4434aedc2f.** Publicada ainda com o cabeçalho na v21, a pedido do Otávio (sem mexer nos READMEs nem no registro de versões). Entre a headline e a sub-headline, três pílulas, "menor CAC", "maior ticket médio" e "maior LTV", cada uma com uma bolinha no verde dos botões (#8bd6b1), piscando; parada com "reduzir movimento". A sub-headline nova: "Responda as perguntas sobre o seu funil de vendas e veja, etapa por etapa, o que fazer a partir de hoje para multiplicar as vendas, sem investir um único real a mais em anúncios.", com o trecho "multiplicar as vendas, sem investir um único real a mais em anúncios" em negrito e itálico, 2px maior (calc(1em + 2px)), e o ponto fora do destaque. Na lista curta, sai o "8 minutos" com o relógio, e o fato `analise_gratuidade` passa a "Gratuito por pouco tempo" (ficha-de-fatos v14). Sob o título do cabeçalho, "Chegou a hora de colocar esse dinheiro no caixa", menor; no computador, o bloco do título e da frase tem 52px, e o cabeçalho, 93px (`--cab-safra-alt`, antes 87px), para a capa não pular 1px ao rolar.
+
+(2) **As respostas do Otávio (#143), nesta versão.** A frase sob o título do cabeçalho aparece só no computador (900px ou mais); no celular, o cabeçalho volta à altura de antes. A fala 2 da tela Nome perde o tempo: "São perguntas sobre sua empresa e seu time de vendas, e o relatório sai no final." O botão fixo do rodapé, no celular, aparece só depois que o botão da página passa para cima (sai pelo alto da tela ou fica sob o cabeçalho), e nunca cobre um texto da capa: até aqui, aparecia também com o botão abaixo da primeira tela, por cima da gratuidade e do bônus. A conta é feita a cada rolagem (vigiarBotaoAbertura), no lugar do IntersectionObserver, que não avisa quando o botão salta de baixo para cima da tela. Os fatos vêm da ficha-de-fatos v15. Em 375 por 667, o botão da página fica abaixo da primeira tela, com só a borda de cima à vista, e o "Fazer a Análise" do cabeçalho fica no alto. Teste: nucleo/ferramentas/prints/testar-quiz-01.js, com a conferência da barra antes de rolar trocada (não aparece, mesmo com o botão da página abaixo da primeira tela) e uma nova: rolando de 40 em 40 pixels, a barra nunca fica por cima de um texto da capa. A conferência "a capa cabe na primeira tela com o botão à vista" continua falhando em 360 por 640.
 
 **Versão 21 (07/12/2026, pedido 30, decisão do Otávio #140): a visita com a marca do clique.** Ao abrir, o quiz passa a mandar o evento de visita ao garçom (POST /api/evento), antes do início do quiz: até a v20, o quiz mandava só o início, e a visita era só da landing. A visita vai com as mesmas etiquetas do início (quiz-01, versão 3), a mesma sessão e as cinco utm, e com o fbclid do endereço (o código do clique da Meta, como veio, se estiver no formato: letras, números, hífen e sublinhado, até 500; fora dele, ou sem ele, a visita vai sem o campo). O garçom v9 troca o código por uma marca feita com uma chave secreta antes de gravar (entregas/garcom/README.md, v9): no banco, a visita guarda só a marca, e o painel conta as visualizações de página pelas marcas diferentes. O início do quiz e o clique no fim continuam sem fbclid; o fim do quiz continua com o código inteiro, só para o envio do servidor (#121). Nada muda na tela, no dataLayer nem no pacote do fim. `versao_entrega` continua 3 (a b): a hora da publicação separa os dados de antes e de depois (#139; pergunta da resposta do pedido 30). Um efeito: quem abre o quiz direto, sem passar pela landing, passa a ter visita, e a primeira_visita_em do fim do quiz (migração 003) deixa de ficar vazia para essa pessoa. Teste: nucleo/ferramentas/prints/testar-quiz-01.js, com a visita conferida em cada largura (a primeira a sair, com as etiquetas, a sessão e as utm do início, sem fbclid quando o endereço não tem) e a seção nova 12b, em 375 (com o fbclid no endereço, só a visita o leva; o início e o clique, não; o fim, com o código inteiro; e um fbclid fora do formato não vai), rodado inteiro em 07/12/2026 numa máquina Linux na nuvem: **990 conferências, todas certas** (eram 980; 10 novas: a visita conferida em cada uma das três larguras e as 7 da seção 12b). Os prints da pasta prints/ não foram regravados. Ponta a ponta, o ensaio v23. Publicação pelo roteiro entregas/prototipo-funil-01/APLICAR-30.md, depois da migração 008 e da chave do garçom.
 
@@ -368,7 +374,7 @@ Tudo certo: todas as conferências passaram
 - Conferir o texto da caixa de aceite (31.1) e decidir o que acontece com quem desmarca (30.3, 31.2) e a volta do percentual (31.3).
 - O link da política de privacidade no consentimento; o número do WhatsApp.
 - A migração 004, o garçom v7 e esta página v15 no ar, juntos, pelo roteiro entregas/prototipo-funil-01/APLICAR-24.md, v2 (a proteção contra robô e o limite de pedidos entram com eles, e o painel "Telas" sai do ar).
-- Os textos novos do relatório de quem não lembra e "Sempre gratuita" foram aprovados pelo Otávio em 25/11/2026 (copy v7). O relatório já usa os números da pessoa (v12) e as metas para quem não lembra (v14): a 14.7 está resolvida no repositório e só falta ir ao ar.
+- Os textos novos do relatório de quem não lembra e "Sempre gratuita" foram aprovados pelo Otávio em 25/11/2026 (copy v7); a gratuidade passou a "Gratuito por pouco tempo" na v22 (#142 e #143). O relatório já usa os números da pessoa (v12) e as metas para quem não lembra (v14): a 14.7 está resolvida no repositório e só falta ir ao ar.
 - A montagem tirar os comentários de cabeçalho dos HTML antes de ir ao ar com gente de verdade (23.9: fica para a versão que for ao ar).
 - Revisão jurídica fica com a empresa que assina a política, fora do sistema (#103).
 

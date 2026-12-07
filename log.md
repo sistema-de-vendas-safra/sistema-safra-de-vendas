@@ -2,6 +2,15 @@
 
 Toda alteração na base sobe a versão e ganha uma linha aqui, com o motivo. Entradas mais novas no topo.
 
+## 2026-12-07 · as respostas do Otávio sobre a capa nova: a landing alinhada e "Gratuito por pouco tempo" decidido (#143)
+
+Respostas do Otávio (07/12/2026, no Claude Code online) às perguntas da publicação da capa nova, com a mesma exceção à regra 7 (o merge do #18, feito no commit 236a4a8, e o desta mudança pelo Claude, com a publicação).
+
+- **decisoes 27 para 28:** #143; "Revista por #143" na #124 e na #142. Motivo: as respostas 1 a 5.
+- **ficha-de-fatos 14 para 15:** analise-gratuidade sem o "Em aberto": a forma "Gratuito por pouco tempo" fica por decisão do Otávio, no quiz e na landing, e a frase do cartão da landing passa a "A Análise não tem custo.". Motivo: #143.
+- **provas-e-conformidade 6 para 7:** a exceção decidida pelo Otávio, com o risco (CDC, art. 37; CONAR), e "sempre gratuita" vira "gratuita" nas regras da Análise. Motivo: #143 ("Registre como decisão do Otávio").
+- **Documentos:** quiz-01-pagina 21 para 22 (README e o cabeçalho do HTML), quiz-01-copy 8 para 9 (a seção 2 com a capa de hoje), quiz-01-briefing 6 para 7, landing-page-02 11 para 12, registro-de-versoes 5 para 6 (cinco linhas a preencher na publicação). Motivo: #143 (5), "para nenhuma sessão futura voltar ao texto antigo".
+
 ## 2026-12-07 · a capa do quiz: sub-headline, pílulas, "Gratuito por pouco tempo" e a frase do cabeçalho (#142)
 
 Pedido do Otávio (07/12/2026, no Claude Code online, duas mensagens de "mudança rápida, só na página do quiz (/analise/), na capa"), com a resposta "Atualizar a ficha também" à pergunta sobre a gratuidade. A página muda sem subir de versão no cabeçalho e com o versao_entrega em 3, como ele pediu; o teste do quiz troca só a conferência do texto antigo da gratuidade.
