@@ -6,21 +6,21 @@ aprovado_por:
   otavio: pendente
 depende_de:
   - id: decisoes
-    versao: 23
+    versao: 24
   - id: aviso-de-cookies
     versao: 5
   - id: politica-de-privacidade
-    versao: 11
+    versao: 12
   - id: banco-catalogo-prototipo
     versao: 4
   - id: quiz-01-pagina
     versao: 20
   - id: landing-page-02
-    versao: 9
+    versao: 10
   - id: registro-de-versoes
     versao: 1
   - id: ensaio-prototipo-funil-01
-    versao: 21
+    versao: 22
   - id: prototipo-funil-01
     versao: 27
 desatualizado: true
@@ -28,9 +28,9 @@ desatualizado: true
 
 # APLICAR-29 · a versão b do quiz: o consentimento no clique
 
-Roteiro para levar ao ar o pedido 29 (prompts/29-quiz-versao-b.md; decisões do Otávio #135 e #136, em base/decisoes.md): a versão b do quiz, no mesmo endereço /analise/ (no banco, versão 3; nos registros e no painel, b), com o texto novo da capa, a landing com a mesma frase e a página da política sem medição.
+Roteiro para levar ao ar o pedido 29 (prompts/29-quiz-versao-b.md; decisões do Otávio #135 a #139, em base/decisoes.md): a versão b do quiz, no mesmo endereço /analise/ (no banco, versão 3; nos registros e no painel, b), com o texto novo da capa, o nome novo da Análise, a mesma conversa para todos, a landing com a mesma frase e o nome novo e a página da política sem medição, com o texto aprovado.
 
-**Versão 1 (06/12/2026): nada feito no ar.** O Claude parou antes de publicar, como o pedido manda.
+**Versão 1 (06/12/2026): nada feito no ar.** O Claude parou antes de publicar, como o pedido manda. **Em 07/12/2026**, com as respostas do Otávio (prompts/29-quiz-versao-b-respostas-do-otavio.md; #137 a #139): a A2 feita (a política v12, com os trechos aprovados); o nome novo da Análise e a mesma conversa para todos entram na b, e a landing vai à v10. Continua nada feito no ar.
 
 O que vai ao ar:
 
@@ -38,6 +38,8 @@ O que vai ao ar:
 - **O clique conta como "aceitou":** guarda a escolha e só então carrega o Google Tag Manager, que carrega o Google Analytics e o Pixel da Meta, como o "Aceitar" fazia. Antes do clique, nada do Google nem da Meta. Não há recusa.
 - **A política fica sem medição** e, antes de ir ao ar, com o texto novo dos trechos que falam do aviso ou do aceite, aprovado por você (A2).
 - **No banco, o quiz passa a mandar a versão 3** no início, no fim e no clique. A versão 2 (a "a") fica no catálogo e nos eventos gravados até a hora da publicação.
+- **O nome da Análise (#137):** "Análise Estratégica do Funil" em tudo: no título da aba, no selo da capa, no relatório de exemplo, no relatório do fim e nas chamadas da landing ("Faça uma Análise Estratégica do Funil").
+- **A mesma jornada para todos (#138):** quem não se qualificou vê a mesma conversa do qualificado, com o plano de ação de 90 dias, e a mesma resposta ao "Sim". A coluna "qualificado" continua na planilha do SDR e no painel.
 - **O texto da capa (#136):** o selo "Análise Estratégica do Funil", a headline "Recupere o dinheiro escondido nos leads que ficaram para trás", a sub-headline nova e, logo acima do botão da página, "Bônus Gratuito: Plano de Ação de 90 dias". No celular (375), tudo cabe na primeira tela com o botão à vista.
 
 **Nenhum lead de teste no quiz publicado:** o envio ao Triad CRM está ligado. A conferência no ar (B3) é como aparelho da equipe, com o envio do contato e dos cliques e o pedido ao Google segurados no próprio navegador.
@@ -47,12 +49,12 @@ O que vai ao ar:
 | Peça | Muda? |
 |---|---|
 | O banco (Supabase) | **Sim, antes de tudo:** uma linha nova no catálogo, (quiz-01, 3) (A1). Nenhuma tabela, função, permissão nem linha antiga muda. |
-| A página do quiz (/analise/) | **Sim:** v20, a versão b. Sem aviso; a frase embaixo dos três "Fazer a Análise", numa linha, no máximo da largura do botão; sem a nota da capa; o selo, a headline, a sub-headline e o bônus novos (#136); o clique é o aceite; `versao_entrega` 3. Perguntas, pontuação, relatórios, caixa de aceite do contato, critério de qualificado e conversa iguais. |
-| A landing (/) | **Sim:** v9. Sem aviso; a frase embaixo das chamadas que levam ao quiz, numa linha, no máximo da largura da chamada; o clique é o aceite. No banco, continua a versão 1. |
-| A política (/politica-de-privacidade/) | **Sim:** sem aviso e sem medição; o texto novo dos trechos aprovados (política v12, feita depois da A2). |
+| A página do quiz (/analise/) | **Sim:** v20, a versão b. Sem aviso; a frase embaixo dos três "Fazer a Análise", numa linha, no máximo da largura do botão; sem a nota da capa; o selo, a headline, a sub-headline e o bônus novos (#136); o nome novo da Análise no título da aba e nos relatórios (#137); a conversa de quem não se qualificou igual à do qualificado (#138); o clique é o aceite; `versao_entrega` 3. Perguntas, pontuação, conta dos relatórios, caixa de aceite do contato e critério de qualificado iguais. |
+| A landing (/) | **Sim:** v10 (a v9 e o nome novo nas chamadas e no cartão da oferta, #137). Sem aviso; a frase embaixo das chamadas que levam ao quiz, numa linha, no máximo da largura da chamada; o clique é o aceite. No banco, continua a versão 1. |
+| A política (/politica-de-privacidade/) | **Sim:** sem aviso e sem medição; o texto novo dos trechos aprovados (política v12, A2 feita em 07/12/2026). |
 | O garçom (/api/) | Não (v8). Ele já aceita a versão 3; quem barra versão sem linha no catálogo é o banco. |
 | O Google Tag Manager, o Google Analytics e o Pixel | Não. Carregam do mesmo jeito, só que depois do clique, e não do "Aceitar". |
-| A planilha do SDR e o Triad CRM | Não. |
+| A planilha do SDR e o Triad CRM | Não. A coluna "qualificado" e o aviso no WhatsApp continuam como estão (#138); muda só o que o time oferece a quem não se qualificou (a mesma conversa e o mesmo plano). |
 
 ---
 
@@ -85,17 +87,19 @@ select id_entrega, versao, tipo_entrega, funil, publicada_em, retirada_em
 - Uma mensagem em vermelho: copie para o Claude e pare. Nada mudou.
 - O bloco é a parte nova de dados/banco/catalogo-prototipo.sql (v4). O arquivo inteiro também pode ser colado: ele só acrescenta o que faltar e mostra as cinco linhas do protótipo.
 
-## A2 · Os trechos da política (você, 10 min)
+## A2 · Os trechos da política (feito)
 
-Leia em prompts/29-quiz-versao-b-resposta.md, seção "Os trechos da política", cada trecho que fala do aviso de cookies ou do aceite, com o texto proposto. Responda no chat: "aprovado", ou o que muda em cada um. O Claude aplica o texto aprovado na política (v12), sobe o commit no mesmo pull request e só então a B pode começar. A b não vai ao ar com a política dizendo que existe um aviso com "Aceitar" e "Recusar".
+Aprovados pelo Otávio em 07/12/2026 ("Os trechos da política T1 a T14: aprovados. Entram na v12, junto com a b."; #139). O Claude aplicou o texto na política v12 (entregas/documentos/politica-de-privacidade.md), no mesmo pull request, com uma linha por trecho no registro de versões. Nada a fazer aqui.
 
 ## A3 · O texto da capa (feito)
 
 O texto chegou em 06/12/2026 (quarta mensagem do pedido 29; #136) e entrou na b: o selo, a headline, a sub-headline e o bônus acima do botão, com uma linha por elemento no registro de versões. Conferido antes de aplicar, em 375: tudo cabe na primeira tela com o botão à vista. Nada a fazer aqui; a b não leva a headline para a versão c.
 
-## A4 · O merge e o "pode publicar" (você)
+## A4 · Os merges e o "pode publicar" (você e o Claude)
 
-Faça o merge do pull request do pedido 29 no GitHub e diga no chat: "A1 feita, três linhas; pode publicar".
+1. **Você, 2 min:** o merge do pull request #13 (pedido 28) no GitHub, primeiro.
+2. **O Claude, 30 a 45 min:** traz a main para o branch do pedido 29 (pull request #14), resolve os conflitos (a decisoes.md, o log.md e o index.md; ver a pergunta 8 da resposta), roda de novo os testes e sobe o commit.
+3. **Você, 2 min:** o merge do #14 e, no chat: "A1 feita, três linhas; pode publicar".
 
 ---
 
@@ -122,11 +126,11 @@ Faça o merge do pull request do pedido 29 no GitHub e diga no chat: "A1 feita, 
 
 Sem mandar contato. No navegador sem tela, como aparelho da equipe (o cookie svs_equipe=1), com o envio do contato e dos cliques (/api/fim-quiz e /api/evento) **e o pedido ao www.googletagmanager.com segurados no próprio navegador**, respondidos ali mesmo: nada sai para o garçom, o banco, o Triad CRM, o Google ou a Meta. Só as etapas vão ao banco, marcadas como da equipe (e ficam fora da leitura do funil).
 
-1. https://svsafra.gotriad.com.br/analise/ diz `versao: 20` no comentário do cabeçalho e manda `versao_entrega` 3; não tem aviso de cookies nem link "Cookies".
+1. https://svsafra.gotriad.com.br/analise/ diz `versao: 20` no comentário do cabeçalho e manda `versao_entrega` 3; não tem aviso de cookies nem link "Cookies". O título da aba é "Análise Estratégica do Funil" (#137), e o programa servido tem a pergunta da conversa do qualificado e não tem a da opção b ("Quer conversar com o meu time sobre o seu diagnóstico?"; #138).
 2. Em 375, sem rolar: a frase embaixo do "Fazer a Análise" do cabeçalho, do da página e do botão fixo do rodapé, inteira, numa linha, sem passar da largura do botão e sem cobrir nada; em 1440, embaixo do cabeçalho e da página. A nota da capa não aparece. Em 375, sem rolar, o selo, a headline, a sub-headline, a linha do bônus, o botão da página e a frase dele, inteiros, com o texto da #136. Antes do clique, nenhum pedido ao Google nem à Meta (o script de estatística da Cloudflare, que a própria Cloudflare põe nas páginas, continua, #133).
 3. O link da frase abre /politica-de-privacidade/ numa aba nova, sem aceite.
 4. O clique no "Fazer a Análise" da página: o navegador guarda "aceito", o único pedido novo para fora é o gtm.js (segurado), e a página vai à primeira pergunta.
-5. https://svsafra.gotriad.com.br/: a frase embaixo das chamadas que levam ao quiz; o clique numa delas pede o gtm.js (segurado) e abre o quiz.
+5. https://svsafra.gotriad.com.br/: as chamadas dizem "Faça uma Análise Estratégica do Funil" (#137), sem o nome de antes; a frase embaixo das chamadas que levam ao quiz; o clique numa delas pede o gtm.js (segurado) e abre o quiz.
 6. https://svsafra.gotriad.com.br/politica-de-privacidade/: sem o bloco da medição e com o texto da v12.
 7. Registra o Version ID, a hora (Brasília e UTC) e a versão de volta no log.md, no registro de versões, no README do protótipo, em conexoes.md e no index.md, e diz no chat: "B ok, pode conferir".
 
@@ -162,7 +166,7 @@ Na b, "aceitou" é quem clicou num "Fazer a Análise"; "sem escolha registrada" 
 
 ## Como voltar atrás
 
-**As páginas de antes (o Claude, 2 min).** `wrangler rollback f3410d86-dc05-4adb-9463-dc03351b6eaf --config entregas/prototipo-funil-01/wrangler.toml`, com a chave da variável CLOUDFLARE_API_TOKEN. Voltam a a (quiz v19, versão 2), a landing v8 e a política v11, com o aviso de cookies e o "Aceitar" e o "Recusar". Quem clicou na b fica com "aceito" guardado e, na a, não vê o aviso (o "aceito" vale nas duas). **A linha (quiz-01, 3) pode ficar** no catálogo: sem a b no ar, ninguém a usa. A hora da volta também vai para o log.md e para o registro de versões.
+**As páginas de antes (o Claude, 2 min).** `wrangler rollback f3410d86-dc05-4adb-9463-dc03351b6eaf --config entregas/prototipo-funil-01/wrangler.toml`, com a chave da variável CLOUDFLARE_API_TOKEN. Voltam a a (quiz v19, versão 2), a landing v8 e a política v11, com o aviso de cookies e o "Aceitar" e o "Recusar", o nome de antes ("Análise Estratégica do Sistema de Vendas") e a conversa da opção b para quem não se qualificou. Quem clicou na b fica com "aceito" guardado e, na a, não vê o aviso (o "aceito" vale nas duas). **A linha (quiz-01, 3) pode ficar** no catálogo: sem a b no ar, ninguém a usa. A hora da volta também vai para o log.md e para o registro de versões.
 
 **Deu certo se:** /analise/ volta a dizer `versao: 19` e `wrangler deployments list` mostra a f3410d86 com 100% do tráfego.
 
@@ -170,8 +174,8 @@ Na b, "aceitou" é quem clicou num "Fazer a Análise"; "sem escolha registrada" 
 
 ## Fontes
 
-- prompts/29-quiz-versao-b.md (o pedido) e prompts/29-quiz-versao-b-resposta.md (os trechos da política, os prints e as perguntas).
-- base/decisoes.md v23 (#135 e #136); base/ficha-de-fatos.md v12 (analise-bonus); entregas/documentos/aviso-de-cookies.md v5 (a frase); entregas/documentos/politica-de-privacidade.md v11.
+- prompts/29-quiz-versao-b.md (o pedido), prompts/29-quiz-versao-b-resposta.md (os trechos da política, os prints e as perguntas) e prompts/29-quiz-versao-b-respostas-do-otavio.md (as respostas de 07/12/2026).
+- base/decisoes.md v24 (#135 a #139); base/ficha-de-fatos.md v13 (analise-nome-publico e analise-bonus); entregas/documentos/aviso-de-cookies.md v5 (a frase); entregas/documentos/politica-de-privacidade.md v12.
 - dados/banco/catalogo-prototipo.sql v4; dados/banco/README.md v11.
-- entregas/quizzes/quiz-01/pagina/ (v20); entregas/landings/landing-page-02/ (v9); entregas/prototipo-funil-01/medicao.mjs e montar-site.mjs (v27); entregas/registro-de-versoes/ (v1).
+- entregas/quizzes/quiz-01/pagina/ (v20); entregas/landings/landing-page-02/ (v10); entregas/prototipo-funil-01/medicao.mjs e montar-site.mjs (v27); entregas/registro-de-versoes/ (v1).
 - entregas/prototipo-funil-01/APLICAR-27.md v2 (o jeito de publicar e a volta, que este roteiro repete).

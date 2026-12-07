@@ -10,11 +10,11 @@ depende_de:
   - id: quiz-01-pagina
     versao: 20
   - id: landing-page-02
-    versao: 9
+    versao: 10
   - id: banco-rascunho
     versao: 7
   - id: decisoes
-    versao: 22
+    versao: 24
   - id: regra-seguranca
     versao: 3
   - id: lacunas
@@ -28,7 +28,7 @@ desatualizado: true
 
 # Protótipo do funil-01 · site de teste
 
-**Versão 27 (06/12/2026, pedido 29, #135; nada publicado).** O aviso de cookies sai das três páginas. medicao.mjs v27: o bloco da medição fica só com o padrão de consentimento e o programa do aceite, que pega o clique em qualquer elemento marcado com `data-aceite` (os botões que levam ao quiz, que a própria página marca e sob os quais desenha a frase do aceite); sem aviso, sem link "Cookies" e sem recusa (seção "Medição"). montar-site.mjs v27: o bloco vai só em / e em /analise/; a página da política fica sem medição nenhuma (sem o bloco e sem nada do Google); a montagem confere que / e /analise/ têm a frase do bloco consentimento de entregas/documentos/aviso-de-cookies.md (v5), com o link para a política, e algum botão com `data-aceite`. O site leva o quiz v20 (a versão b, `versao_entrega` 3) e a landing-page-02 v9. Roteiro: APLICAR-29.md, com a linha (quiz-01, 3) no catálogo do banco antes da publicação. Ensaio v21: ver nucleo/ferramentas/ensaio/README.md. O wrangler.toml não muda.
+**Versão 27 (06/12/2026, pedido 29, #135; nada publicado).** O aviso de cookies sai das três páginas. medicao.mjs v27: o bloco da medição fica só com o padrão de consentimento e o programa do aceite, que pega o clique em qualquer elemento marcado com `data-aceite` (os botões que levam ao quiz, que a própria página marca e sob os quais desenha a frase do aceite); sem aviso, sem link "Cookies" e sem recusa (seção "Medição"). montar-site.mjs v27: o bloco vai só em / e em /analise/; a página da política fica sem medição nenhuma (sem o bloco e sem nada do Google); a montagem confere que / e /analise/ têm a frase do bloco consentimento de entregas/documentos/aviso-de-cookies.md (v5), com o link para a política, e algum botão com `data-aceite`. O site leva o quiz v20 (a versão b, `versao_entrega` 3) e a landing-page-02 v9 (v10 desde 07/12/2026, com o nome novo da Análise, #137) e a política v12 (#139), sem mudança na montagem. Roteiro: APLICAR-29.md, com a linha (quiz-01, 3) no catálogo do banco antes da publicação. Ensaio v21: ver nucleo/ferramentas/ensaio/README.md. O wrangler.toml não muda.
 
 **Versão 26 (05/12/2026).** Só registra a publicação de 05/12/2026, 19h56 (f3410d86), pelo APLICAR-27, na tabela "Publicações". A versão de volta é a d7e6f3af.
 
@@ -168,7 +168,7 @@ O site de teste do funil-01 num Worker só da Cloudflare, o safra-prototipo-funi
 
 As rotas /api/ são atendidas pelo garçom antes dos arquivos. Todo pedido passa pelo Worker (run_worker_first = true), e o garçom põe o cabeçalho X-Robots-Tag: noindex em toda resposta, inclusive nos arquivos, e o charset utf-8 em todo HTML, CSS e JavaScript que a Cloudflare entrega sem charset (garçom v3). Além do cabeçalho, todo HTML do site tem a meta robots noindex, nofollow e a meta charset utf-8 no começo e, desde a v9, o bloco da medição logo depois dela.
 
-Os botões "Fazer a Análise" e "Faça uma Análise Estratégica do seu Sistema de Vendas" da landing-page-02 levam a /analise/ (v14; até a v13, a /quiz/) com as utm do endereço da landing (as que existirem: utm_source, utm_medium, utm_campaign, utm_content, utm_term) e o código de sessão da visita, no parâmetro id_sessao, no formato do banco (10.5). Exemplo para testar: /?utm_source=bio&utm_campaign=funil-01. O quiz só lê utm_source e utm_campaign, da lista do funil-01 (pergunta 23.5).
+Os botões "Fazer a Análise" e "Faça uma Análise Estratégica do Funil" (até a landing v7, "do seu Sistema de Vendas"; da v8 à v9, "do Sistema de Vendas") da landing-page-02 levam a /analise/ (v14; até a v13, a /quiz/) com as utm do endereço da landing (as que existirem: utm_source, utm_medium, utm_campaign, utm_content, utm_term) e o código de sessão da visita, no parâmetro id_sessao, no formato do banco (10.5). Exemplo para testar: /?utm_source=bio&utm_campaign=funil-01. O quiz só lê utm_source e utm_campaign, da lista do funil-01 (pergunta 23.5).
 
 ## O endereço novo (v14)
 

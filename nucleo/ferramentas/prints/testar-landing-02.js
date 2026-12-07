@@ -1,6 +1,6 @@
-// Teste da landing-page-02 v9 no site montado, sem rede de verdade (respostas do Otávio ao pedido 24, 25/11/2026; #126 a #131;
-// v2 deste teste: pedido 29, 06/12/2026, #135)
-// id: testar-landing-02 · versao 2 · rascunho · otavio: pendente
+// Teste da landing-page-02 v10 no site montado, sem rede de verdade (respostas do Otávio ao pedido 24, 25/11/2026; #126 a #131;
+// v2 deste teste: pedido 29, 06/12/2026, #135; v3: o nome novo da Análise, #137, 07/12/2026)
+// id: testar-landing-02 · versao 3 · rascunho · otavio: pendente
 // Uso, da raiz do repositório: node nucleo/ferramentas/prints/testar-landing-02.js
 // Monta o site (entregas/prototipo-funil-01/montar-site.mjs) e serve a pasta site/ num servidorzinho em 127.0.0.1, só durante o
 // teste. Todo pedido para fora de 127.0.0.1 é recusado e anotado. Nos itens 1 a 4, um "recusado" guardado antes (como no aviso de
@@ -11,8 +11,9 @@
 //      Análise" do cabeçalho no mesmo lugar, à direita;
 //   2. #126 · o R$ 497 riscado de volta no cartão da oferta, ao lado de "Gratuita"; e os textos aprovados (#124), sem promoção,
 //      prazo, barra de escassez ou porcentagem de resgate à vista;
-//   3. #127 · o nome da Análise igual em tudo: as chamadas dizem "Faça uma Análise Estratégica do Sistema de Vendas", e nenhum
-//      texto à vista diz "Análise Estratégica do seu";
+//   3. #127 e #137 · o nome da Análise igual em tudo: as chamadas dizem "Faça uma Análise Estratégica do Funil" (v3 deste teste;
+//      até a v2, "do Sistema de Vendas"), o cartão da oferta traz o nome "Análise Estratégica do Funil", e nenhum texto à vista diz
+//      "Análise Estratégica do seu" nem o nome de antes, "Análise Estratégica do Sistema de Vendas";
 //   4. #131 · a contagem do mês com os números de verdade: com a hora do navegador presa em datas escolhidas (e em três fusos), o
 //      texto é o da conta feita aqui, à parte, pela hora de Brasília; com o programa lento (3 segundos de espera), nenhum texto
 //      com os marcadores de antes aparece em momento nenhum; com o JavaScript desligado, a página não mostra os marcadores (nem
@@ -39,7 +40,7 @@ const PRINTS = path.join(RAIZ, 'entregas/landings/landing-page-02/prints');
 const CHAVE_ESCOLHA = JSON.parse(fs.readFileSync(path.join(RAIZ, 'entregas/prototipo-funil-01/medicao.json'), 'utf8')).chave_do_navegador;
 const ALTURA = { 1440: 900, 375: 812, 360: 640 };
 const PRINT_ALTURA = { topo: { 1440: 1100, 375: 1400 }, oferta: { 1440: 900, 375: 812 } };
-const NOME = 'Faça uma Análise Estratégica do Sistema de Vendas';
+const NOME = 'Faça uma Análise Estratégica do Funil';   // #137 (07/12/2026); até a v2 deste teste, "do Sistema de Vendas" (#127)
 const ESCASSEZ = /resgatadas|Restam|pouco tempo|promoção|por enquanto/;
 const HORA_DOS_PRINTS = '2026-11-25T15:00:00-03:00';
 
@@ -114,8 +115,10 @@ function servir() {
       riscado, mes: [...new Set(folhas.filter(t => /^O seu mês vira em/.test(t)).map(t => t.match(/O seu mês vira em [^.]*\./)[0]))],
       escassez: folhas.filter(t => /resgatadas|Restam|pouco tempo|promoção|por enquanto/.test(t)),
       textos: ['Sempre gratuita', 'Gratuita', 'agora e depois.', 'A Análise não tem custo, nem hoje nem depois.'].filter(x => folhas.includes(x)),
-      chamadas: folhas.filter(t => t === 'Faça uma Análise Estratégica do Sistema de Vendas').length,
+      chamadas: folhas.filter(t => t === 'Faça uma Análise Estratégica do Funil').length,
+      nomeNoCartao: folhas.filter(t => t === 'Análise Estratégica do Funil').length,
       doSeu: folhas.filter(t => /Análise Estratégica do seu/i.test(t)),
+      nomeAntes: folhas.filter(t => /Análise Estratégica do Sistema de Vendas/i.test(t)),
       marcadores: /\[X\]|\[Y\]|vira em \[/.test(document.body.innerText)
     };
   });
@@ -134,7 +137,7 @@ function servir() {
     conferir(v.botaoADireita, '#129 · sem o logo, o "Fazer a Análise" do cabeçalho fica à direita, onde estava');
     conferir(v.riscado.length === 1 && v.riscado[0] === true, '#126 · o R$ 497 riscado de volta no cartão da oferta (' + v.riscado.length + ' à vista, riscado: ' + v.riscado.join(', ') + ')');
     conferir(v.textos.length === 4 && v.escassez.length === 0, '#124 e #126 · os textos aprovados no cartão da oferta (' + v.textos.join(' | ') + '), sem promoção, prazo nem resgate à vista' + (v.escassez.length ? ' (sobrou: ' + v.escassez.join(' | ') + ')' : ''));
-    conferir(v.chamadas >= 1 && v.doSeu.length === 0, '#127 · as chamadas dizem "' + NOME + '" (' + v.chamadas + ' à vista) e nenhum texto diz "Análise Estratégica do seu"');
+    conferir(v.chamadas >= 1 && v.nomeNoCartao === 1 && v.doSeu.length === 0 && v.nomeAntes.length === 0, '#127 e #137 · as chamadas dizem "' + NOME + '" (' + v.chamadas + ' à vista), o cartão da oferta diz "Análise Estratégica do Funil" (' + v.nomeNoCartao + '), e nenhum texto diz "Análise Estratégica do seu" nem "Análise Estratégica do Sistema de Vendas"' + (v.nomeAntes.length ? ' (sobrou: ' + v.nomeAntes.length + ')' : ''));
     conferir(v.mes.length === 1 && v.mes[0] === DATAS[0][1] && v.mes[0] === contaAParte(DATAS[0][0]) && !v.marcadores, '#131 · com a hora em 25/11/2026, 15h, a contagem diz "' + v.mes[0] + '", a mesma da conta à parte, e nenhum marcador na página' + (v.mes.length !== 1 || v.marcadores ? ' (contagens à vista: ' + v.mes.length + '; marcador: ' + v.marcadores + ')' : ''));
     await ctx.close();
 

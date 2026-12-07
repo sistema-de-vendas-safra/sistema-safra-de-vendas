@@ -1,5 +1,5 @@
 // Ensaio geral do protótipo do funil-01, ponta a ponta, sem serviço real (etapa 25)
-// id: ensaio-prototipo-funil-01 · versao 21 · rascunho · otavio: pendente (ver README.md desta pasta)
+// id: ensaio-prototipo-funil-01 · versao 22 · rascunho · otavio: pendente (ver README.md desta pasta)
 //
 // Um comando só, de dentro desta pasta:   npm run ensaio
 // ou da raiz do repositório:              node nucleo/ferramentas/ensaio/ensaio.mjs
@@ -99,6 +99,10 @@
 //  sem ela o início do quiz da página nova é recusado. A página da política fica sem medição. Na 12d, a escolha de cookies de
 //  cada sessão é o aceitou do clique em "Fazer a Análise" (o aparelho da equipe e quem para no contato também). A nota da capa
 //  saiu (pedido 29): o link da política da abertura, clicado pelas pessoas de teste, passa a ser o da frase do aceite.
+//  (v22; respostas do Otávio ao pedido 29, #137 e #138, 07/12/2026) O nome da Análise passa a ser "Análise Estratégica do Funil":
+//  o título do quiz e as chamadas da landing-page-02 v10 ("Faça uma Análise Estratégica do Funil"), no site montado e no ar, sem
+//  o nome de antes. A mesma jornada para todos: o TESTE Paulo Ensaio (não qualificado) passa pela mesma conversa do qualificado,
+//  com a mesma pergunta e a mesma resposta ao "Sim" (até a v21, a opção b da #134).
 //
 // Só valores de mentira, gerados em tempo de execução. Só 127.0.0.1. Dados de pessoa de teste,
 // marcados (#102): nome começando por TESTE, e-mail @teste.invalid. Nada é gravado no repositório:
@@ -170,9 +174,12 @@ const PESSOA_ELIM = { nome: 'TESTE Paulo Ensaio', email: 'paulo.ensaio@teste.inv
 const PESSOA_CORTE = { nome: 'TESTE Carla Ensaio', email: 'carla.ensaio@teste.invalid', tel: '00900000006' };
 const PESSOA_B = { nome: 'TESTE Bia Ensaio', email: 'bia.ensaio@teste.invalid', tel: '00900000007' };
 const PESSOA_DESMARCADA = { nome: 'TESTE Davi Ensaio', email: 'davi.ensaio@teste.invalid', tel: '00900000008' };
-// v20 (quiz-01-pagina v19; #134): as duas perguntas da conversa gratuita, a do qualificado (a de sempre) e a de quem não se qualificou
+// v20 (quiz-01-pagina v19; #134): a pergunta da conversa gratuita do qualificado (a de sempre); v22 (#138, 07/12/2026): a mesma para quem não se qualificou
 const CONVERSA_QUALIFICADO = 'Quer uma conversa gratuita comigo? Eu te apresento um plano de ação de 90 dias para aumentar a eficácia do sistema de vendas da sua empresa.';
-const CONVERSA_NAO_QUALIFICADO = 'Quer conversar com o meu time sobre o seu diagnóstico? É gratuito, e a gente olha com você por onde começar com o que você já tem.';
+const CONVERSA_NAO_QUALIFICADO = CONVERSA_QUALIFICADO;
+// v22 (#137, 07/12/2026): o nome da Análise (ficha-de-fatos#analise-nome-publico v13) e o de antes, que não pode sobrar
+const NOME_ANALISE = 'Análise Estratégica do Funil';
+const NOME_ANTES = 'Análise Estratégica do Sistema de Vendas';
 // Pelo Node (casos de erro):
 const PESSOA_SEM_CATALOGO = { nome: 'TESTE Sem Catalogo', email: 'sem.catalogo@teste.invalid', telefone: '+55 (00) 90000-0003' };
 const PESSOA_SEM_CONSENTIMENTO = { nome: 'TESTE Sem Consentimento', email: 'sem.consentimento@teste.invalid', telefone: '+55 (00) 90000-0004' };
@@ -1180,8 +1187,8 @@ async function principal() {
   conferir(!!barra1 && barra1.pathname === '/analise/' && barra1.searchParams.get('id_sessao') === null && barra1.searchParams.get('utm_source') === 'bio',
     'quiz (v21, #135): depois do clique, que é o aceite, a barra do quiz fica sem o id_sessao e com as utm (' + (barra1 ? barra1.search : 'não abriu') + ')');
   conferir(q1.inicio === 201, 'quiz: o início do quiz foi gravado ao abrir (POST /api/evento, ' + q1.inicio + ')');
-  conferir(q1.noQuiz.modo === 'CSS1Compat' && q1.noQuiz.charset === 'UTF-8' && q1.noQuiz.titulo === 'Análise Estratégica do Sistema de Vendas' && !/Ã|Â/.test(q1.noQuiz.titulo),
-    'quiz: modo padrão (' + q1.noQuiz.modo + '; 09.1), lido como UTF-8, título com os acentos certos (v7: o nome público da Análise, ficha-de-fatos#analise-nome-publico; ' + q1.noQuiz.titulo + ')');
+  conferir(q1.noQuiz.modo === 'CSS1Compat' && q1.noQuiz.charset === 'UTF-8' && q1.noQuiz.titulo === NOME_ANALISE && !/Ã|Â/.test(q1.noQuiz.titulo),
+    'quiz: modo padrão (' + q1.noQuiz.modo + '; 09.1), lido como UTF-8, título com os acentos certos (v7: o nome público da Análise, ficha-de-fatos#analise-nome-publico; v22: #137; ' + q1.noQuiz.titulo + ')');
   // v7 (#117): a página da política, servida pelo garçom; a landing sem as perguntas 6 e 7 do FAQ; nenhum fato bloqueado no quiz
   const rPol = await fetch(BASE + '/politica-de-privacidade/');
   const tPol = await rPol.text();
@@ -1244,15 +1251,15 @@ async function principal() {
     'lead A: "Ver meu diagnóstico" abre o relatório do qualificado em /analise/#relatorio, com o WhatsApp da Safra');
 
   // Lead 2: landing-page-02 pelo botão grande, utm stories, 375, eliminatório, caixa marcada. v20 (pedido 27; #134): o lead de teste
-  // não qualificado do pedido passa pela conversa, com o texto de quem não se qualificou, e responde "Sim, eu quero" (até a v19, ia
-  // direto ao relatório e clicava "Tenho interesse")
+  // não qualificado do pedido passa pela conversa e responde "Sim, eu quero" (até a v19, ia direto ao relatório e clicava "Tenho
+  // interesse"); v22 (#138): com o mesmo texto do qualificado
   const q2 = await fazerQuiz({ landing: '/', busca: '?utm_source=stories&utm_campaign=funil-01', respostas: ELIMINATORIO, pessoa: PESSOA_ELIM, largura: 375, telaFinal: 'relatorio-nao', conversa: 'Sim, eu quero' });
   conferir(q2.visita === 201 && q2.naLanding.modo === 'CSS1Compat', 'landing em 375: a visita foi gravada (' + q2.visita + ') e a página está no modo padrão (' + q2.naLanding.modo + ')');
   conferir(q2.direto && q2.endereco.pathname === '/analise/' && q2.endereco.searchParams.get('utm_source') === 'stories', 'landing em 375: o botão grande ("' + BOTAO_GRANDE + '...") leva a /analise/ com utm_source=stories');
   conferir(q2.fim === 201 && !q2.aviso && q2.telaConversa === '#conversa' && q2.pergunta === CONVERSA_NAO_QUALIFICADO,
-    'eliminatório (v20; #134): POST /api/fim-quiz gravado (' + q2.fim + '), a conversa gratuita com a pergunta de quem não se qualificou, sem aviso de falha (' + q2.telaConversa + ')');
-  conferir(q2.clique === 201 && q2.resposta === 'Fechou, Paulo. Alguém do meu time chama você no WhatsApp.',
-    'eliminatório (v20): "Sim, eu quero" com a resposta sem prazo ("' + q2.resposta + '") e o clique quero-conversa gravado (POST /api/evento, ' + q2.clique + ')');
+    'eliminatório (v20; #134; v22, #138): POST /api/fim-quiz gravado (' + q2.fim + '), a conversa gratuita com a mesma pergunta do qualificado, sem aviso de falha (' + q2.telaConversa + ')');
+  conferir(q2.clique === 201 && q2.resposta === 'Fechou, Paulo. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar.',
+    'eliminatório (v22; #138): "Sim, eu quero" com a mesma resposta do qualificado ("' + q2.resposta + '") e o clique quero-conversa gravado (POST /api/evento, ' + q2.clique + ')');
   conferir(q2.botaoConversa === 'Ver meu diagnóstico →' && q2.telaFinal === '#relatorio-nao' && q2.relatorio && q2.relatorio.titulo && q2.relatorio.whatsapp === q1.relatorio.whatsapp && q2.relatorio.outrosBotoes === 0,
     'eliminatório (v20): "Ver meu diagnóstico" abre o relatório de não qualificado, só com o WhatsApp da Safra, sem "Tenho interesse" (' + q2.telaFinal + ')');
 
@@ -2303,7 +2310,7 @@ async function principal() {
         const chegou = new URL(page.url()), titulo = await page.title();
         const daSessao = await eventosDaSessao(SESSAO_DO_LINK);
         conferir(idas.length === 2 && idas[0] === ANTIGO + '/quiz/' + Q && idas[1] === BASE + '/analise/' + Q && chegou.origin === BASE && chegou.pathname === '/analise/' && chegou.search === Q &&
-          chegou.hash === '#abertura' && titulo === 'Análise Estratégica do Sistema de Vendas' && !!ri && ri.status() === 201 && daSessao.map(e => e.tipo).join() === 'inicio_quiz' && daSessao[0].utm_source === 'bio',
+          chegou.hash === '#abertura' && titulo === NOME_ANALISE && !!ri && ri.status() === 201 && daSessao.map(e => e.tipo).join() === 'inicio_quiz' && daSessao[0].utm_source === 'bio',
           'navegador · um link antigo do quiz (o endereço antigo, em /quiz/, com a consulta inteira) chega num salto só ao quiz no endereço novo, em /analise/, com a consulta inteira, e o início do quiz é gravado (' +
           (ri ? ri.status() : 'sem resposta') + ') com o id_sessao e a utm do link (' + idas.length + ' pedidos de navegação; chegou em ' + chegou.pathname + chegou.hash + ')');
         await page.close();
@@ -2430,8 +2437,8 @@ async function principal() {
     const htmlLanding = await (await fetch(BASE + '/', { headers: { 'CF-Connecting-IP': ipNovo() } })).text();
     const nomeDoPrograma = (htmlLanding.match(/src="\/?(assets\/index-[^"]+\.js)"/) || [])[1];
     const programa = nomeDoPrograma ? await (await fetch(BASE + '/' + nomeDoPrograma, { headers: { 'CF-Connecting-IP': ipNovo() } })).text() : '';
-    conferir(!!programa && !/O seu mês vira em \[/.test(programa) && programa.includes('safraMesVira') && !programa.includes('Análise Estratégica do seu Sistema de Vendas'),
-      'no ar (#127 e #131): o programa da landing servido sem os marcadores da contagem, com a conta do mês, e sem "Análise Estratégica do seu Sistema de Vendas" (' + (nomeDoPrograma || 'programa não achado') + ')');
+    conferir(!!programa && !/O seu mês vira em \[/.test(programa) && programa.includes('safraMesVira') && !programa.includes('Análise Estratégica do seu Sistema de Vendas') && !programa.includes(NOME_ANTES) && programa.includes('Faça uma ' + NOME_ANALISE),
+      'no ar (#127, #131 e #137): o programa da landing servido sem os marcadores da contagem, com a conta do mês, com "Faça uma ' + NOME_ANALISE + '" e sem "Análise Estratégica do seu Sistema de Vendas" nem "' + NOME_ANTES + '" (' + (nomeDoPrograma || 'programa não achado') + ')');
     conferir(/\[data-name="Logo Safra"\]\s*\{\s*display:\s*none\s*!important/.test(htmlLanding), 'no ar (#129): a landing servida esconde as peças "Logo Safra"');
     // A conta à parte da contagem, pela hora de Brasília (UTC-3); a hora pode virar entre a conta e a leitura, então vale a de antes ou a de depois
     const contaDoMes = (agora) => {
@@ -2458,7 +2465,7 @@ async function principal() {
         return {
           logos: [...document.querySelectorAll('[data-name="Logo Safra"]')].filter(vis).length,
           riscado: [...document.querySelectorAll('p,span')].filter((e) => e.textContent.trim() === 'R$ 497' && vis(e)).map((e) => [e, e.parentElement].some((x) => getComputedStyle(x).textDecorationLine.includes('line-through'))),
-          nome: textos.filter((t) => t === 'Faça uma Análise Estratégica do Sistema de Vendas').length,
+          nome: textos.filter((t) => t === 'Faça uma Análise Estratégica do Funil').length,   // v22 (#137)
           doSeu: textos.filter((t) => /Análise Estratégica do seu/i.test(t)).length,
           mes: [...new Set(textos.filter((t) => /^O seu mês vira em/.test(t)).map((t) => t.match(/O seu mês vira em [^.]*\./)[0]))],
           marcadores: /\[X\]|\[Y\]|vira em \[/.test(document.body.innerText)
@@ -2466,7 +2473,7 @@ async function principal() {
       });
       const certas = [contaDoMes(antes), contaDoMes(depois)];
       conferir(v.logos === 0 && v.riscado.length === 1 && v.riscado[0] && v.nome >= 1 && v.doSeu === 0,
-        'no ar · ' + largura + ' · a landing sem o logo do Safra (#129), com o R$ 497 riscado no cartão da oferta (#126) e as chamadas com o nome único (#127; ' + v.nome + ' à vista)');
+        'no ar · ' + largura + ' · a landing sem o logo do Safra (#129), com o R$ 497 riscado no cartão da oferta (#126) e as chamadas com o nome único (#127; #137, "Faça uma ' + NOME_ANALISE + '"; ' + v.nome + ' à vista)');
       conferir(v.mes.length === 1 && certas.includes(v.mes[0]) && !v.marcadores,
         'no ar · ' + largura + ' · a contagem do mês com os números de agora, pela hora de Brasília (#131): "' + (v.mes[0] || 'nenhuma') + '", e nenhum marcador [X] ou [Y]');
       // O quiz: o painel "Telas" escondido e o endereço com a tela no fim abrindo na abertura

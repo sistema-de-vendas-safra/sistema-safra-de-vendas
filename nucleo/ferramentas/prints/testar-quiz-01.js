@@ -6,7 +6,7 @@
 // nada sai para o garçom nem para o Supabase. Cada pacote recebido passa pelas mesmas conferências do
 // garçom v4 (conferirPacote e conferirEvento, importadas de entregas/garcom/garcom.mjs).
 // 1. Exemplo de base/lead-score.md, caixa marcada (o padrão): início do quiz ao abrir, total 96, faixa a.
-// 2. Eliminatório com a sessão vinda da landing: faixa e nota; (v19; #134) a conversa com o texto de quem não se qualificou, o clique
+// 2. Eliminatório com a sessão vinda da landing: faixa e nota; (v19; #134) a conversa, (#138, 07/12/2026) com o mesmo texto do qualificado, o clique
 //    quero-conversa depois do fim gravado e o relatório do não qualificado só com o convite de WhatsApp; "Tenho interesse" e
 //    "Agora não" do relatório continuam no painel "Telas" (revisão).
 // 3. Corte do Júnior (v18; #132, pedido 26): faixa c, que passa no corte do Júnior, é qualificada e vai para a conversa gratuita
@@ -20,7 +20,7 @@
 // 7. (v12) Vendas zero, com o nome da empresa: a conta aguenta e o topo mostra a empresa.
 // 8. (v12) Quem não lembra dos números: o relatório e a conversa com o aviso de exemplo.
 // 9. (v12) Funil saudável, qualificado e não qualificado: a tabela de crescimento com os números da pessoa; (v19) os dois passam
-//    pela conversa, cada um com o seu texto.
+//    pela conversa, (#138) com o mesmo texto.
 // 10. (v12) Números fora de ordem: o aviso, o botão aceso e o relatório sem conta quebrada.
 // Conversa gratuita (quiz-01-pagina v8; pedido do Otávio, 15/11/2026; v19, pedido 27, decisão #134: para todo mundo, desde 05/12/2026):
 // depois do contato, todos vão à tela "conversa" (no lugar da oferta do plano de 90 dias): as falas e as opções com o texto aprovado; "Sim, eu quero"
@@ -120,11 +120,13 @@ const CONVERSA = {
   nao: 'Tudo bem, Joana. O seu diagnóstico está pronto.',
   botao: 'Ver meu diagnóstico'
 };
-// v19 (pedido 27, #134; resposta do Otávio, opção b): quem não se qualificou vê a proposta dele, com a resposta do "Sim" sem prazo
-const CONVERSA_NAO = {
-  pergunta: 'Quer conversar com o meu time sobre o seu diagnóstico? É gratuito, e a gente olha com você por onde começar com o que você já tem.',
-  sim: 'Fechou, Joana. Alguém do meu time chama você no WhatsApp.'
-};
+// #138 (07/12/2026): quem não se qualificou vê a mesma conversa do qualificado, a pergunta e a resposta do "Sim" (até aqui, a opção b da v19, #134)
+const CONVERSA_NAO = { pergunta: CONVERSA.pergunta, sim: CONVERSA.sim };
+// Os textos da opção b (v19, #134), que não podem sobrar na tela
+const CONVERSA_OPCAO_B = ['Quer conversar com o meu time sobre o seu diagnóstico?', 'a gente olha com você por onde começar com o que você já tem', 'Alguém do meu time chama você no WhatsApp.'];
+// O nome da Análise (#137, 07/12/2026; ficha-de-fatos#analise-nome-publico v13) e o de antes, que não pode sobrar
+const NOME_ANALISE = 'Análise Estratégica do Funil';
+const NOME_ANTES = 'Análise Estratégica do Sistema de Vendas';
 // Textos da oferta antiga do plano de 90 dias (até a v7), que não podem sobrar
 const OFERTA_ANTIGA = ['Quer receber o seu plano de ação de 90 dias?', 'Quero ver como é', 'recado rápido', 'placeholder · vídeo', 'Envie o meu plano de ação.'];
 const CONVITE_WHATSAPP = 'Quer conversar sobre o seu diagnóstico?';
@@ -759,7 +761,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     if (largura === 1440) console.log('  pacote do exemplo: ' + JSON.stringify(p) + '\n  início do quiz: ' + JSON.stringify(ini[0] && ini[0].pacote));
     await t.ctx.close();
 
-    // 2. Eliminatório, com a sessão vinda da landing (v19; #134): passa pela conversa, com o texto de quem não se qualificou;
+    // 2. Eliminatório, com a sessão vinda da landing (v19; #134): passa pela conversa, (#138) com o mesmo texto do qualificado;
     // "Sim, eu quero" manda o clique quero-conversa e o relatório do não qualificado abre só com o convite de WhatsApp
     t = await abrir(browser, largura, PAGINA + '&id_sessao=' + SESSAO_DA_LANDING, [201], 201);
     await ateContato(t.page, ELIMINATORIO, largura, false, 'cabecalho');
@@ -767,18 +769,20 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     await naTela(t.page, 'conversa');
     await t.page.waitForTimeout(300);
     const pf2 = await lerPerfilDoPainel(t.page);
-    conferirConversaDaPessoa(pf2, ELIMINATORIO, 'conversa do não qualificado (v19)');
+    conferirConversaDaPessoa(pf2, ELIMINATORIO, 'conversa do não qualificado (#138)');
     cv = await lerConversa(t.page);
     conferir(cv.falas[cv.falas.length - 1] === CONVERSA.fala && cv.pergunta === CONVERSA_NAO.pergunta && cv.ops.join('|') === CONVERSA.opcoes.join('|') && !cv.botao && cv.sobras.length === 0,
-      'conversa do não qualificado (v19; #134): a mesma fala, a pergunta de quem não se qualificou ("' + cv.pergunta + '") e as mesmas opções, sem o botão do diagnóstico antes da resposta');
-    conferir(doTipo(t, 'interesse_pos_relatorio').length === 0, 'conversa do não qualificado (v19): nenhum clique mandado antes da resposta');
+      'conversa do não qualificado (#138): a mesma fala, a mesma pergunta do qualificado ("' + cv.pergunta + '") e as mesmas opções, sem o botão do diagnóstico antes da resposta');
+    conferir(doTipo(t, 'interesse_pos_relatorio').length === 0, 'conversa do não qualificado (#138): nenhum clique mandado antes da resposta');
     await print(t.page, 'conversa-nao-qualificado', largura);
     await opcao(t.page, 'Sim, eu quero');
     await t.page.locator('[data-corpo] [data-acao="ver-diagnostico"]').waitFor({ state: 'visible', timeout: 15000 });
     await t.page.waitForTimeout(400);
     cv = await lerConversa(t.page);
     conferir(cv.eu === 'Sim, eu quero' && cv.falas[cv.falas.length - 1] === CONVERSA_NAO.sim && !cv.pergunta && cv.ops.length === 0 && cv.botao === CONVERSA.botao + ' →',
-      'conversa do não qualificado (v19): "Sim, eu quero" e o Junior responde "' + cv.falas[cv.falas.length - 1] + '", sem prazo, e vem o botão "' + CONVERSA.botao + '"');
+      'conversa do não qualificado (#138): "Sim, eu quero" e o Junior responde o mesmo que ao qualificado, "' + cv.falas[cv.falas.length - 1] + '", e vem o botão "' + CONVERSA.botao + '"');
+    const sobraB = await t.page.evaluate(lista => lista.filter(x => document.body.innerText.includes(x)), CONVERSA_OPCAO_B);
+    conferir(sobraB.length === 0, 'conversa do não qualificado (#138): nenhum texto da opção b (v19) na tela' + (sobraB.length ? ' (sobrou: ' + sobraB.join(' | ') + ')' : ''));
     await print(t.page, 'conversa-nao-qualificado-sim', largura);
     cl = doTipo(t, 'interesse_pos_relatorio');
     conferir(cl.length === 1 && cl[0].pacote.evento.clique_fim_quiz === 'quero-conversa' && garcom.conferirEvento(cl[0].pacote) === null && cl[0].pacote.evento.id_sessao === SESSAO_DA_LANDING,
@@ -794,6 +798,9 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     conferir(relEliminatorio.hash === '#relatorio-nao' && relEliminatorio.botoes.join() === 'whats' && doTipo(t, 'interesse_pos_relatorio').length === 1,
       'eliminatório (v19): depois da conversa, o relatório do não qualificado só com o convite de WhatsApp, sem "Tenho interesse" nem outro clique (' + relEliminatorio.botoes.join(', ') + ')');
     conferirRelatorioDaPessoa(await lerNumerosDoRelatorio(t.page), ELIMINATORIO, 'relatório do não qualificado (v12)', pf2.nome);
+    const nomeFim = await t.page.evaluate(() => { const o = document.querySelector('.rel-topo .olho'); return { olho: o ? o.textContent : '', titulo: document.title, corpo: document.body.innerText }; });
+    conferir(nomeFim.olho.indexOf(NOME_ANALISE + ' · ') === 0 && nomeFim.titulo === NOME_ANALISE && !nomeFim.corpo.includes(NOME_ANTES),
+      'relatório do fim (#137): o topo começa com "' + NOME_ANALISE + '" ("' + nomeFim.olho + '"), o título da aba também, e nenhum "' + NOME_ANTES + '"');
     p = t.pacotes[0];
     conferir(t.envios.length === 1, 'eliminatório: um envio');
     conferir(p && p.evento.lead_score_faixa === 'eliminatorio' && p.evento.lead_score_nota === 81, 'eliminatório: faixa eliminatorio, com a nota guardada (14.8; veio ' + (p && p.evento.lead_score_faixa) + ', nota ' + (p && p.evento.lead_score_nota) + ')');
@@ -979,7 +986,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       await t.page.click('#enviar');
       const cs = await ateORelatorio(t);
       conferir(!!cs && cs.pergunta === (r === SAUDAVEL ? CONVERSA.pergunta : CONVERSA_NAO.pergunta) && await t.page.evaluate(() => location.hash) === tela,
-        rot + ': sem etapa fraca, passa pela conversa gratuita (v19; #134), com o texto ' + (r === SAUDAVEL ? 'do qualificado' : 'de quem não se qualificou') + ', e abre o relatório ' + tela + ' (até a v18, ia direto)');
+        rot + ': sem etapa fraca, passa pela conversa gratuita (v19; #134), com o texto ' + (r === SAUDAVEL ? 'do qualificado' : 'do qualificado também (#138)') + ', e abre o relatório ' + tela + ' (até a v18, ia direto)');
       const rs = await lerNumerosDoRelatorio(t.page);
       conferirRelatorioDaPessoa(rs, r, rot, cs ? cs.perfil.nome : undefined);
       conferirConviteWhatsApp(await lerRelatorio(t.page), rot);
@@ -1021,7 +1028,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       } else {
         const k = conferirRelatorioDaPessoa(await lerNumerosDoRelatorio(t.page), r, rotulo, c11 ? c11.perfil.nome : undefined);
         const esperado = r === EXEMPLO ? ['#relatorio', 96, 'a', CONVERSA.pergunta] : ['#relatorio-nao', 81, 'eliminatorio', CONVERSA_NAO.pergunta];
-        conferir(hash === esperado[0] && p && p.evento.lead_score_nota === esperado[1] && p.evento.lead_score_faixa === esperado[2] && !!c11 && c11.pergunta === esperado[3], rotulo + ': nota ' + esperado[1] + ', faixa ' + esperado[2] + ', pela conversa gratuita (v19: também quem não se qualificou, com o texto dele) ao ' + esperado[0] + ' (veio ' + (p && p.evento.lead_score_nota) + ', ' + (p && p.evento.lead_score_faixa) + ', ' + hash + ')');
+        conferir(hash === esperado[0] && p && p.evento.lead_score_nota === esperado[1] && p.evento.lead_score_faixa === esperado[2] && !!c11 && c11.pergunta === esperado[3], rotulo + ': nota ' + esperado[1] + ', faixa ' + esperado[2] + ', pela conversa gratuita (v19: também quem não se qualificou; #138: com o mesmo texto do qualificado) ao ' + esperado[0] + ' (veio ' + (p && p.evento.lead_score_nota) + ', ' + (p && p.evento.lead_score_faixa) + ', ' + hash + ')');
         const n11 = await lerNumerosDoRelatorio(t.page);
         visto11 = { h1: n11.h1, olho: n11.olho, haste: n11.leads + ' leads, ' + n11.taxas.join(' · ') + ', ' + n11.vendas + ' vendas', mesa: n11.mesa, perfil: n11.chip, conta: k.perfil };
       }
@@ -1161,8 +1168,13 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       const bo = q('.abertura__bonus'), b = q('#botaoAbertura').getBoundingClientRect(), f = q('.abertura__copy p.aceite').getBoundingClientRect();
       return { selo: txt('.abertura__olho'), h1: txt('.abertura h1'), sub: txt('.abertura__lede'), bonus: txt('.abertura__bonus'),
         forte: bo && bo.querySelector('strong') ? bo.querySelector('strong').textContent : null, colado: !!bo && bo.nextElementSibling === q('#botaoAbertura'),
-        fimBotao: Math.round(b.bottom), fimFrase: Math.round(f.bottom), alt: innerHeight };
+        fimBotao: Math.round(b.bottom), fimFrase: Math.round(f.bottom), alt: innerHeight,
+        titulo: document.title, nomeExemplo: txt('.previa .rel__titulo'), corpo: document.body.innerText };
     });
+    const nomeCerto = capa.titulo === NOME_ANALISE && capa.selo === NOME_ANALISE && capa.nomeExemplo === NOME_ANALISE && !capa.corpo.includes(NOME_ANTES);
+    conferir(nomeCerto, rotulo + ' · o nome da Análise (#137): "' + NOME_ANALISE + '" no título da aba, no selo e no relatório de exemplo, e nenhum "' + NOME_ANTES + '" na capa' +
+      (nomeCerto ? '' : ' (veio: ' + JSON.stringify({ titulo: capa.titulo, exemplo: capa.nomeExemplo, antes: capa.corpo.includes(NOME_ANTES) }) + ')'));
+    delete capa.corpo;
     const capaCerta = capa.selo === 'Análise Estratégica do Funil' && capa.h1 === 'Recupere o dinheiro escondido nos leads que ficaram para trás' &&
       capa.sub === 'Responda algumas perguntas sobre o seu funil de vendas e veja, etapa por etapa, o que fazer a partir de hoje para vender mais, sem investir um único real em anúncios.' &&
       capa.bonus === 'Bônus Gratuito: Plano de Ação de 90 dias' && capa.forte === 'Bônus Gratuito:' && capa.colado;
