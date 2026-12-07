@@ -2,6 +2,22 @@
 
 Toda alteração na base sobe a versão e ganha uma linha aqui, com o motivo. Entradas mais novas no topo.
 
+## 2026-12-07 · a capa do quiz: sub-headline, pílulas, "Gratuito por pouco tempo" e a frase do cabeçalho (#142)
+
+Pedido do Otávio (07/12/2026, no Claude Code online, duas mensagens de "mudança rápida, só na página do quiz (/analise/), na capa"), com a resposta "Atualizar a ficha também" à pergunta sobre a gratuidade. A página muda sem subir de versão no cabeçalho e com o versao_entrega em 3, como ele pediu; o teste do quiz troca só a conferência do texto antigo da gratuidade.
+
+- **ficha-de-fatos 13 para 14:** analise-gratuidade com a forma "Gratuito por pouco tempo" (antes, "Sempre gratuita"), o fim e o que vem depois a definir pelo Otávio, e um "Em aberto" com os dois lados (a landing e provas-e-conformidade continuam sem "por pouco tempo"); nas outras menções da ficha, "sempre gratuita" passa a "gratuita", com a remissão ao campo. Motivo: #142.
+- **decisoes 26 para 27:** #142; "Revista por #142" na #124 e na #126. Motivo: o pedido e a resposta acima.
+- **Cascata:** o README da página do quiz depende da ficha v13 e fica para trás sem mudar, porque o pedido diz "nem nos READMEs"; a copy e o briefing do quiz e a landing continuam com "Sempre gratuita". Fica como pergunta ao Otávio.
+
+## 2026-12-07 · o merge do #16 pelo Claude (exceção à regra 7)
+
+Pedido do Otávio (07/12/2026, no Claude Code online; prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md, segunda mensagem): "Autorizo a mesma exceção à regra 7 para o #16: você mesmo faz o merge dele na main. Registre a exceção no log.md, com o commit do merge, e me confirme quando estiver feito."
+
+**A exceção à regra 7, só para o #16:** o #16 (os registros da publicação do pedido 30, commit 6ae67e0) estava aberto, sem conflito, e a main não tinha mudado desde o merge do #15 (8499d11). O Claude fez o merge pelo GitHub, como merge commit, que é o jeito da casa. **O #16 entrou na main pelo commit e433c5f0e7bd5388b393123490f13bced256b056**, às 13h57min49s em Brasília (16h57min49s UTC). Nada mudou no ar: o #16 é só de registros. A regra 7 volta a valer como está no CLAUDE.md: este registro, que só pode ser escrito depois do merge porque cita o commit dele, sobe num pull request novo, para o merge do Otávio.
+
+- prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md: a segunda mensagem, como veio. index.md: a linha de prompts/.
+
 ## 2026-12-07 · publicação do APLICAR-30, parte B (b35d875a)
 
 Pedido do Otávio (07/12/2026, no Claude Code online; prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md): "Autorizo, só para esta publicação, a mesma exceção à regra 7: você mesmo faz o merge do #15 na main, depois de aplicar a v13 e rodar os testes. Registre a exceção no log.md, com o commit do merge. Pode publicar. No fim, me mande a hora exata da publicação e as consultas da parte C." Pelo APLICAR-30 v1. Nenhuma chave no chat nem em arquivo, nenhum dado pessoal, nada enviado ao Triad CRM, nenhuma visita gravada no banco.

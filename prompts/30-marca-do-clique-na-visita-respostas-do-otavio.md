@@ -24,3 +24,11 @@ Respostas do pedido 30:
 Autorizo, só para esta publicação, a mesma exceção à regra 7: você mesmo faz o merge do #15 na main, depois de aplicar a v13 e rodar os testes. Registre a exceção no log.md, com o commit do merge.
 
 Pode publicar. No fim, me mande a hora exata da publicação e as consultas da parte C.
+
+---
+
+## Segunda mensagem (07/12/2026, depois da publicação)
+
+Em resposta ao fim da publicação, com o pull request #16 dos registros aberto. O texto abaixo é o da mensagem, como veio.
+
+Autorizo a mesma exceção à regra 7 para o #16: você mesmo faz o merge dele na main. Registre a exceção no log.md, com o commit do merge, e me confirme quando estiver feito.
