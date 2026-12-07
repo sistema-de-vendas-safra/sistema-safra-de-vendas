@@ -1,9 +1,9 @@
 ---
 id: politica-de-privacidade
-versao: 11
+versao: 12
 status: pendente-aprovacao
 aprovado_por:
-  otavio: 2026-12-04
+  otavio: 2026-12-07
   junior: pendente
   euclides: pendente
 depende_de:
@@ -12,11 +12,11 @@ depende_de:
   - id: quiz-01-copy
     versao: 3
   - id: quiz-01-pagina
-    versao: 17
+    versao: 20
   - id: banco-migracao-006
     versao: 1
   - id: landing-page-02
-    versao: 2
+    versao: 10
   - id: landing-page-01-copy
     versao: 4
   - id: funil-01
@@ -34,7 +34,7 @@ depende_de:
   - id: ficha-de-fatos
     versao: 9
   - id: decisoes
-    versao: 12
+    versao: 24
 desatualizado: true
 ---
 
@@ -42,7 +42,7 @@ desatualizado: true
 
 ## Para a equipe (sai antes de publicar)
 
-**Status.** Pendente de aprovação do Júnior e do Euclides. O Otávio tirou a política do rascunho e aprovou a versão 4 em 13/11/2026 (#117), a versão 5 e o prazo da versão 6 em 18/11/2026 (ver "Versão 6") e o pacote v7 no mesmo dia, junto com o jurídico (ver "Versão 7"); a versão 8 só completa uma frase da v7, no mesmo sentido (ver "Versão 8"). Ela serve ao funil-01, pendente do Júnior e do Euclides (#90), e ao quiz-01, que é do Júnior: por isso os dois continuam em aprovado_por.
+**Status.** Pendente de aprovação do Júnior e do Euclides. O Otávio tirou a política do rascunho e aprovou a versão 4 em 13/11/2026 (#117), a versão 5 e o prazo da versão 6 em 18/11/2026 (ver "Versão 6") e o pacote v7 no mesmo dia, junto com o jurídico (ver "Versão 7"); a versão 8 só completa uma frase da v7, no mesmo sentido (ver "Versão 8"); aprovou os trechos da versão 12 em 07/12/2026 (#139; ver "Versão 12"). Ela serve ao funil-01, pendente do Júnior e do Euclides (#90), e ao quiz-01, que é do Júnior: por isso os dois continuam em aprovado_por.
 
 Revisão jurídica fica com a empresa que assina a política, fora do sistema (decisão do Otávio, 09/11/2026, 16.4; base/decisoes.md, #103). Os pontos levantados na 16.4 (o aceite e a ordem da fila, a nutrição, a revisão da nota, a transferência para fora do Brasil e o aviso de incidente) continuam no texto como estavam.
 
@@ -61,6 +61,8 @@ Revisão jurídica fica com a empresa que assina a política, fora do sistema (d
 **Versão 8 (18/11/2026, #122).** Pedido do Otávio, antes do merge: no item 7, "O que fica guardado no seu navegador", a frase "para a página saber se pode carregar a medição do Google" passa a "para a página saber se pode carregar a medição do Google e a da Meta". É o mesmo sentido aprovado na #122 (um "Aceitar" só cobre as duas medições), sem nova rodada no jurídico, nas palavras do Otávio; o status e as datas em aprovado_por continuam os da v7. Nas "Fontes", as páginas da Meta passam a constar como conferidas pelo Claude do projeto de estratégia em 18/11/2026. Sobe de 7 para 8 pela regra de versionamento (toda alteração de conteúdo sobe a versão); o resto do texto é o da v7.
 
 **Versão 9 (25/11/2026, #128).** Só esta seção, "Para a equipe": entra a frase pronta sobre o limite de envios por endereço IP (garçom v7, pedido 24), que o Otávio decidiu incluir "na mesma versão em que entrarem os dados da empresa. Deixe a frase pronta." O texto para o lead não mudou, a página publicada não muda e a aprovação do Otávio da versão 8 continua valendo para ele.
+
+**Versão 12 (07/12/2026, #135 e #139; pedido 29, a versão b do quiz).** O aviso de cookies saiu das páginas (#135), e o consentimento passou a ser o clique num botão que leva ao diagnóstico, como "Fazer a Análise", com a frase "Ao clicar, você aceita a nossa Política de Privacidade." embaixo. Os trechos do texto para o lead que falavam do aviso ou do aceite da medição mudam pelos textos T1 a T14 de prompts/29-quiz-versao-b-resposta.md, aprovados pelo Otávio ("Os trechos da política T1 a T14: aprovados. Entram na v12, junto com a b."; prompts/29-quiz-versao-b-respostas-do-otavio.md): no item 2, a última frase de "Na página de apresentação" (T1) e a frase das telas do diagnóstico (T2); no item 3, as finalidades 5 e 6 (T3 e T4); no item 6, as linhas do Google e da Meta na tabela (T5 e T6); no item 7, "Antes de você escolher", que vira "Como você aceita" (T7), a última frase de "A medição que é nossa" (T8), dois pedaços de "As etapas do diagnóstico" (T9), "O que fica guardado no seu navegador" (T10), o título "Se você aceitar", que vira "Depois do seu aceite" (T11), a última frase do envio pelo nosso sistema (T12), "Se você recusar", que vira "Se você não aceitar" (T13), e "Como mudar a sua escolha", que vira "Como retirar o seu aceite" (T14). Ficam como estavam: a frase da base legal das duas medições pela página, que continua a definir ("o ok do jurídico foi à forma do consentimento; a base legal continua 'a definir'", #139); o item 8; e o aceite da caixa do contato (itens 4, 6, 9 e 10). Sem link "Retirar o aceite" nas páginas: vale o texto do T14 (#139). A resposta do Otávio vale como aprovação dele: otavio volta a ter data; junior e euclides continuam pendentes. Em depende_de, decisoes vai a 24, quiz-01-pagina a 20 e landing-page-02 a 10, as páginas que o texto descreve; o documento continua marcado. O aviso-de-cookies v5, onde mora a frase do aceite, fica nas Fontes e não em depende_de, porque ele já depende desta política (a dependência dos dois lados faria um ciclo). Vai ao ar com a versão b do quiz (entregas/prototipo-funil-01/APLICAR-29.md).
 
 **Versão 11 (04/12/2026, respostas do Otávio ao APLICAR-25 v2).** O Otávio aprovou o texto da versão 10 com um ajuste e decidiu o prazo ("texto ok, com um ajuste, e prazo de 14 meses"). No item 7, a frase "A gente não junta esses registros com o seu nome, o seu e-mail nem o seu WhatsApp: eles ficam guardados à parte, só com o código da visita, e são lidos em números somados." dá lugar à dele, que diz o que de fato acontece: os registros ficam à parte, só com o código da visita; quem envia o contato tem esse código no cadastro; mesmo assim, a leitura é só em números somados e não serve para olhar a visita de uma pessoa (resolve a pergunta 21 da resposta do pedido 25). O prazo das etapas vira campo da ficha de fatos (ficha-de-fatos v9, prazo-de-guarda-etapas, 14 meses) e o texto o cita nos itens 7 e 8, no lugar do "a definir". A resposta do Otávio vale como aprovação da mudança que ela pede: otavio volta a ter data; junior e euclides continuam pendentes. Os dados da empresa continuam fora da política, como ele pediu. Em depende_de, ficha-de-fatos vai a 9; o documento continua marcado.
 
@@ -95,7 +97,7 @@ Esta política explica, em palavras simples, quais dados a gente pede quando voc
 
 ### 2. Que dados a gente coleta
 
-**Na página de apresentação.** A página não tem formulário e não pede nenhum dado seu. Ela só lê a etiqueta do link pelo qual você chegou (de onde veio, por exemplo um story ou a bio, e de qual campanha) e registra a data e a hora da visita. Enquanto você não termina o diagnóstico, essa visita não fica ligada a você. Se você aceitar a medição no aviso de cookies, o Google Analytics e o Pixel da Meta também registram a visita, nesta página e na do diagnóstico (ver item 7).
+**Na página de apresentação.** A página não tem formulário e não pede nenhum dado seu. Ela só lê a etiqueta do link pelo qual você chegou (de onde veio, por exemplo um story ou a bio, e de qual campanha) e registra a data e a hora da visita. Enquanto você não termina o diagnóstico, essa visita não fica ligada a você. Se você clicar num botão que leva ao diagnóstico, como "Fazer a Análise", você aceita a medição, e o Google Analytics e o Pixel da Meta também registram a visita, nesta página e na do diagnóstico (ver item 7).
 
 **No diagnóstico.** Ao longo da conversa, você informa:
 
@@ -104,7 +106,7 @@ Esta política explica, em palavras simples, quais dados a gente pede quando voc
 - os números do seu funil de vendas, como você lembrar deles, ou uma estimativa se não lembrar;
 - como o seu time trabalha: em quanto tempo o lead recebe o primeiro contato, quantas tentativas vocês fazem e se sobra lead sem contato.
 
-Enquanto você responde, a página registra também quais telas você viu e o tempo entre elas, os campos do contato que o formulário recusou, sem o que você escreveu, e a sua escolha no aviso de cookies (ver item 7).
+Enquanto você responde, a página registra também quais telas você viu e o tempo entre elas, os campos do contato que o formulário recusou, sem o que você escreveu, e se você aceitou a medição, ao clicar em "Fazer a Análise" (ver item 7).
 
 No fim, para receber o diagnóstico, você informa:
 
@@ -127,8 +129,8 @@ Só para isto:
 2. **Alguém da nossa equipe falar com você sobre o diagnóstico**, por mensagem ou ligação no seu WhatsApp e por e-mail, se você deixou o aceite marcado.
 3. **Organizar a ordem dos contatos** pela nota calculada com as suas respostas.
 4. **Fazer contas com números somados**, sem identificar ninguém (por exemplo, quantas pessoas terminaram o diagnóstico num mês, ou de que origem vieram), para saber o que funciona na nossa página. Esses números não têm nome, telefone, e-mail nem respostas de ninguém.
-5. **Medir como as páginas são usadas com o Google Analytics**, só se você aceitar no aviso de cookies (ver item 7).
-6. **Medir os nossos anúncios no Facebook e no Instagram**: com o Pixel da Meta, só se você aceitar no aviso de cookies; e pelo nosso sistema, só se você deixar a caixa de aceite marcada (ver item 7).
+5. **Medir como as páginas são usadas com o Google Analytics**, só depois do seu aceite, no clique em "Fazer a Análise" (ver item 7).
+6. **Medir os nossos anúncios no Facebook e no Instagram**: com o Pixel da Meta, só depois do seu aceite, no clique em "Fazer a Análise"; e pelo nosso sistema, só se você deixar a caixa de aceite marcada (ver item 7).
 
 A gente não vende os seus dados e não usa os seus dados para outra coisa sem pedir de novo.
 
@@ -166,8 +168,8 @@ A gente não vende os seus dados. Para o sistema funcionar, alguns serviços gua
 | Sistema de gestão de contatos (banco de dados ou CRM) | {{a definir}} |
 | Planilha de trabalho de quem faz o contato com você | {{a definir}} |
 | Envio da cópia do diagnóstico por e-mail e por WhatsApp | {{a definir}} |
-| Medição de como as páginas são usadas, só depois do "Aceitar" no aviso de cookies (ver item 7) | Google (Google Tag Manager e Google Analytics) |
-| Medição dos nossos anúncios no Facebook e no Instagram: pela página, só depois do "Aceitar" no aviso de cookies; pelo nosso sistema, só com a caixa de aceite marcada (ver item 7) | Meta (Pixel da Meta e API de Conversões) |
+| Medição de como as páginas são usadas, só depois do seu aceite, no clique em "Fazer a Análise" (ver item 7) | Google (Google Tag Manager e Google Analytics) |
+| Medição dos nossos anúncios no Facebook e no Instagram: pela página, só depois do seu aceite, no clique em "Fazer a Análise"; pelo nosso sistema, só com a caixa de aceite marcada (ver item 7) | Meta (Pixel da Meta e API de Conversões) |
 
 **Transferência para fora do Brasil:** {{a definir: se algum desses serviços guarda ou processa dados fora do Brasil e com que garantia}}.
 
@@ -177,15 +179,15 @@ A gente também pode informar dados quando uma lei ou uma ordem de autoridade ex
 
 ### 7. Cookies e medição
 
-**Antes de você escolher.** Enquanto você não escolhe, aparece no topo das nossas páginas um aviso de cookies com dois botões, "Aceitar" e "Recusar", e a página não guarda nada no seu navegador nem carrega nada do Google ou da Meta.
+**Como você aceita.** Embaixo de cada botão que leva ao diagnóstico, como "Fazer a Análise", está escrito "Ao clicar, você aceita a nossa Política de Privacidade.", com o link para esta política. Clicar num desses botões é o seu aceite da medição descrita neste item. Antes do clique, a página não guarda nada no seu navegador nem carrega nada do Google ou da Meta. Abrir esta política pelo link não é aceite.
 
-**A medição que é nossa.** O link pelo qual você chegou leva uma etiqueta de origem e de campanha, e a página cria um código de visita que é esquecido quando você fecha a aba. Esse código só passa a ser ligado a você se você terminar o diagnóstico e enviar o contato. Essa medição não usa cookie, não guarda nada no seu navegador e não depende da sua escolha no aviso.
+**A medição que é nossa.** O link pelo qual você chegou leva uma etiqueta de origem e de campanha, e a página cria um código de visita que é esquecido quando você fecha a aba. Esse código só passa a ser ligado a você se você terminar o diagnóstico e enviar o contato. Essa medição não usa cookie, não guarda nada no seu navegador e não depende do seu aceite.
 
-**As etapas do diagnóstico.** Com esse mesmo código, a página registra quais telas do diagnóstico você viu e o tempo entre elas, contado da abertura da página; quando o formulário do contato recusa um campo, qual foi e por quê (por exemplo, o e-mail em branco), nunca o que você escreveu; e a sua escolha no aviso de cookies. Esses registros ficam guardados à parte, só com o código da visita, sem o seu nome, o seu e-mail nem o seu WhatsApp. Se você enviar o contato, esse código também fica no seu cadastro. Mesmo assim, a gente lê as etapas só em números somados e não as usa para olhar a visita de uma pessoa. Servem para ver em que ponto o diagnóstico perde gente e para melhorá-lo. Ficam guardados por {{ficha-de-fatos#prazo-de-guarda-etapas}}. Se você aceitar a medição no aviso de cookies, o Google Analytics recebe também essas etapas e os campos recusados, sem nada que mostre o que você respondeu, sem o que você escreveu e sem o código da visita.
+**As etapas do diagnóstico.** Com esse mesmo código, a página registra quais telas do diagnóstico você viu e o tempo entre elas, contado da abertura da página; quando o formulário do contato recusa um campo, qual foi e por quê (por exemplo, o e-mail em branco), nunca o que você escreveu; e se você aceitou a medição, ao clicar em "Fazer a Análise". Esses registros ficam guardados à parte, só com o código da visita, sem o seu nome, o seu e-mail nem o seu WhatsApp. Se você enviar o contato, esse código também fica no seu cadastro. Mesmo assim, a gente lê as etapas só em números somados e não as usa para olhar a visita de uma pessoa. Servem para ver em que ponto o diagnóstico perde gente e para melhorá-lo. Ficam guardados por {{ficha-de-fatos#prazo-de-guarda-etapas}}. Depois do seu aceite, o Google Analytics recebe também essas etapas e os campos recusados, sem nada que mostre o que você respondeu, sem o que você escreveu e sem o código da visita.
 
-**O que fica guardado no seu navegador.** Antes de você escolher, nada. Depois, a nossa página guarda só a sua escolha, no armazenamento local do navegador (localStorage), com o nome `safra_cookies_v1` e o valor `aceito` ou `recusado`. Ela serve para o aviso não aparecer de novo e para a página saber se pode carregar a medição do Google e a da Meta. A mesma escolha vale para a página de apresentação e para a do diagnóstico. Se você aceitar, o Google Analytics grava no seu navegador os dois cookies descritos abaixo, e o Pixel da Meta grava os dois dele.
+**O que fica guardado no seu navegador.** Antes do seu aceite, nada. Depois do clique, a nossa página guarda só o seu aceite, no armazenamento local do navegador (localStorage), com o nome `safra_cookies_v1` e o valor `aceito`. Ele serve para a página saber, nas próximas visitas, que pode carregar a medição do Google e a da Meta. O mesmo aceite vale para a página de apresentação e para a do diagnóstico. Quem recusou no aviso de cookies que existia antes pode ter o valor `recusado` guardado: com ele, nada é carregado até o próximo clique num desses botões. Depois do aceite, o Google Analytics grava no seu navegador os dois cookies descritos abaixo, e o Pixel da Meta grava os dois dele.
 
-**Se você aceitar.** A página carrega o Google Tag Manager, que carrega a medição, e duas ferramentas de medição: o Google Analytics, do Google, e o Pixel da Meta, da Meta, a empresa do Facebook e do Instagram. O consentimento de anúncio do Google fica sempre negado: a gente não anuncia no Google.
+**Depois do seu aceite.** A página carrega o Google Tag Manager, que carrega a medição, e duas ferramentas de medição: o Google Analytics, do Google, e o Pixel da Meta, da Meta, a empresa do Facebook e do Instagram. O consentimento de anúncio do Google fica sempre negado: a gente não anuncia no Google.
 
 **O que o Google Analytics coleta, segundo a documentação do Google:**
 
@@ -204,13 +206,13 @@ A gente também pode informar dados quando uma lei ou uma ordem de autoridade ex
 
 **O que a Meta faz com esses dados.** A Meta usa os dados para contar quantas pessoas chegaram ao diagnóstico e o enviaram depois de ver um anúncio nosso, e para escolher para quem mostrar os nossos anúncios. Ela também usa esses dados nas regras dela, descritas na Política de Privacidade da Meta, e pode ligá-los à sua conta no Facebook ou no Instagram, se você tiver uma.
 
-**Com a caixa marcada, o envio pelo nosso sistema.** Se você deixar a caixa de aceite marcada, o nosso sistema pode avisar a Meta, direto do nosso servidor, de que você enviou o diagnóstico e se as suas respostas ficaram no perfil que a equipe atende primeiro. Junto vão o seu e-mail e o seu WhatsApp transformados em código (um resumo que não dá para desfazer) e o código do clique no anúncio, se houver. Serve para a Meta reconhecer quem chegou por um anúncio, mesmo quando o navegador bloqueia o Pixel. Esse envio não depende do aviso de cookies e para quando você retirar o aceite.
+**Com a caixa marcada, o envio pelo nosso sistema.** Se você deixar a caixa de aceite marcada, o nosso sistema pode avisar a Meta, direto do nosso servidor, de que você enviou o diagnóstico e se as suas respostas ficaram no perfil que a equipe atende primeiro. Junto vão o seu e-mail e o seu WhatsApp transformados em código (um resumo que não dá para desfazer) e o código do clique no anúncio, se houver. Serve para a Meta reconhecer quem chegou por um anúncio, mesmo quando o navegador bloqueia o Pixel. Esse envio não depende do clique em "Fazer a Análise" e para quando você retirar o aceite.
 
 **O código da visita não vai ao Google nem à Meta.** Antes de carregar qualquer coisa do Google ou da Meta, a página tira o código de visita da nossa medição (id_sessao) do endereço que aparece no navegador, e ele fica de fora de tudo o que vai ao Google e à Meta. A página continua com o código na memória da aba, para a nossa medição.
 
-**Se você recusar.** Nada muda na página: ela e o diagnóstico funcionam do mesmo jeito, e nada do Google nem da Meta é carregado. Fica guardada só a sua escolha. O envio pelo nosso sistema depende só da caixa de aceite do diagnóstico.
+**Se você não aceitar.** Não clique nos botões que levam ao diagnóstico. Sem o clique, nada do Google nem da Meta é carregado e nada fica guardado no seu navegador; você continua podendo ler as nossas páginas e esta política. O envio pelo nosso sistema depende só da caixa de aceite do diagnóstico.
 
-**Como mudar a sua escolha.** O link "Cookies", no fim da página, abre o aviso de novo. Se você tinha aceitado e passar a recusar, a página avisa o Google e a Meta da sua recusa e apaga os cookies do Google Analytics e do Pixel da Meta deste site. Até você sair desta página, o Google ainda pode receber medições sem cookie; da próxima página em diante, nada do Google nem da Meta é carregado. Você também pode apagar os dados deste site nas configurações do seu navegador; aí o aviso aparece de novo na próxima visita.
+**Como retirar o seu aceite.** Apague os dados deste site (cookies e armazenamento) nas configurações do seu navegador. O aceite guardado e os cookies do Google Analytics e do Pixel da Meta deste site saem, e da próxima página em diante nada do Google nem da Meta é carregado, até você clicar de novo num botão que leva ao diagnóstico.
 
 **Base legal das duas medições pela página (Google e Meta) e transferência dos dados para fora do Brasil:** {{a definir: jurídico da empresa que assina a política (#103)}}.
 
@@ -278,6 +280,7 @@ Se esta política mudar, a versão nova fica publicada neste mesmo endereço, co
   - https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/fbp-and-fbc: **conferida por trecho de busca**. Sustenta o `_fbp` gravado pelo Pixel no domínio do site e o `_fbc` com validade de 90 dias.
   - Conferir no navegador, depois de ligar: os nomes e a validade dos cookies que o Pixel gravar de fato em svsafra.gotriad.com.br (ferramentas do desenvolvedor, Aplicativo, Cookies). Se a validade for outra, o item 7 e o item 8 mudam antes de publicar.
 - base/decisoes.md (`decisoes` v12), #122: o Pixel da Meta do conjunto de dados Triad · Site, só pelo Google Tag Manager e só depois do "Aceitar"; o que fica desligado no conjunto de dados; a caixa única cobrindo o envio pelo servidor.
+- base/decisoes.md (`decisoes` v24), #135 e #139, para a versão 12: o aviso de cookies sai e o consentimento passa a ser o clique num botão que leva ao diagnóstico, sem recusa; os trechos T1 a T14 aprovados pelo Otávio; a base legal continua a definir; sem link "Retirar o aceite". entregas/documentos/aviso-de-cookies.md (`aviso-de-cookies` v5), bloco `consentimento`: a frase "Ao clicar, você aceita a nossa Política de Privacidade.", citada no item 7 ("Como você aceita").
 - Documentação do Google lida direto nas páginas oficiais em 18/11/2026, para a versão 5 (cópias fora do repositório):
   - https://support.google.com/analytics/answer/9216061: os eventos da medição otimizada e os parâmetros de cada um (scroll; click com link_classes, link_domain, link_id, link_url e outbound; view_search_results com search_term, acionado pelos parâmetros q, s, search, query e keyword do endereço; video_start, video_progress e video_complete com video_current_time, video_duration, video_percent, video_provider, video_title, video_url e visible; file_download com file_extension, file_name, link_classes, link_id, link_text e link_url; form_start e form_submit, desligados).
   - https://support.google.com/analytics/answer/12017362: a localização aproximada vem do IP (cidade, região, país, continente); com a coleta granular ligada, o padrão do Google, vão também a cidade com a latitude e a longitude dela, a versão secundária do navegador, o user agent, a marca, o modelo e o nome do aparelho, as versões secundárias do sistema e da plataforma e a resolução da tela.

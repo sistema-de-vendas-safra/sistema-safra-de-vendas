@@ -1,4 +1,4 @@
-// Teste do quiz-01 (entregas/quizzes/quiz-01/pagina/index.html, v19), sem rede de verdade.
+// Teste do quiz-01 (entregas/quizzes/quiz-01/pagina/index.html, v20), sem rede de verdade.
 // Uso: node nucleo/ferramentas/prints/testar-quiz-01.js
 // A página é servida por um servidorzinho em 127.0.0.1, só durante o teste, em /analise/ (como no site
 // do protótipo, desde a decisão #120; antes, em /quiz/), com as fontes em /analise/fontes/ tiradas de nucleo/ferramentas/fontes/ (como faz o montador).
@@ -6,7 +6,7 @@
 // nada sai para o garçom nem para o Supabase. Cada pacote recebido passa pelas mesmas conferências do
 // garçom v4 (conferirPacote e conferirEvento, importadas de entregas/garcom/garcom.mjs).
 // 1. Exemplo de base/lead-score.md, caixa marcada (o padrão): início do quiz ao abrir, total 96, faixa a.
-// 2. Eliminatório com a sessão vinda da landing: faixa e nota; (v19; #134) a conversa com o texto de quem não se qualificou, o clique
+// 2. Eliminatório com a sessão vinda da landing: faixa e nota; (v19; #134) a conversa, (#138, 07/12/2026) com o mesmo texto do qualificado, o clique
 //    quero-conversa depois do fim gravado e o relatório do não qualificado só com o convite de WhatsApp; "Tenho interesse" e
 //    "Agora não" do relatório continuam no painel "Telas" (revisão).
 // 3. Corte do Júnior (v18; #132, pedido 26): faixa c, que passa no corte do Júnior, é qualificada e vai para a conversa gratuita
@@ -20,7 +20,7 @@
 // 7. (v12) Vendas zero, com o nome da empresa: a conta aguenta e o topo mostra a empresa.
 // 8. (v12) Quem não lembra dos números: o relatório e a conversa com o aviso de exemplo.
 // 9. (v12) Funil saudável, qualificado e não qualificado: a tabela de crescimento com os números da pessoa; (v19) os dois passam
-//    pela conversa, cada um com o seu texto.
+//    pela conversa, (#138) com o mesmo texto.
 // 10. (v12) Números fora de ordem: o aviso, o botão aceso e o relatório sem conta quebrada.
 // Conversa gratuita (quiz-01-pagina v8; pedido do Otávio, 15/11/2026; v19, pedido 27, decisão #134: para todo mundo, desde 05/12/2026):
 // depois do contato, todos vão à tela "conversa" (no lugar da oferta do plano de 90 dias): as falas e as opções com o texto aprovado; "Sim, eu quero"
@@ -39,18 +39,19 @@
 // Em todos: o console não mostra o pacote nem nenhum dado de pessoa, e nenhuma requisição sai para outro endereço.
 // Medição (v9 do protótipo, pedido 17, 17.2; decisão #116): a página é servida com o bloco que a montagem acrescenta
 // (entregas/prototipo-funil-01/medicao.mjs), salvo no caso 6, que abre a entrega crua. Os casos 1 a 6 rodam em 375, 360 (com 640
-// de altura) e 1440, sem tocar no aviso de cookies, que fica no topo. Duas conferências da abertura mudaram de ponto de partida por
-// causa dele: "só o relatório rola" começa com o aviso rolado para fora (a forma original, de scroll 0, roda na seção da medição
-// com "recusado" guardado); e "sem a barra antes de rolar" virou a regra da página, que vale com e sem o aviso: a barra aparece
-// se, e só se, o botão da abertura está fora da tela ou sob o cabeçalho. Seção nova da medição, nas três larguras: sem escolha (o
-// aviso no topo, em fluxo normal, sem cobrir os botões nem a barra do celular, nada guardado, nada para fora); "Recusar" (guarda
-// "recusado", nada para fora, nem depois de recarregar; o foco não fica no body); "Aceitar" com o id_sessao no endereço (o
-// primeiro pedido para fora é o gtm.js do GTM-T6L4QTB8, só o Google, pagina_limpa e origem_limpa sem o id_sessao, o endereço da
-// barra limpo, só a análise concedida); uma rodada inteira com o "Aceitar" no começo (o mesmo id_sessao no início, no fim e no
-// clique); teclado (o foco vai ao "Pular para o conteúdo" depois da escolha); o link "Cookies"; e a troca de aceito para recusado
-// (cookies _ga apagados). Em todo contexto, o pedido a www.googletagmanager.com é respondido aqui com 404, como enquanto o
-// contêiner não é publicado, e anotado como requisição para outro endereço: nenhum pedido ao Google sai da máquina.
-// Tira prints em 375 e 1440 pixels em entregas/quizzes/quiz-01/prints/ (e os do aviso, aviso-375 e aviso-1440); em 360, nenhum.
+// de altura) e 1440. Desde a v20 da página (pedido 29, #135) não há aviso de cookies: o clique em "Fazer a Análise" é o aceite e
+// carrega o Tag Manager, então, nos casos que entram pelo botão, a única requisição para outro endereço permitida é o gtm.js
+// (soOCarregador). Seção da medição, nas três larguras: sem clique (nenhum aviso, nada guardado, nada para fora; a frase do aceite
+// logo abaixo de cada "Fazer a Análise" com data-aceite, na tela e livre, numa linha só e no máximo da largura do botão, com o link
+// para a política numa aba nova; a nota da capa saiu; o texto da capa da b (#136) e, no celular, a capa na primeira tela com o botão à vista; no celular, a barra fixa com a frase não cobre o fim da página); o link da
+// frase (página e cabeçalho) abre a política sem aceitar, e o botão sobre o
+// relatório de exemplo leva ao quiz sem aceitar; o clique no botão da página com o id_sessao no endereço (o primeiro pedido para
+// fora é o gtm.js do GTM-T6L4QTB8, só o Google, pagina_limpa e origem_limpa sem o id_sessao, o endereço da barra limpo, só a análise
+// concedida); uma rodada inteira pelo botão do cabeçalho (o mesmo id_sessao no início, no fim e no clique); teclado (o Tab chega
+// ao botão e ao link da frase; o Enter no botão é o aceite); e um "recusado" guardado antes da v20, que não carrega nada até o
+// clique (no celular, o do botão fixo do rodapé). Em todo contexto, o pedido a www.googletagmanager.com é respondido aqui com 404,
+// como enquanto o contêiner não é publicado, e anotado como requisição para outro endereço: nenhum pedido ao Google sai da máquina.
+// Tira prints em 375 e 1440 pixels em entregas/quizzes/quiz-01/prints/; em 360, nenhum. (Até a v19, também os do aviso, aviso-375 e aviso-1440.)
 // Dados de pessoa de teste, marcados (#102): nome começando por TESTE, e-mail @teste.invalid.
 // v12 da página (25/11/2026, #123; pedido 23, parte 23.4): a tela dos números só em quantidade (os textos novos, nenhum "%" além do
 // "= n% de", o botão que só acende com os cinco e vendas podendo ser zero, a dica); as pessoas de teste escrevem a linha de
@@ -86,6 +87,9 @@
 // (E1 e E9). A conversa, que até a v18 não ia ao dataLayer, vai desde a v19 como etapa 17 (pedido 27: aparece para todo mundo).
 // A conferência "nenhum texto da oferta antiga" procura o nome WHATS inteiro (a constante da oferta antiga), e não mais qualquer
 // texto que comece com WHATS: a v16 trouxe WHATSAPP_DIAGNOSTICO, o convite novo, e a conferência falhava por isso desde a v16.
+// v20 da página (06/12/2026; pedido 29, #135, a versão b): versao_entrega 3 no início e no fim do quiz; a seção da medição refeita para
+// o aceite no clique (acima); na seção v17, a escolha de cookies vira o primeiro clique num botão com data-aceite da sessão, sempre
+// aceitou, uma vez (E4), e o aparelho da equipe entra pelo botão, sem aviso (E5).
 const { chromium } = require('playwright-core');
 const path = require('path');
 const fs = require('fs');
@@ -116,11 +120,13 @@ const CONVERSA = {
   nao: 'Tudo bem, Joana. O seu diagnóstico está pronto.',
   botao: 'Ver meu diagnóstico'
 };
-// v19 (pedido 27, #134; resposta do Otávio, opção b): quem não se qualificou vê a proposta dele, com a resposta do "Sim" sem prazo
-const CONVERSA_NAO = {
-  pergunta: 'Quer conversar com o meu time sobre o seu diagnóstico? É gratuito, e a gente olha com você por onde começar com o que você já tem.',
-  sim: 'Fechou, Joana. Alguém do meu time chama você no WhatsApp.'
-};
+// #138 (07/12/2026): quem não se qualificou vê a mesma conversa do qualificado, a pergunta e a resposta do "Sim" (até aqui, a opção b da v19, #134)
+const CONVERSA_NAO = { pergunta: CONVERSA.pergunta, sim: CONVERSA.sim };
+// Os textos da opção b (v19, #134), que não podem sobrar na tela
+const CONVERSA_OPCAO_B = ['Quer conversar com o meu time sobre o seu diagnóstico?', 'a gente olha com você por onde começar com o que você já tem', 'Alguém do meu time chama você no WhatsApp.'];
+// O nome da Análise (#137, 07/12/2026; ficha-de-fatos#analise-nome-publico v13) e o de antes, que não pode sobrar
+const NOME_ANALISE = 'Análise Estratégica do Funil';
+const NOME_ANTES = 'Análise Estratégica do Sistema de Vendas';
 // Textos da oferta antiga do plano de 90 dias (até a v7), que não podem sobrar
 const OFERTA_ANTIGA = ['Quer receber o seu plano de ação de 90 dias?', 'Quero ver como é', 'recado rápido', 'placeholder · vídeo', 'Envie o meu plano de ação.'];
 const CONVITE_WHATSAPP = 'Quer conversar sobre o seu diagnóstico?';
@@ -133,11 +139,17 @@ const FORMATO_SESSAO = /^sessao-[a-z0-9-]{1,60}$/;
 // nada disto pode aparecer no console da página
 const DADO_PESSOAL = /TESTE|teste\.invalid|90000|pacote fim_quiz|"pessoa"/;
 
-// Servidorzinho só para o teste: serve a pasta da página em /analise/ e as fontes da lista em /analise/fontes/, nada mais
+// Servidorzinho só para o teste: serve a pasta da página em /analise/ e as fontes da lista em /analise/fontes/, nada mais;
+// v20: e uma página mínima em /politica-de-privacidade/, para o link da frase abrir uma página de verdade (com 404 vazio,
+// o Chromium do playwright-core 1.49 mostra a página de erro dele, e o endereço da aba vira chrome-error://)
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 function servir() {
   const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://127.0.0.1');
+    if (u.pathname === medicao.FRASE_DO_ACEITE.link.endereco) {
+      res.writeHead(200, { 'Content-Type': TIPOS['.html'] });
+      return res.end('<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Política de privacidade</title><p>Política de privacidade (página mínima do teste)</p></html>');
+    }
     let arq = null;
     const fonte = u.pathname.startsWith('/analise/fontes/') && LISTA_FONTES.find(f => '/analise/fontes/' + f.arquivo === u.pathname);
     if (fonte) arq = path.join(FONTES, 'node_modules', fonte.pacote, 'files', fonte.arquivo);
@@ -303,6 +315,8 @@ let BASE = '';
 // v15 (#130): a mesma linha que a montagem põe na página do site (conferida contra montar-site.mjs no começo da rodada)
 const META_REVISAO = '<meta name="safra-revisao" content="desligada">';
 const semDadoNoConsole = t => t.consoleTexto.every(x => !DADO_PESSOAL.test(x));
+// v20 (#135): o clique em "Fazer a Análise" é o aceite e carrega o Tag Manager; fora isso, nada para outro endereço
+const soOCarregador = t => t.externas.every(u => u === medicao.ENDERECO_GTM);
 const naTela = (page, id) => page.waitForFunction(i => location.hash === '#' + i, id, { timeout: 15000 });
 const opcao = (page, valor) => page.locator('[data-corpo] .opcao[data-valor="' + valor + '"]').click();
 // Prints só em 375 e 1440, como sempre; em 360 os casos rodam sem print
@@ -610,9 +624,8 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     conferir(rb.aparece === (rb.fora && rb.celular), 'abertura, antes de rolar: a barra do rodapé aparece se, e só se, o botão da abertura está fora da tela ou sob o cabeçalho (botão ' + rb.botao + ', ' + rb.visivel + ' pixels à vista; barra ' + (rb.aparece ? 'aparece' : 'não aparece') + ')');
     // espera a entrada da tela (desliza alguns pixels) terminar; as animações sem fim (a luz dos botões) não contam
     await t.page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
-    // Sem escolha guardada, o aviso de cookies (v9 do protótipo) fica no topo, em fluxo normal, e sai da tela com a rolagem: a medida
-    // começa com ele rolado para fora (a altura dele), onde a abertura encosta no alto como antes. O aviso não é tocado.
-    await t.page.evaluate(() => { const a = document.getElementById('aviso-cookies'); window.scrollTo(0, a ? a.offsetHeight : 0); }); await t.page.waitForTimeout(300);
+    // A medida começa do alto (v20: sem o aviso de cookies, a abertura encosta no alto; até a v19, a medida começava com o aviso rolado para fora)
+    await t.page.evaluate(() => window.scrollTo(0, 0)); await t.page.waitForTimeout(300);
     const antes =await t.page.evaluate(() => ['.abertura h1', '.abertura__lede', '#botaoAbertura', '.previa', '#cabSafra'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top)));
     await t.page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await t.page.waitForTimeout(400);
     const depois = await t.page.evaluate(() => ['.abertura h1', '.abertura__lede', '#botaoAbertura', '.previa', '#cabSafra'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top)));
@@ -631,7 +644,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     conferir(ini.length === 1 && t.ordem[0] === 'evento:inicio_quiz', 'exemplo: um início do quiz, mandado quando o quiz abre (10.6; 18.5)');
     conferir(ini[0] && ini[0].metodo === 'POST' && ini[0].tipo === 'application/json' && ini[0].endereco === BASE + 'api/evento', 'exemplo: início do quiz por POST, application/json, na mesma origem (/api/evento)');
     conferir(ini[0] && garcom.conferirEvento(ini[0].pacote) === null, 'exemplo: início do quiz passa nas conferências do garçom v4 (' + (ini[0] && garcom.conferirEvento(ini[0].pacote)) + ')');
-    conferir(ei && ei.funil === 'funil-01' && ei.entrega === 'quiz-01' && ei.versao_entrega === 2 && ei.utm_source === 'bio' && ei.utm_campaign === 'funil-01' && FORMATO_SESSAO.test(ei.id_sessao), 'exemplo: início com etiquetas funil-01, quiz-01, versão 2, utm do endereço e sessão no formato do banco');
+    conferir(ei && ei.funil === 'funil-01' && ei.entrega === 'quiz-01' && ei.versao_entrega === 3 && ei.utm_source === 'bio' && ei.utm_campaign === 'funil-01' && FORMATO_SESSAO.test(ei.id_sessao), 'exemplo: início com etiquetas funil-01, quiz-01, versão 3 (a b; v20), utm do endereço e sessão no formato do banco');
     conferir(ini[0] && Object.keys(ini[0].pacote).join() === 'evento', 'exemplo: início do quiz sem pessoa');
     conferir(ei && ei.utm_medium === '' && ei.utm_content === '' && ei.utm_term === '', 'exemplo (v14): sem utm_medium, utm_content e utm_term no endereço, o início leva as três vazias');
     let visto = await ateContato(t.page, EXEMPLO, largura, true);
@@ -673,7 +686,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     conferir(p && p.evento.lead_score_nota === 96, 'exemplo: total 96 (veio ' + (p && p.evento.lead_score_nota) + ')');
     conferir(p && p.evento.lead_score_faixa === 'a', 'exemplo: faixa a (veio ' + (p && p.evento.lead_score_faixa) + ')');
     conferir(p && p.evento.lead_score_versao === 3, 'exemplo: lead_score_versao 3 (lead-score v3)');
-    conferir(p && p.evento.tipo === 'fim_quiz' && p.evento.funil === 'funil-01' && p.evento.entrega === 'quiz-01' && p.evento.versao_entrega === 2, 'exemplo: etiquetas funil-01, quiz-01, versão 2');
+    conferir(p && p.evento.tipo === 'fim_quiz' && p.evento.funil === 'funil-01' && p.evento.entrega === 'quiz-01' && p.evento.versao_entrega === 3, 'exemplo: etiquetas funil-01, quiz-01, versão 3 (a b; v20)');
     conferir(p && p.evento.utm_source === 'bio' && p.evento.utm_campaign === 'funil-01', 'exemplo: utm lidas do endereço (bio, funil-01)');
     conferir(p && ei && p.evento.id_sessao === ei.id_sessao, 'exemplo: o fim do quiz leva a mesma sessão do início');
     conferir(p && p.pessoa.consentimento_whatsapp === 'sim' && p.pessoa.consentimento_email === 'sim' && !!p.pessoa.consentimento_em, 'exemplo: a caixa preenche os dois consentimentos com o mesmo valor (#104)');
@@ -743,12 +756,12 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       semFimAntigo(r5, '#' + id + ' pelo painel');
     }
     conferir(semDadoNoConsole(t), 'exemplo: console sem o pacote e sem dado de pessoa');
-    conferir(t.externas.length === 0, 'exemplo: nenhuma requisição para outro endereço' + (t.externas.length ? ' (' + t.externas.join(', ') + ')' : ''));
+    conferir(soOCarregador(t) && t.externas.length === 1, 'exemplo: nenhuma requisição para outro endereço, salvo o gtm.js do Google, uma vez, depois do clique em "Fazer a Análise" (o aceite; v20)' + (t.externas.length ? ' (' + t.externas.join(', ') + ')' : ''));
     conferir(LISTA_FONTES.filter(f => !f.arquivo.startsWith('permanent-marker')).every(f => t.pedidos.includes(BASE + 'analise/fontes/' + f.arquivo)), 'exemplo: as fontes vêm de /analise/fontes/, junto com a página (10.7; a de mão só no relatório)');
     if (largura === 1440) console.log('  pacote do exemplo: ' + JSON.stringify(p) + '\n  início do quiz: ' + JSON.stringify(ini[0] && ini[0].pacote));
     await t.ctx.close();
 
-    // 2. Eliminatório, com a sessão vinda da landing (v19; #134): passa pela conversa, com o texto de quem não se qualificou;
+    // 2. Eliminatório, com a sessão vinda da landing (v19; #134): passa pela conversa, (#138) com o mesmo texto do qualificado;
     // "Sim, eu quero" manda o clique quero-conversa e o relatório do não qualificado abre só com o convite de WhatsApp
     t = await abrir(browser, largura, PAGINA + '&id_sessao=' + SESSAO_DA_LANDING, [201], 201);
     await ateContato(t.page, ELIMINATORIO, largura, false, 'cabecalho');
@@ -756,18 +769,20 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     await naTela(t.page, 'conversa');
     await t.page.waitForTimeout(300);
     const pf2 = await lerPerfilDoPainel(t.page);
-    conferirConversaDaPessoa(pf2, ELIMINATORIO, 'conversa do não qualificado (v19)');
+    conferirConversaDaPessoa(pf2, ELIMINATORIO, 'conversa do não qualificado (#138)');
     cv = await lerConversa(t.page);
     conferir(cv.falas[cv.falas.length - 1] === CONVERSA.fala && cv.pergunta === CONVERSA_NAO.pergunta && cv.ops.join('|') === CONVERSA.opcoes.join('|') && !cv.botao && cv.sobras.length === 0,
-      'conversa do não qualificado (v19; #134): a mesma fala, a pergunta de quem não se qualificou ("' + cv.pergunta + '") e as mesmas opções, sem o botão do diagnóstico antes da resposta');
-    conferir(doTipo(t, 'interesse_pos_relatorio').length === 0, 'conversa do não qualificado (v19): nenhum clique mandado antes da resposta');
+      'conversa do não qualificado (#138): a mesma fala, a mesma pergunta do qualificado ("' + cv.pergunta + '") e as mesmas opções, sem o botão do diagnóstico antes da resposta');
+    conferir(doTipo(t, 'interesse_pos_relatorio').length === 0, 'conversa do não qualificado (#138): nenhum clique mandado antes da resposta');
     await print(t.page, 'conversa-nao-qualificado', largura);
     await opcao(t.page, 'Sim, eu quero');
     await t.page.locator('[data-corpo] [data-acao="ver-diagnostico"]').waitFor({ state: 'visible', timeout: 15000 });
     await t.page.waitForTimeout(400);
     cv = await lerConversa(t.page);
     conferir(cv.eu === 'Sim, eu quero' && cv.falas[cv.falas.length - 1] === CONVERSA_NAO.sim && !cv.pergunta && cv.ops.length === 0 && cv.botao === CONVERSA.botao + ' →',
-      'conversa do não qualificado (v19): "Sim, eu quero" e o Junior responde "' + cv.falas[cv.falas.length - 1] + '", sem prazo, e vem o botão "' + CONVERSA.botao + '"');
+      'conversa do não qualificado (#138): "Sim, eu quero" e o Junior responde o mesmo que ao qualificado, "' + cv.falas[cv.falas.length - 1] + '", e vem o botão "' + CONVERSA.botao + '"');
+    const sobraB = await t.page.evaluate(lista => lista.filter(x => document.body.innerText.includes(x)), CONVERSA_OPCAO_B);
+    conferir(sobraB.length === 0, 'conversa do não qualificado (#138): nenhum texto da opção b (v19) na tela' + (sobraB.length ? ' (sobrou: ' + sobraB.join(' | ') + ')' : ''));
     await print(t.page, 'conversa-nao-qualificado-sim', largura);
     cl = doTipo(t, 'interesse_pos_relatorio');
     conferir(cl.length === 1 && cl[0].pacote.evento.clique_fim_quiz === 'quero-conversa' && garcom.conferirEvento(cl[0].pacote) === null && cl[0].pacote.evento.id_sessao === SESSAO_DA_LANDING,
@@ -783,6 +798,9 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     conferir(relEliminatorio.hash === '#relatorio-nao' && relEliminatorio.botoes.join() === 'whats' && doTipo(t, 'interesse_pos_relatorio').length === 1,
       'eliminatório (v19): depois da conversa, o relatório do não qualificado só com o convite de WhatsApp, sem "Tenho interesse" nem outro clique (' + relEliminatorio.botoes.join(', ') + ')');
     conferirRelatorioDaPessoa(await lerNumerosDoRelatorio(t.page), ELIMINATORIO, 'relatório do não qualificado (v12)', pf2.nome);
+    const nomeFim = await t.page.evaluate(() => { const o = document.querySelector('.rel-topo .olho'); return { olho: o ? o.textContent : '', titulo: document.title, corpo: document.body.innerText }; });
+    conferir(nomeFim.olho.indexOf(NOME_ANALISE + ' · ') === 0 && nomeFim.titulo === NOME_ANALISE && !nomeFim.corpo.includes(NOME_ANTES),
+      'relatório do fim (#137): o topo começa com "' + NOME_ANALISE + '" ("' + nomeFim.olho + '"), o título da aba também, e nenhum "' + NOME_ANTES + '"');
     p = t.pacotes[0];
     conferir(t.envios.length === 1, 'eliminatório: um envio');
     conferir(p && p.evento.lead_score_faixa === 'eliminatorio' && p.evento.lead_score_nota === 81, 'eliminatório: faixa eliminatorio, com a nota guardada (14.8; veio ' + (p && p.evento.lead_score_faixa) + ', nota ' + (p && p.evento.lead_score_nota) + ')');
@@ -968,7 +986,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       await t.page.click('#enviar');
       const cs = await ateORelatorio(t);
       conferir(!!cs && cs.pergunta === (r === SAUDAVEL ? CONVERSA.pergunta : CONVERSA_NAO.pergunta) && await t.page.evaluate(() => location.hash) === tela,
-        rot + ': sem etapa fraca, passa pela conversa gratuita (v19; #134), com o texto ' + (r === SAUDAVEL ? 'do qualificado' : 'de quem não se qualificou') + ', e abre o relatório ' + tela + ' (até a v18, ia direto)');
+        rot + ': sem etapa fraca, passa pela conversa gratuita (v19; #134), com o texto ' + (r === SAUDAVEL ? 'do qualificado' : 'do qualificado também (#138)') + ', e abre o relatório ' + tela + ' (até a v18, ia direto)');
       const rs = await lerNumerosDoRelatorio(t.page);
       conferirRelatorioDaPessoa(rs, r, rot, cs ? cs.perfil.nome : undefined);
       conferirConviteWhatsApp(await lerRelatorio(t.page), rot);
@@ -1010,7 +1028,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       } else {
         const k = conferirRelatorioDaPessoa(await lerNumerosDoRelatorio(t.page), r, rotulo, c11 ? c11.perfil.nome : undefined);
         const esperado = r === EXEMPLO ? ['#relatorio', 96, 'a', CONVERSA.pergunta] : ['#relatorio-nao', 81, 'eliminatorio', CONVERSA_NAO.pergunta];
-        conferir(hash === esperado[0] && p && p.evento.lead_score_nota === esperado[1] && p.evento.lead_score_faixa === esperado[2] && !!c11 && c11.pergunta === esperado[3], rotulo + ': nota ' + esperado[1] + ', faixa ' + esperado[2] + ', pela conversa gratuita (v19: também quem não se qualificou, com o texto dele) ao ' + esperado[0] + ' (veio ' + (p && p.evento.lead_score_nota) + ', ' + (p && p.evento.lead_score_faixa) + ', ' + hash + ')');
+        conferir(hash === esperado[0] && p && p.evento.lead_score_nota === esperado[1] && p.evento.lead_score_faixa === esperado[2] && !!c11 && c11.pergunta === esperado[3], rotulo + ': nota ' + esperado[1] + ', faixa ' + esperado[2] + ', pela conversa gratuita (v19: também quem não se qualificou; #138: com o mesmo texto do qualificado) ao ' + esperado[0] + ' (veio ' + (p && p.evento.lead_score_nota) + ', ' + (p && p.evento.lead_score_faixa) + ', ' + hash + ')');
         const n11 = await lerNumerosDoRelatorio(t.page);
         visto11 = { h1: n11.h1, olho: n11.olho, haste: n11.leads + ' leads, ' + n11.taxas.join(' · ') + ', ' + n11.vendas + ' vendas', mesa: n11.mesa, perfil: n11.chip, conta: k.perfil };
       }
@@ -1065,16 +1083,19 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     await t.ctx.close();
   }
 
-  // ··· Medição (v9 do protótipo; decisão #116): o aviso de cookies e o Tag Manager, no bloco que a montagem acrescenta ···
-  // O Google é respondido com 404 em todo contexto (abrir); nenhum pedido ao Google sai da máquina.
-  const T = medicao.TEXTO_DO_AVISO;
+  // ··· Medição (v9 do protótipo, #116; v20 da página, #135): o aceite no clique e o Tag Manager, no bloco que a montagem acrescenta ···
+  // Desde a v20 (pedido 29) não há aviso nem recusa: o clique num dos três "Fazer a Análise" da abertura (os botões com data-aceite)
+  // é o aceite, e a frase do bloco consentimento de aviso-de-cookies.md fica logo abaixo de cada um. O Google é respondido com 404
+  // em todo contexto (abrir); nenhum pedido ao Google sai da máquina.
+  const F = medicao.FRASE_DO_ACEITE;
   const ALVO_GTM = medicao.ENDERECO_GTM;
   const DO_GOOGLE = /^https:\/\/([a-z0-9-]+\.)*(googletagmanager\.com|google-analytics\.com|google\.com)\//;
   const SESSAO_TESTE = 'sessao-teste-0001';
-  const doAviso = (page, texto) => page.locator('#aviso-cookies button').filter({ hasText: new RegExp('^' + texto + '$') });
+  const ACEITE = '[' + medicao.MARCA_DO_ACEITE + ']';
   const lerMedicao = page => page.evaluate(chave => {
     const ls = f => { try { return f(); } catch (e) { return 'erro'; } };
-    return { escolha: ls(() => localStorage.getItem(chave)), guardados: ls(() => localStorage.length), aviso: !!document.getElementById('aviso-cookies'),
+    return { escolha: ls(() => localStorage.getItem(chave)), guardados: ls(() => localStorage.length),
+      aviso: !!document.querySelector('#aviso-cookies, #aviso-cookies-reabrir') || [...document.querySelectorAll('button')].some(b => /^(Aceitar|Recusar|Cookies)$/.test(b.textContent.trim())),
       camada: (window.dataLayer || []).map(x => x && typeof x === 'object' && typeof x.length === 'number' && !Array.isArray(x) ? { gtag: Array.from(x) } : x),
       cookies: document.cookie, hash: location.hash };
   }, medicao.CHAVE_ESCOLHA);
@@ -1084,258 +1105,240 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     return d.length === 1 && m.camada[0] && m.camada[0].gtag && m.camada[0].gtag[1] === 'default' &&
       JSON.stringify(d[0]) === '{"ad_storage":"denied","ad_user_data":"denied","ad_personalization":"denied","analytics_storage":"denied"}';
   };
-  const anuncioNuncaMuda = m => consentimentos(m, 'update').every(u => Object.keys(u).join() === 'analytics_storage');
-  const focoNoAviso = page => page.evaluate(() => {
-    const e = document.activeElement, c = getComputedStyle(e);
-    return { texto: (e.textContent || '').trim(), dentro: !!e.closest('#aviso-cookies'), visivel: e.matches(':focus-visible') && c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) >= 2 };
-  });
+  const nadaCarregado = m => padraoNegado(m) && consentimentos(m, 'update').length === 0 && !m.camada.some(x => x && ('pagina_limpa' in x || x.event === 'gtm.js'));
   const pedidoAoGoogle = page => page.waitForRequest(r => r.url().startsWith('https://www.googletagmanager.com/'), { timeout: 10000 }).catch(() => null);
   const enderecoDe = page => new URL(page.url());
+  // A frase logo abaixo do botão com data-aceite de um lugar da abertura: o texto, o link, a posição e se está livre (no centro dela, ela)
+  // rolar: 'topo' (a página no alto), 'botao' (o botão no meio da tela) ou 'fim' (o fim da página, onde a barra do celular aparece)
+  const lerFrase = (page, onde, rolar) => page.evaluate(async ([onde, rolar]) => {
+    const quadro = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    const b = document.querySelector(onde + ' [data-aceite]');
+    if (!b) return null;
+    if (rolar === 'botao') b.scrollIntoView({ block: 'center', behavior: 'instant' });
+    else if (rolar === 'fim') window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+    await quadro();
+    if (rolar === 'fim') { for (let i = 0; i < 30 && !document.body.hasAttribute('data-barra'); i++) await new Promise(ok => setTimeout(ok, 100)); await new Promise(ok => setTimeout(ok, 400)); }
+    const p = b.nextElementSibling;
+    if (!p || !p.matches('p.aceite')) return { semFrase: true, botao: b.textContent.trim() };
+    const a = p.querySelectorAll('a');
+    const rb = b.getBoundingClientRect(), rp = p.getBoundingClientRect();
+    const livre = el => { const r = el.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!x && el.contains(x); };
+    // O texto em si (não a caixa da frase): numa linha só e dentro da largura do botão (pedido 29); a letra à vista, com o zoom do cabeçalho
+    const rg = document.createRange(); rg.selectNodeContents(p);
+    const rt = rg.getBoundingClientRect(), topos = [...rg.getClientRects()].filter(x => x.width > 0).map(x => x.top);
+    return { botao: b.textContent.trim(), tipo: b.tagName.toLowerCase(),
+      umaLinha: topos.length > 0 && Math.max(...topos) - Math.min(...topos) <= 2, dentro: rt.left >= rb.left - 1 && rt.right <= rb.right + 1,
+      larguraTexto: Math.round(rt.width * 10) / 10, larguraBotao: Math.round(rb.width * 10) / 10,
+      // se a letra diminuiu (o tamanho escrito na frase), diminuiu só o que precisava: o texto ocupa pelo menos 90% do botão
+      justa: !p.style.fontSize || rt.width >= rb.width * 0.9,
+      letraVisual: Math.round(parseFloat(getComputedStyle(p).fontSize) * rb.width / (b.offsetWidth || rb.width) * 10) / 10, texto: p.textContent, links: a.length, linkTexto: a[0] && a[0].textContent,
+      href: a[0] && a[0].getAttribute('href'), alvo: a[0] && a[0].getAttribute('target'), rel: a[0] && a[0].getAttribute('rel'),
+      abaixo: rp.top >= rb.bottom - 1 && rp.top - rb.bottom <= 16, junto: rp.left < rb.right && rb.left < rp.right,
+      naTela: rp.top >= 0 && rp.bottom <= innerHeight && rp.left >= 0 && rp.right <= innerWidth, livre: livre(p) && livre(b) && livre(a[0]),
+      letra: parseFloat(getComputedStyle(p).fontSize), visivel: p.getClientRects().length > 0,
+      r: 'botão ' + Math.round(rb.top) + '-' + Math.round(rb.bottom) + ', frase ' + Math.round(rp.top) + '-' + Math.round(rp.bottom) + ', ' + Math.round(rp.left) + '-' + Math.round(rp.right) };
+  }, [onde, rolar]);
+  const fraseCerta = f => !!f && !f.semFrase && f.tipo === 'button' && f.botao === 'Fazer a Análise' && f.texto === medicao.TEXTO_DO_ACEITE && f.links === 1 &&
+    f.linkTexto === F.link.texto && f.href === F.link.endereco && f.alvo === '_blank' && /\bnoopener\b/.test(f.rel || '');
 
   for (const largura of [375, 360, 1440]) {
     const rotulo = 'medição ' + largura;
-    console.log('\n· medição (aviso de cookies e Tag Manager) · ' + largura + ' pixels' + (largura === 360 ? ', 640 de altura' : ''));
+    console.log('\n· medição (o aceite no clique e o Tag Manager) · ' + largura + ' pixels' + (largura === 360 ? ', 640 de altura' : ''));
 
-    // M1. Sem escolha: o aviso no topo, em fluxo normal, sem cobrir nenhum botão; nada guardado e nada para fora
+    // M1. Sem clique: nenhum aviso, nada guardado, nada para fora; a frase logo abaixo de cada "Fazer a Análise" com data-aceite
     let t = await abrir(browser, largura, PAGINA, [201], 201);
     await naTela(t.page, 'abertura');
     await t.page.evaluate(() => document.fonts.ready);
     await t.page.waitForTimeout(400);
     let m = await lerMedicao(t.page);
-    const av = await t.page.evaluate(() => {
-      const a = document.getElementById('aviso-cookies');
-      if (!a) return null;
-      const r = a.getBoundingClientRect(), fim = document.body.lastElementChild;
-      const bot = [...a.querySelectorAll('button')].map(b => {
-        const c = getComputedStyle(b), q = b.getBoundingClientRect();
-        return { texto: b.textContent.trim(), tipo: b.getAttribute('type'), w: Math.round(q.width), h: Math.round(q.height),
-          estilo: [c.backgroundColor, c.color, c.borderTopWidth, c.borderTopStyle, c.borderTopColor, c.borderRadius, c.fontFamily, c.fontSize, c.fontWeight, c.paddingTop, c.paddingLeft].join(' | ') };
-      });
-      return { primeiro: document.body.firstElementChild === a, pos: getComputedStyle(a).position, topo: Math.round(r.top), esq: Math.round(r.left), larg: Math.round(r.width), alt: Math.round(r.height),
-        papel: a.getAttribute('role'), rotulo: a.getAttribute('aria-label'), texto: a.innerText.replace(/\s+/g, ' '), bot,
-        ultimo: fim.id, link: fim.innerText.trim(), linkPos: getComputedStyle(fim).position, lateral: document.documentElement.scrollWidth - window.innerWidth };
+    conferir(!m.aviso, rotulo + ' · sem aviso de cookies (v20): nem o aviso, nem o link "Cookies", nem botão "Aceitar" ou "Recusar"');
+    conferir(m.escolha === null && m.guardados === 0 && m.cookies === '', rotulo + ' · sem clique: nada guardado no navegador, nem escolha nem cookie');
+    conferir(nadaCarregado(m), rotulo + ' · sem clique: consentimento padrão com a análise e os três de anúncio negados, antes de tudo; nenhum update, nenhuma pagina_limpa e nenhum carregador');
+    const marcados = await t.page.evaluate(sel => [...document.querySelectorAll(sel)].map(b => (b.closest('#cabSafra') ? 'cabeçalho' : b.closest('.abertura__copy') ? 'página' : b.closest('#barraSafra') ? 'barra' : 'outro') + ':' + b.textContent.trim()), ACEITE);
+    conferir(marcados.join('|') === 'cabeçalho:Fazer a Análise|página:Fazer a Análise|barra:Fazer a Análise',
+      rotulo + ' · os três "Fazer a Análise" da abertura (cabeçalho, página e barra do rodapé) levam a marca do aceite, e só eles (' + marcados.join(' | ') + ')');
+    const previa = await t.page.evaluate(sel => { const b = document.querySelector('.previa__botao'); return !!b && !b.matches(sel) && !(b.nextElementSibling && b.nextElementSibling.matches('p.aceite')); }, ACEITE);
+    conferir(previa, rotulo + ' · o botão sobre o relatório de exemplo não é aceite: sem a marca e sem a frase (pergunta 2 da resposta do pedido 29)');
+    // A capa da b (#136; pedido 29, quarta mensagem): o texto do Otávio e, no celular, tudo na primeira tela com o botão à vista.
+    // Antes das frases: a leitura da frase do rodapé deixa a página no fim, e a conferência da barra, logo depois, conta com isso.
+    const capa = await t.page.evaluate(async () => {
+      window.scrollTo(0, 0); await new Promise(r => setTimeout(r, 300));
+      const q = s => document.querySelector(s), txt = s => q(s) ? q(s).textContent.replace(/\s+/g, ' ').trim() : null;
+      const bo = q('.abertura__bonus'), b = q('#botaoAbertura').getBoundingClientRect(), f = q('.abertura__copy p.aceite').getBoundingClientRect();
+      return { selo: txt('.abertura__olho'), h1: txt('.abertura h1'), sub: txt('.abertura__lede'), bonus: txt('.abertura__bonus'),
+        forte: bo && bo.querySelector('strong') ? bo.querySelector('strong').textContent : null, colado: !!bo && bo.nextElementSibling === q('#botaoAbertura'),
+        fimBotao: Math.round(b.bottom), fimFrase: Math.round(f.bottom), alt: innerHeight,
+        titulo: document.title, nomeExemplo: txt('.previa .rel__titulo'), corpo: document.body.innerText };
     });
-    conferir(av && av.primeiro && av.pos === 'static' && av.topo === 0 && av.esq === 0 && av.larg === largura,
-      rotulo + ' · sem escolha: o aviso aparece no topo, primeiro filho do body, em fluxo normal (' + (av ? av.pos + ', topo ' + av.topo + ', ' + av.larg + ' por ' + av.alt : 'sem aviso') + ')');
-    conferir(av && av.papel === 'region' && av.rotulo === T.titulo && [T.titulo, T.texto, T.politica].every(x => av.texto.includes(x)) &&
-      av.bot.map(b => b.texto).join('|') === T.aceitar + '|' + T.recusar && av.bot.every(b => b.tipo === 'button'),
-      rotulo + ' · sem escolha: o texto do aviso-de-cookies v' + medicao.VERSAO_DO_AVISO + ', região com rótulo e os botões "' + T.aceitar + '" e "' + T.recusar + '" (button type="button")');
-    conferir(av && av.bot.length === 2 && av.bot[0].w === av.bot[1].w && av.bot[0].h === av.bot[1].h && av.bot[0].estilo === av.bot[1].estilo,
-      rotulo + ' · sem escolha: os dois botões com o mesmo peso visual (' + (av && av.bot[0] ? av.bot[0].w + ' por ' + av.bot[0].h + '; ' + av.bot[0].estilo : '') + ')');
-    conferir(av && av.ultimo === 'aviso-cookies-reabrir' && av.link === T.reabrir && av.linkPos === 'static', rotulo + ' · o link "' + T.reabrir + '" é o último filho do body, em fluxo normal');
-    conferir(av && av.lateral <= 0, rotulo + ' · sem rolagem para o lado com o aviso (' + (av && av.lateral) + ')');
-    conferir(m.escolha === null && m.guardados === 0 && m.cookies === '', rotulo + ' · sem escolha: nada guardado no navegador, nem escolha nem cookie');
-    conferir(padraoNegado(m) && consentimentos(m, 'update').length === 0 && !m.camada.some(x => x && x.event === 'gtm.js'),
-      rotulo + ' · sem escolha: consentimento padrão com a análise e os três de anúncio negados, antes de tudo; nenhum update e nenhum carregador');
-    if (largura !== 360) { await t.page.evaluate(() => window.scrollTo(0, 0)); await t.page.waitForTimeout(200); await t.page.screenshot({ path: path.join(PRINTS, 'aviso-' + largura + '.png') }); }
-    // O aviso não cobre o "Fazer a Análise" do cabeçalho (com a página no alto) nem o da abertura (rolado até ele)
-    const cobertura = await t.page.evaluate(async () => {
-      const quadro = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
-      const a = document.getElementById('aviso-cookies');
-      const cruza = (p, q) => p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom;
-      const ver = async (sel, rolar) => {
-        const b = document.querySelector(sel);
-        if (rolar) b.scrollIntoView({ block: 'center', behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' });
-        await quadro();
-        const r = b.getBoundingClientRect(), ra = a.getBoundingClientRect();
-        const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        return { cruza: cruza(r, ra), centro: !!el && b.contains(el), naTela: r.top >= 0 && r.bottom <= innerHeight, r: [Math.round(r.top), Math.round(r.bottom)].join('-'), ra: [Math.round(ra.top), Math.round(ra.bottom)].join('-') };
-      };
-      const cab = await ver('#cabSafra [data-acao="proximo"]', false);
-      const abe = await ver('.abertura__copy [data-acao="proximo"]', true);
-      window.scrollTo(0, 0);
-      return { cab, abe };
-    });
-    for (const [k, nome] of [['cab', 'do cabeçalho'], ['abe', 'da abertura']]) {
-      const c = cobertura[k];
-      conferir(!c.cruza && c.centro && c.naTela, rotulo + ' · sem escolha: o aviso não cobre o "Fazer a Análise" ' + nome + ' (botão ' + c.r + ', aviso ' + c.ra + '; no centro do botão está o botão)');
+    const nomeCerto = capa.titulo === NOME_ANALISE && capa.selo === NOME_ANALISE && capa.nomeExemplo === NOME_ANALISE && !capa.corpo.includes(NOME_ANTES);
+    conferir(nomeCerto, rotulo + ' · o nome da Análise (#137): "' + NOME_ANALISE + '" no título da aba, no selo e no relatório de exemplo, e nenhum "' + NOME_ANTES + '" na capa' +
+      (nomeCerto ? '' : ' (veio: ' + JSON.stringify({ titulo: capa.titulo, exemplo: capa.nomeExemplo, antes: capa.corpo.includes(NOME_ANTES) }) + ')'));
+    delete capa.corpo;
+    const capaCerta = capa.selo === 'Análise Estratégica do Funil' && capa.h1 === 'Recupere o dinheiro escondido nos leads que ficaram para trás' &&
+      capa.sub === 'Responda algumas perguntas sobre o seu funil de vendas e veja, etapa por etapa, o que fazer a partir de hoje para vender mais, sem investir um único real em anúncios.' &&
+      capa.bonus === 'Bônus Gratuito: Plano de Ação de 90 dias' && capa.forte === 'Bônus Gratuito:' && capa.colado;
+    conferir(capaCerta, rotulo + ' · a capa da b (#136): o selo, a headline, a sub-headline e, logo acima do botão da página, o bônus, com o texto do Otávio' + (capaCerta ? '' : ' (veio: ' + JSON.stringify(capa) + ')'));
+    if (largura < 900) conferir(capa.fimFrase <= capa.alt, rotulo + ' · no celular, sem rolar, a capa cabe na primeira tela com o botão à vista (pedido 29): o botão da página termina a ' + capa.fimBotao + ' px do alto e a frase dele a ' + capa.fimFrase + ', numa tela de ' + capa.alt + ' (sobram ' + (capa.alt - capa.fimFrase) + ')');
+    const lugares = [['#cabSafra', 'do cabeçalho', 'topo'], ['.abertura__copy', 'da página', 'botao']].concat(largura < 900 ? [['#barraSafra', 'fixo do rodapé', 'fim']] : []);
+    for (const [onde, nome, rolar] of lugares) {
+      const f = await lerFrase(t.page, onde, rolar);
+      conferir(fraseCerta(f), rotulo + ' · embaixo do "Fazer a Análise" ' + nome + ', a frase "' + medicao.TEXTO_DO_ACEITE + '", com "' + F.link.texto + '" como link para ' + F.link.endereco + ', numa aba nova' +
+        (f && !fraseCerta(f) ? ' (veio: ' + JSON.stringify(f) + ')' : ''));
+      conferir(!!f && f.visivel && f.abaixo && f.junto && f.naTela && f.livre && f.letra <= 12,
+        rotulo + ' · a frase ' + nome + ' fica logo abaixo do botão, na tela, em letra pequena (' + (f && f.letra) + ' px), sem nada por cima dela nem do botão (' + (f && f.r) + ')');
+      conferir(!!f && f.umaLinha && f.dentro && f.justa,
+        rotulo + ' · a frase ' + nome + ' fica numa linha só, no máximo da largura do botão, e a letra só diminui o que precisa (pedido 29): texto de ' + (f && f.larguraTexto) + ' px, botão de ' + (f && f.larguraBotao) + ' px, letra de ' + (f && f.letraVisual) + ' px à vista');
     }
+    const semNota = await t.page.evaluate(() => !document.querySelector('.abertura__nota') && !/Suas respostas servem só|Como a gente cuida dos seus dados/.test(document.body.innerText));
+    conferir(semNota, rotulo + ' · a nota da capa saiu (pedido 29: "Elimine esse texto. Toda distração mata a conversão."): nem a nota, nem o texto dela');
     if (largura < 900) {
-      // No celular, rolando até a barra fixa do rodapé aparecer: o aviso (em fluxo, lá no alto) não cobre a barra
-      await t.page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await t.page.waitForFunction(() => document.body.hasAttribute('data-barra'), null, { timeout: 5000 }).catch(() => {});
-      await t.page.waitForTimeout(400);
-      const barra = await t.page.evaluate(() => {
-        const a = document.getElementById('aviso-cookies'), b = document.querySelector('#barraSafra [data-acao="proximo"]');
-        const r = b.getBoundingClientRect(), ra = a.getBoundingClientRect();
-        const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        return { aparece: document.body.hasAttribute('data-barra') && r.height > 0, cruza: r.left < ra.right && ra.left < r.right && r.top < ra.bottom && ra.top < r.bottom, centro: !!el && b.contains(el) };
+      // No fim da página, com a barra fixa (mais alta por causa da frase): o conteúdo da abertura acaba antes da barra
+      const fim = await t.page.evaluate(() => {
+        const barra = document.getElementById('barraSafra').getBoundingClientRect(), ab = document.querySelector('.abertura').getBoundingClientRect();
+        return { barra: document.body.hasAttribute('data-barra'), topoBarra: Math.round(barra.top), fimAbertura: Math.round(ab.bottom), fimDaPagina: Math.abs(scrollY + innerHeight - document.documentElement.scrollHeight) <= 1 };
       });
-      conferir(barra.aparece && !barra.cruza && barra.centro, rotulo + ' · sem escolha (celular): rolando, a barra fixa do rodapé aparece e o aviso não cobre o botão dela');
+      conferir(fim.barra && fim.fimDaPagina && fim.fimAbertura <= fim.topoBarra,
+        rotulo + ' · no fim da página, a barra fixa (com a frase) não cobre nada: a abertura acaba em ' + fim.fimAbertura + ', a barra começa em ' + fim.topoBarra);
+    } else {
+      const barra = await t.page.evaluate(() => getComputedStyle(document.getElementById('barraSafra')).display);
+      conferir(barra === 'none', rotulo + ' · no computador, a barra do rodapé (e a frase dela) não aparece');
     }
-    // O link "Cookies" no fim da página não fica coberto (rolado até ele)
-    const link = await t.page.evaluate(async () => {
-      const b = document.querySelector('#aviso-cookies-reabrir button');
-      b.scrollIntoView({ block: 'center', behavior: 'instant' });
-      await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
-      const r = b.getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return !!el && b.contains(el);
-    });
-    conferir(link, rotulo + ' · o link "' + T.reabrir + '" no fim da página fica livre (no centro dele está ele)');
-    await t.page.waitForTimeout(300);
-    conferir(t.externas.length === 0, rotulo + ' · sem escolha: nenhuma requisição para outro endereço' + (t.externas.length ? ' (' + t.externas.join(', ') + ')' : ''));
+    conferir(t.externas.length === 0, rotulo + ' · sem clique: nenhuma requisição para outro endereço' + (t.externas.length ? ' (' + t.externas.join(', ') + ')' : ''));
     await t.ctx.close();
 
-    // M2. Recusar: guarda "recusado", o aviso some, nada sai, nem depois de recarregar; a medição própria continua
+    // M2. O link da frase (página e cabeçalho) abre a política numa aba nova sem aceitar; o botão sobre o relatório de exemplo leva ao quiz sem aceitar
     t = await abrir(browser, largura, PAGINA, [201], 201);
     await naTela(t.page, 'abertura');
-    await doAviso(t.page, T.recusar).click();
+    const abas = [];
+    for (const sel of ['.abertura__copy p.aceite a', '#cabSafra p.aceite a']) {
+      const [aba] = await Promise.all([t.ctx.waitForEvent('page', { timeout: 10000 }).catch(() => null), t.page.locator(sel).click()]);
+      if (aba) { await aba.waitForLoadState().catch(() => {}); abas.push(new URL(aba.url()).pathname); await aba.close(); } else abas.push('nenhuma');
+    }
+    await t.page.waitForTimeout(300);
+    m = await lerMedicao(t.page);
+    conferir(abas.every(a => a === F.link.endereco) && m.hash === '#abertura' && m.escolha === null && m.guardados === 0 && nadaCarregado(m),
+      rotulo + ' · o link da frase (página e cabeçalho) abre ' + F.link.endereco + ' numa aba nova; o quiz fica na abertura, nada guardado, nada carregado (' + abas.join(', ') + ')');
+    await t.page.locator('.previa__botao').click();
+    await naTela(t.page, 'nome');
     await t.page.waitForTimeout(400);
     m = await lerMedicao(t.page);
-    conferir(m.escolha === medicao.ESCOLHAS.recusar && m.guardados === 1 && !m.aviso && m.hash === '#abertura', rotulo + ' · Recusar: guarda só "recusado" (' + medicao.CHAVE_ESCOLHA + '), o aviso some e o quiz continua na abertura');
-    // Escolhido pelo mouse, o foco vai ao primeiro elemento focável à vista depois do aviso: nunca ao body, e sem fazer surgir o "Pular para o conteúdo"
-    const focoMouse = await t.page.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect();
-      return { body: e === document.body, pular: e.matches('.pular'), naTela: r.bottom > 0 && r.top < innerHeight, quem: e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ' ' + (e.textContent || '').trim().slice(0, 20) }; });
-    conferir(!focoMouse.body && !focoMouse.pular && focoMouse.naTela, rotulo + ' · Recusar pelo mouse: o foco vai ao primeiro elemento focável à vista depois do aviso, nunca ao body (' + focoMouse.quem + ')');
-    conferir(padraoNegado(m) && consentimentos(m, 'update').length === 0 && !m.camada.some(x => x && ('pagina_limpa' in x || x.event === 'gtm.js')), rotulo + ' · Recusar: o consentimento continua negado e nada vai para a camada de dados');
-    await t.page.reload();
-    await naTela(t.page, 'abertura');
-    await t.page.waitForTimeout(600);
-    m = await lerMedicao(t.page);
-    conferir(m.escolha === medicao.ESCOLHAS.recusar && !m.aviso && m.cookies === '', rotulo + ' · Recusar e recarregar: o aviso não volta e nenhum cookie aparece');
-    if (largura === 1440) {
-      // A forma original da conferência da abertura (v4), com a escolha guardada: sem o aviso, de scroll 0 até o fim, título, promessa,
-      // botão e cabeçalho não saem do lugar e só o relatório se mexe; depois da escolha, a abertura é exatamente a de antes
-      await t.page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
-      await t.page.evaluate(() => window.scrollTo(0, 0)); await t.page.waitForTimeout(300);
-      const pos = () => t.page.evaluate(() => ['.abertura h1', '.abertura__lede', '#botaoAbertura', '.previa', '#cabSafra'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top)));
-      const a0 = await pos();
-      await t.page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await t.page.waitForTimeout(400);
-      const a1 = await pos();
-      conferir(a0[4] === 0 && a1[0] === a0[0] && a1[1] === a0[1] && a1[2] === a0[2] && a1[3] < a0[3] && a1[4] === 0,
-        rotulo + ' · com "recusado" guardado, a forma original: de scroll 0 até o fim, só o relatório se mexe; título, promessa, botão e cabeçalho ficam (' + a0.join(',') + ' → ' + a1.join(',') + ')');
-      await t.page.evaluate(() => window.scrollTo(0, 0)); await t.page.waitForTimeout(200);
-    }
-    conferir(t.externas.length === 0, rotulo + ' · Recusar: nenhuma requisição para outro endereço, nem depois de recarregar' + (t.externas.length ? ' (' + t.externas.join(', ') + ')' : ''));
-    conferir(doTipo(t, 'inicio_quiz').length === 2, rotulo + ' · Recusar: a medição própria, sem cookie, continua (o início do quiz foi mandado nas duas aberturas; política v3, item 7)');
+    conferir(m.escolha === null && nadaCarregado(m) && t.externas.length === 0,
+      rotulo + ' · o botão sobre o relatório de exemplo leva à primeira pergunta sem aceite: nada guardado, nada carregado, nada para fora');
     await t.ctx.close();
 
-    // M3. Aceitar, com o id_sessao no endereço e na página de origem
+    // M3. O clique no "Fazer a Análise" da página, com o id_sessao no endereço e na página de origem: o aceite, e o mesmo clique leva ao quiz
     t = await abrir(browser, largura, PAGINA + '&id_sessao=' + SESSAO_TESTE, [201], 201, { referer: BASE + '?utm_source=bio&id_sessao=' + SESSAO_TESTE });
     await naTela(t.page, 'abertura');
     let pedido = pedidoAoGoogle(t.page);
-    await doAviso(t.page, T.aceitar).click();
+    await t.page.locator('.abertura__copy ' + ACEITE).click();
     await pedido;
+    await naTela(t.page, 'nome');
     await t.page.waitForTimeout(400);
     m = await lerMedicao(t.page);
     let end = enderecoDe(t.page);
-    conferir(t.externas[0] === ALVO_GTM, rotulo + ' · Aceitar: a primeira requisição para outro endereço é ' + ALVO_GTM + ' (' + (t.externas[0] || 'nenhuma') + ')');
-    conferir(t.externas.length > 0 && t.externas.every(u => DO_GOOGLE.test(u)), rotulo + ' · Aceitar: nenhuma requisição vai para fora do Google (' + t.externas.length + ': ' + [...new Set(t.externas)].join(', ') + ')');
-    conferir(m.escolha === medicao.ESCOLHAS.aceitar && m.guardados === 1 && !m.aviso, rotulo + ' · Aceitar: guarda só "aceito" e o aviso some');
+    conferir(t.externas[0] === ALVO_GTM, rotulo + ' · clique: a primeira requisição para outro endereço é ' + ALVO_GTM + ' (' + (t.externas[0] || 'nenhuma') + ')');
+    conferir(t.externas.length > 0 && t.externas.every(u => DO_GOOGLE.test(u)), rotulo + ' · clique: nenhuma requisição vai para fora do Google (' + t.externas.length + ': ' + [...new Set(t.externas)].join(', ') + ')');
+    conferir(m.escolha === medicao.ESCOLHAS.aceitar && m.guardados === 1 && !m.aviso && m.hash === '#nome',
+      rotulo + ' · clique: guarda só "aceito" (' + medicao.CHAVE_ESCOLHA + ') e o mesmo clique leva à primeira pergunta (' + m.hash + ')');
     const limpa = m.camada.find(x => x && 'pagina_limpa' in x);
     const camadaTexto = JSON.stringify(m.camada);
     conferir(limpa && limpa.pagina_limpa === BASE + 'analise/' + BUSCA && !camadaTexto.includes('id_sessao') && !camadaTexto.includes(SESSAO_TESTE),
-      rotulo + ' · Aceitar: pagina_limpa sem o id_sessao e sem o # (' + (limpa && limpa.pagina_limpa.replace(BASE, '/')) + '); nada da camada de dados tem o código da visita');
-    conferir(limpa && limpa.origem_limpa === BASE + '?utm_source=bio', rotulo + ' · Aceitar: origem_limpa sem o id_sessao da página de origem (' + (limpa && limpa.origem_limpa.replace(BASE, '/')) + ')');
-    conferir(end.searchParams.get('id_sessao') === null && end.searchParams.get('utm_source') === 'bio' && end.searchParams.get('utm_campaign') === 'funil-01' && end.hash === '#abertura',
-      rotulo + ' · Aceitar: o endereço da barra fica sem o id_sessao, com os outros parâmetros e o # (' + end.search + end.hash + ')');
+      rotulo + ' · clique: pagina_limpa sem o id_sessao e sem o # (' + (limpa && limpa.pagina_limpa.replace(BASE, '/')) + '); nada da camada de dados tem o código da visita');
+    conferir(limpa && limpa.origem_limpa === BASE + '?utm_source=bio', rotulo + ' · clique: origem_limpa sem o id_sessao da página de origem (' + (limpa && limpa.origem_limpa.replace(BASE, '/')) + ')');
+    conferir(end.searchParams.get('id_sessao') === null && end.searchParams.get('utm_source') === 'bio' && end.searchParams.get('utm_campaign') === 'funil-01',
+      rotulo + ' · clique: o endereço da barra fica sem o id_sessao, com os outros parâmetros (' + end.search + end.hash + ')');
     const atualizacoes = consentimentos(m, 'update');
     conferir(atualizacoes.length === 1 && JSON.stringify(atualizacoes[0]) === '{"analytics_storage":"granted"}' && padraoNegado(m),
-      rotulo + ' · Aceitar: o consentimento muda só a análise para concedida; os três de anúncio ficam negados');
+      rotulo + ' · clique: o consentimento muda só a análise para concedida; os três de anúncio ficam negados');
     const iUpd = m.camada.findIndex(x => x && x.gtag && x.gtag[1] === 'update'), iLimpa = m.camada.indexOf(limpa), iGtm = m.camada.findIndex(x => x && x.event === 'gtm.js');
     conferir(iUpd > 0 && iUpd < iLimpa && iLimpa < iGtm && m.camada.filter(x => x && x.event === 'gtm.js').length === 1,
-      rotulo + ' · Aceitar: na camada de dados, o consentimento, depois a pagina_limpa e só então o carregador, uma vez (' + [iUpd, iLimpa, iGtm].join(', ') + ')');
+      rotulo + ' · clique: na camada de dados, o consentimento, depois a pagina_limpa e só então o carregador, uma vez (' + [iUpd, iLimpa, iGtm].join(', ') + ')');
     const iniM3 = doTipo(t, 'inicio_quiz')[0];
-    conferir(iniM3 && iniM3.pacote.evento.id_sessao === SESSAO_TESTE, rotulo + ' · Aceitar: o quiz leu o id_sessao antes de ele sair do endereço (o início do quiz leva ' + SESSAO_TESTE + ')');
-    // Com "aceito" guardado, a página seguinte não mostra o aviso e carrega o Tag Manager direto
+    conferir(iniM3 && iniM3.pacote.evento.id_sessao === SESSAO_TESTE, rotulo + ' · clique: o quiz leu o id_sessao antes de ele sair do endereço (o início do quiz leva ' + SESSAO_TESTE + ')');
+    // Com "aceito" guardado, a página seguinte carrega o Tag Manager direto, sem clique
     const jaPedidas = t.externas.length;
     pedido = pedidoAoGoogle(t.page);
     await t.page.reload();
-    await naTela(t.page, 'abertura');
     await pedido;
     await t.page.waitForTimeout(400);
     m = await lerMedicao(t.page);
     const novas = t.externas.slice(jaPedidas);
     conferir(!m.aviso && novas[0] === ALVO_GTM && novas.every(u => DO_GOOGLE.test(u)) && consentimentos(m, 'update').length === 1 && m.camada.some(x => x && 'pagina_limpa' in x),
-      rotulo + ' · com "aceito" guardado, ao abrir de novo: sem o aviso, o consentimento e a pagina_limpa e o gtm.js direto, só do Google');
-    conferir(semDadoNoConsole(t), rotulo + ' · Aceitar: console sem dado de pessoa');
+      rotulo + ' · com "aceito" guardado, ao abrir de novo: sem clique, o consentimento, a pagina_limpa e o gtm.js direto, só do Google');
+    conferir(semDadoNoConsole(t), rotulo + ' · clique: console sem dado de pessoa');
     await t.ctx.close();
 
-    // M4. Rodada inteira (eliminatório) com o "Aceitar" logo no começo e o id_sessao da landing no endereço
+    // M4. Rodada inteira (eliminatório) pelo botão do cabeçalho, com o id_sessao da landing no endereço
     t = await abrir(browser, largura, PAGINA + '&id_sessao=' + SESSAO_DA_LANDING, [201], 201);
-    await naTela(t.page, 'abertura');
-    pedido = pedidoAoGoogle(t.page);
-    await doAviso(t.page, T.aceitar).click();
-    await pedido;
-    const limpoNoComeco = enderecoDe(t.page).searchParams.get('id_sessao') === null;
     await ateContato(t.page, ELIMINATORIO, largura, false, 'cabecalho');
     end = enderecoDe(t.page);
     await t.page.click('#enviar');
     await naTela(t.page, 'conversa');
     await opcao(t.page, 'Sim, eu quero');
     await t.page.waitForTimeout(500);
+    m = await lerMedicao(t.page);
     const pacoteDe = tipo => doTipo(t, tipo)[0] && doTipo(t, tipo)[0].pacote;
     const sessoes = [pacoteDe('inicio_quiz'), t.pacotes[0], pacoteDe('interesse_pos_relatorio')].map(x => x && x.evento && x.evento.id_sessao);
-    conferir(limpoNoComeco && sessoes.length === 3 && sessoes.every(s => s === SESSAO_DA_LANDING),
-      rotulo + ' · rodada inteira com "Aceitar" no começo: o início, o fim do quiz e o clique levam o id_sessao do endereço original, com o endereço já limpo (' + sessoes.join(', ') + ')');
+    conferir(m.escolha === medicao.ESCOLHAS.aceitar && sessoes.length === 3 && sessoes.every(s => s === SESSAO_DA_LANDING),
+      rotulo + ' · rodada inteira pelo botão do cabeçalho: o clique guarda "aceito"; o início, o fim do quiz e o clique levam o id_sessao do endereço original (' + sessoes.join(', ') + ')');
     conferir(end.searchParams.get('id_sessao') === null && end.searchParams.get('utm_source') === 'bio' && enderecoDe(t.page).searchParams.get('id_sessao') === null,
       rotulo + ' · rodada inteira: o endereço segue sem o id_sessao de tela em tela, com as utm (' + end.search + end.hash + ')');
     conferir(t.externas.filter(u => u === ALVO_GTM).length === 1 && t.externas.every(u => DO_GOOGLE.test(u)), rotulo + ' · rodada inteira: só o gtm.js do Google, uma vez, e nada mais para fora');
     conferir(semDadoNoConsole(t), rotulo + ' · rodada inteira: console sem dado de pessoa');
     await t.ctx.close();
 
-    // M5. Teclado: o Tab passa pelo link da política (v11; #117) e chega aos dois botões do aviso, com o foco visível, e o Enter funciona
+    // M5. Teclado: o Tab chega ao "Fazer a Análise" do cabeçalho e, logo depois, ao link da frase; o Enter no botão é o aceite
     t = await abrir(browser, largura, PAGINA, [201], 201);
     await naTela(t.page, 'abertura');
-    const LINKS = medicao.LINKS_DO_AVISO;
-    const fl = [];
-    for (let k = 0; k < LINKS.length; k++) { await t.page.keyboard.press('Tab'); fl.push(await focoNoAviso(t.page)); }
-    conferir(LINKS.length === 1 && LINKS[0].endereco === '/politica-de-privacidade/' && fl.every((f, k) => f.dentro && f.texto === LINKS[k].texto && f.visivel),
-      rotulo + ' · teclado: antes dos botões, o Tab passa pelo link "' + (LINKS[0] && LINKS[0].texto) + '" do aviso, com o foco visível (' + fl.map(f => f.texto).join(', ') + ')');
+    // O contorno do foco à vista: a largura calculada vezes o zoom do cabeçalho (0,893 em 375 e 0,857 em 360). Os 2 px da página, com o
+    // zoom, dão 1,79 px, que o navegador arredonda para 1 pixel de tela. Antes de a frase ficar sem transição (pedido 29), o teste
+    // lia o contorno no meio da transição de 0,001 s do movimento reduzido, ainda nos 3 px iniciais, e pedia 2 px
+    const focado = () => t.page.evaluate(sel => { const e = document.activeElement, c = getComputedStyle(e), r = e.getBoundingClientRect();
+      const zoom = e.offsetWidth ? r.width / e.offsetWidth : 1, contorno = Math.round(parseFloat(c.outlineWidth) * zoom * 100) / 100;
+      return { aceite: e.matches(sel), noCabecalho: !!e.closest('#cabSafra'), link: e.matches('p.aceite a'), texto: (e.textContent || '').trim(), contorno,
+        visivel: e.matches(':focus-visible') && c.outlineStyle !== 'none' && contorno >= 0.99 }; }, ACEITE);
+    let fb = null;
+    for (let k = 0; k < 8; k++) { await t.page.keyboard.press('Tab'); fb = await focado(); if (fb.aceite) break; }
     await t.page.keyboard.press('Tab');
-    const f1 = await focoNoAviso(t.page);
-    await t.page.keyboard.press('Tab');
-    const f2 = await focoNoAviso(t.page);
-    conferir(f1.dentro && f1.texto === T.aceitar && f1.visivel && f2.dentro && f2.texto === T.recusar && f2.visivel,
-      rotulo + ' · teclado: depois do link, um Tab chega ao "' + T.aceitar + '" e o seguinte ao "' + T.recusar + '", com o foco visível (' + f1.texto + ', ' + f2.texto + ')');
-    await t.page.keyboard.press('Enter');
-    await t.page.waitForTimeout(300);
-    m = await lerMedicao(t.page);
-    conferir(m.escolha === medicao.ESCOLHAS.recusar && !m.aviso && t.externas.length === 0, rotulo + ' · teclado: Enter no "' + T.recusar + '" guarda a escolha e fecha o aviso, sem nada para fora');
-    const focoTeclado = await t.page.evaluate(() => { const e = document.activeElement; return { pular: e.matches('a.pular'), body: e === document.body, quem: e.tagName.toLowerCase() + ' ' + (e.textContent || '').trim().slice(0, 30) }; });
-    conferir(focoTeclado.pular && !focoTeclado.body, rotulo + ' · teclado: depois da escolha, o foco vai ao primeiro elemento focável depois do aviso, o "Pular para o conteúdo", nunca ao body (' + focoTeclado.quem + ')');
-
-    // M6. O link "Cookies" reabre o aviso no topo, com o foco nele; de recusado para aceito, pelo teclado
-    await t.page.locator('#aviso-cookies-reabrir button').click();
-    await t.page.waitForTimeout(300);
-    const re = await t.page.evaluate(() => { const a = document.getElementById('aviso-cookies'); return a && { primeiro: document.body.firstElementChild === a, foco: document.activeElement === a, topo: Math.round(a.getBoundingClientRect().top) }; });
-    conferir(re && re.primeiro && re.foco && re.topo === 0, rotulo + ' · o link "' + T.reabrir + '" reabre o aviso no topo e leva o foco a ele' + (re ? ' (topo ' + re.topo + ')' : ''));
-    for (let k = 0; k < LINKS.length; k++) await t.page.keyboard.press('Tab');   // o link da política, antes dos botões
-    await t.page.keyboard.press('Tab');
-    const f3 = await focoNoAviso(t.page);
+    const fl = await focado();
+    conferir(fb.aceite && fb.noCabecalho && fl.link && fl.noCabecalho && fl.texto === F.link.texto && fl.visivel,
+      rotulo + ' · teclado: o Tab chega ao "Fazer a Análise" do cabeçalho e, logo depois, ao link "' + F.link.texto + '" da frase, com o foco visível (' + fb.texto + ', ' + fl.texto + '; contorno de ' + fl.contorno + ' px à vista)');
+    await t.page.keyboard.press('Shift+Tab');
     pedido = pedidoAoGoogle(t.page);
     await t.page.keyboard.press('Enter');
     await pedido;
-    await t.page.waitForTimeout(400);
-    m = await lerMedicao(t.page);
-    const voltou = await t.page.evaluate(() => !!document.activeElement.closest('#aviso-cookies-reabrir'));
-    conferir(f3.texto === T.aceitar && m.escolha === medicao.ESCOLHAS.aceitar && !m.aviso && t.externas[0] === ALVO_GTM && consentimentos(m, 'update').length === 1,
-      rotulo + ' · de recusado para aceito pelo link: Tab até o "' + T.aceitar + '", Enter, guarda "aceito" e só então o gtm.js (' + (t.externas[0] || 'nenhum') + ')');
-    conferir(voltou, rotulo + ' · depois da escolha pelo link, o foco volta ao link "' + T.reabrir + '"');
-
-    // M7. De aceito para recusado: guarda "recusado", manda a análise negada e apaga os cookies _ga (um de teste, posto antes)
-    await t.page.evaluate(() => {
-      document.cookie = '_ga=GA1.1.000000000.0000000000; path=/';
-      document.cookie = '_ga_TESTE00=GS1.1.0000000000.1.0.0000000000.0.0.0; path=/';
-      document.cookie = 'outro_teste=1; path=/';
-    });
-    const cookiesAntes = (await t.ctx.cookies()).map(c => c.name).sort().join(',');
-    await t.page.locator('#aviso-cookies-reabrir button').click();
-    await doAviso(t.page, T.recusar).click();
+    await naTela(t.page, 'nome');
     await t.page.waitForTimeout(300);
     m = await lerMedicao(t.page);
-    const cookiesDepois = (await t.ctx.cookies()).map(c => c.name).sort().join(',');
-    conferir(m.escolha === medicao.ESCOLHAS.recusar && !m.aviso && cookiesAntes === '_ga,_ga_TESTE00,outro_teste' && cookiesDepois === 'outro_teste',
-      rotulo + ' · de aceito para recusado: guarda "recusado" e apaga os cookies _ga de teste, e só eles (antes ' + cookiesAntes + '; depois ' + cookiesDepois + ')');
-    const atu = consentimentos(m, 'update');
-    conferir(atu.length === 2 && JSON.stringify(atu[1]) === '{"analytics_storage":"denied"}' && anuncioNuncaMuda(m), rotulo + ' · de aceito para recusado: manda a análise negada; o consentimento de anúncio nunca muda');
-    const gtmAntes = t.externas.filter(u => u === ALVO_GTM).length;
+    conferir(m.escolha === medicao.ESCOLHAS.aceitar && t.externas[0] === ALVO_GTM && consentimentos(m, 'update').length === 1,
+      rotulo + ' · teclado: Enter no botão do cabeçalho guarda "aceito", carrega o gtm.js e leva à primeira pergunta');
+    await t.ctx.close();
+
+    // M6. Um "recusado" guardado antes da v20 (no aviso de antes): nada carrega ao abrir; o clique troca por "aceito" e só então carrega.
+    // No celular, o clique é o do botão fixo do rodapé
+    t = await abrir(browser, largura, PAGINA, [201], 201);
+    await naTela(t.page, 'abertura');
+    await t.page.evaluate(([chave, valor]) => localStorage.setItem(chave, valor), [medicao.CHAVE_ESCOLHA, medicao.ESCOLHAS.recusar]);
     await t.page.reload();
     await naTela(t.page, 'abertura');
     await t.page.waitForTimeout(600);
     m = await lerMedicao(t.page);
-    conferir(!m.aviso && m.escolha === medicao.ESCOLHAS.recusar && t.externas.filter(u => u === ALVO_GTM).length === gtmAntes && consentimentos(m, 'update').length === 0,
-      rotulo + ' · de aceito para recusado: na página seguinte, o aviso não volta e nada do Google carrega');
+    conferir(m.escolha === medicao.ESCOLHAS.recusar && !m.aviso && nadaCarregado(m) && t.externas.length === 0,
+      rotulo + ' · com "recusado" guardado de antes: ao abrir, nenhum aviso e nada carregado, nada para fora');
+    const onde = largura < 900 ? '#barraSafra' : '.abertura__copy';
+    if (largura < 900) {
+      await t.page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await t.page.waitForFunction(() => document.body.hasAttribute('data-barra'), null, { timeout: 5000 });
+    }
+    pedido = pedidoAoGoogle(t.page);
+    await t.page.locator(onde + ' ' + ACEITE).click();
+    await pedido;
+    await naTela(t.page, 'nome');
+    await t.page.waitForTimeout(300);
+    m = await lerMedicao(t.page);
+    conferir(m.escolha === medicao.ESCOLHAS.aceitar && m.guardados === 1 && t.externas[0] === ALVO_GTM && consentimentos(m, 'update').length === 1,
+      rotulo + ' · com "recusado" guardado, o clique no "Fazer a Análise" ' + (largura < 900 ? 'fixo do rodapé' : 'da página') + ' troca por "aceito" e só então carrega o gtm.js');
     await t.ctx.close();
   }
 
@@ -1386,7 +1389,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     await t.page.waitForTimeout(800);
     const depois = await t.page.evaluate(() => location.hash);
     conferir(depois === '#abertura' && t.pacotes.length === 1, rotulo + ' · recarregar no relatório volta à abertura (' + depois + '), sem reenviar o fim do quiz');
-    conferir(t.externas.length === 0 && semDadoNoConsole(t), rotulo + ' · nenhuma requisição para outro endereço e o console sem dado de pessoa');
+    conferir(soOCarregador(t) && semDadoNoConsole(t), rotulo + ' · nenhuma requisição para outro endereço, salvo o gtm.js do Google depois do aceite (v20), e o console sem dado de pessoa');
     await t.ctx.close();
   }
   // Sem a meta (a entrega crua, para revisão), o painel e o #relatorio continuam como antes
@@ -1481,7 +1484,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       const antigos = dl.filter(x => !['quiz_etapa', 'quiz_barreira'].includes(x.event)).map(x => x.event);
       conferir(JSON.stringify(antigos) === JSON.stringify(['quiz_iniciado', 'quiz_enviado', 'quiz_qualificado']),
         rotulo + ' · os avisos de antes ao dataLayer continuam os mesmos, uma vez cada (' + antigos.join(', ') + ')');
-      conferir(t.externas.length === 0 && semDadoNoConsole(t), rotulo + ' · nenhuma requisição para outro endereço e o console sem dado de pessoa');
+      conferir(soOCarregador(t) && semDadoNoConsole(t), rotulo + ' · nenhuma requisição para outro endereço, salvo o gtm.js do Google depois do aceite (v20), e o console sem dado de pessoa');
       await t.ctx.close();
     }
 
@@ -1518,20 +1521,33 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       await t.ctx.close();
     }
 
-    // E4. O aviso de cookies: a primeira escolha da sessão, uma vez; aceitar e recusar
-    for (const [primeira, segunda, esperado] of [['aceito', 'recusado', 'aceitou'], ['recusado', 'aceito', 'recusou']]) {
-      const rotulo = 'cookies (v17), ' + primeira;
-      const t = await abrir(browser, 1440, PAGINA, [201], 201, { semRevisao: true });
+    // E4. Os cookies (v20; #135): sem aviso, a escolha que vai ao banco é o primeiro clique num botão com data-aceite da sessão, sempre
+    // aceitou, uma vez; o link da frase e o botão sobre o relatório de exemplo não contam, e nada disso vai ao dataLayer
+    {
+      const rotulo = 'cookies (v20)';
+      let t = await abrir(browser, 1440, PAGINA, [201], 201, { semRevisao: true });
       await naTela(t.page, 'abertura');
-      await t.page.locator('#aviso-cookies [data-escolha="' + primeira + '"]').click();
-      await espera(400);
-      await t.page.locator('#aviso-cookies-reabrir button').click();
-      await t.page.locator('#aviso-cookies [data-escolha="' + segunda + '"]').click();
+      const [aba] = await Promise.all([t.ctx.waitForEvent('page', { timeout: 10000 }).catch(() => null), t.page.locator('.abertura__copy p.aceite a').click()]);
+      if (aba) await aba.close();
+      await espera(300);
+      const peloLink = cookiesDe(t).length;
+      await t.page.locator('.abertura__copy [data-aceite]').click();
+      await naTela(t.page, 'nome');
+      await espera(300);
+      // o botão do cabeçalho de novo, fora da abertura (o quiz não anda): a mesma sessão não manda outra escolha
+      await t.page.evaluate(() => document.querySelector('#cabSafra [data-aceite]').click());
       await espera(400);
       const c = cookiesDe(t);
-      conferir(c.length === 1 && c[0].escolha === esperado && Object.keys(c[0]).join() === 'tipo,id_sessao,escolha' && garcom.conferirMedicao({ medicao: c[0] }) === null
+      conferir(peloLink === 0 && c.length === 1 && c[0].escolha === 'aceitou' && Object.keys(c[0]).join() === 'tipo,id_sessao,escolha' && garcom.conferirMedicao({ medicao: c[0] }) === null
         && !(await camada(t.page)).some(x => /cookie/.test(x.event)),
-        rotulo + ': a escolha vai ao banco uma vez (' + c.map(x => x.escolha).join(', ') + '); trocar depois pelo link "Cookies" não manda outra, e nada disso vai ao dataLayer');
+        rotulo + ': o link da frase não conta; o clique no "Fazer a Análise" vai ao banco como aceitou, uma vez (' + c.map(x => x.escolha).join(', ') + '); outro clique na mesma sessão não manda outra, e nada disso vai ao dataLayer');
+      await t.ctx.close();
+      t = await abrir(browser, 1440, PAGINA, [201], 201, { semRevisao: true });
+      await naTela(t.page, 'abertura');
+      await t.page.locator('.previa__botao').click();
+      await naTela(t.page, 'nome');
+      await espera(400);
+      conferir(cookiesDe(t).length === 0, rotulo + ': o botão sobre o relatório de exemplo leva ao quiz e não manda escolha de cookies');
       await t.ctx.close();
     }
 
@@ -1540,7 +1556,6 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       const rotulo = 'equipe (v17)';
       const t = await abrir(browser, 1440, PAGINA, [201], 201, { semRevisao: true, cookies: [{ name: 'svs_equipe', value: '1', url: BASE }] });
       await naTela(t.page, 'abertura');
-      await t.page.locator('#aviso-cookies [data-escolha="recusado"]').click();
       await t.page.locator('.abertura__copy [data-acao="proximo"]').click();
       await naTela(t.page, 'nome'); await t.page.fill('#nomeIn', 'Joana'); await t.page.click('#seguir');
       await naTela(t.page, 'ramo');
@@ -1548,7 +1563,7 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
       const todos = t.medicoes.map(m => m.pacote.medicao), qe = (await camada(t.page)).filter(x => x.event === 'quiz_etapa');
       const ini = doTipo(t, 'inicio_quiz')[0];
       conferir(todos.length === 3 && todos.every(m => m.equipe === true && garcom.conferirMedicao({ medicao: m }) === null),
-        rotulo + ': com o cookie svs_equipe=1, a escolha e as duas etapas vão ao banco com equipe: true (' + todos.map(m => m.tipo + (m.etapa ? ' ' + m.etapa : '')).join(', ') + ')');
+        rotulo + ': com o cookie svs_equipe=1, a escolha (o clique no "Fazer a Análise"; v20) e as duas etapas vão ao banco com equipe: true (' + todos.map(m => m.tipo + (m.etapa ? ' ' + m.etapa : '')).join(', ') + ')');
       conferir(qe.length === 2 && qe.every(x => !('equipe' in x)) && !!ini && !('equipe' in ini.pacote.evento),
         rotulo + ': o dataLayer e o início do quiz não levam a marca da equipe');
       await t.ctx.close();

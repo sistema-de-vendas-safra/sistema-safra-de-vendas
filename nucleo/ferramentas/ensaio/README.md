@@ -1,6 +1,6 @@
 ---
 id: ensaio-prototipo-funil-01
-versao: 20
+versao: 22
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -22,31 +22,35 @@ depende_de:
   - id: banco-ler-funil-do-quiz
     versao: 1
   - id: banco-catalogo-prototipo
-    versao: 3
+    versao: 4
   - id: garcom
     versao: 8
   - id: prototipo-funil-01
-    versao: 22
+    versao: 27
   - id: quiz-01-pagina
-    versao: 19
+    versao: 20
   - id: landing-page-02
-    versao: 8
+    versao: 10
   - id: planilha-sdr-funil-01
     versao: 7
   - id: lead-score
     versao: 7
   - id: decisoes
-    versao: 19
+    versao: 24
   - id: regra-seguranca
     versao: 3
   - id: aviso-de-cookies
-    versao: 3
+    versao: 5
   - id: politica-de-privacidade
-    versao: 7
+    versao: 12
 desatualizado: true
 ---
 
 # Ensaio geral do protótipo do funil-01
+
+**Versão 22 (07/12/2026, pedido 29, respostas do Otávio #137 e #138; quiz-01-pagina v20, ainda a b; landing-page-02 v10; decisoes v24).** Só os valores esperados mudam. (1) O nome da Análise é "Análise Estratégica do Funil" (#137): o título da aba do quiz, conferido no quiz feito a partir da landing e no link antigo, e, na conferência do programa "no ar" da landing, as chamadas "Faça uma Análise Estratégica do Funil", sem o nome de antes. (2) A mesma jornada para todos (#138): o TESTE Paulo Ensaio, que não se qualifica, vê na conversa a pergunta do qualificado e, depois do "Sim, eu quero", lê "Fechou, Paulo. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar." Na planilha e no aviso, nada muda: ele continua com qualificado = não, e o aviso com "Qualificado: não" na primeira linha. Rodado em 07/12/2026, numa máquina Linux na nuvem: **382 de 382**, em 309 segundos (o mesmo número da v21: as conferências são as mesmas, com os valores esperados novos).
+
+**Versão 21 (06/12/2026, pedido 29, decisão do Otávio #135; quiz-01-pagina v20, a versão b; landing-page-02 v9; prototipo-funil-01 v27; catálogo v4).** O aviso de cookies sai das três páginas, e o clique em "Fazer a Análise" (ou numa chamada da landing que leva ao quiz) é o aceite, com a frase "Ao clicar, você aceita a nossa Política de Privacidade." logo abaixo, numa linha, no máximo da largura do botão. (1) O catálogo v4 tem a linha (quiz-01, 3): sem ela, o início do quiz da versão b é recusado, como as outras linhas novas; com ela, o início e o fim do quiz levam a versão 3. (2) Como toda ida ao quiz passa por um clique de aceite, o gtm.js pode ser pedido em qualquer contexto: o ensaio o responde com 404, anota à parte e, no fechamento, confere que todo pedido ao Google foi o gtm.js do contêiner GTM-T6L4QTB8, e nada mais. (3) A seção 9, a medição, refeita, em 375, 360 e 1440: sem aviso; sem clique, nada guardado e nada para fora; um "recusado" de antes não carrega nada até o clique; o clique na chamada da landing pede o gtm.js primeiro, a pagina_limpa sai sem o id_sessao, e o quiz já abre com a medição; no banco, a visita e o início com a mesma sessão. (4) Na 12d, a escolha de cookies de cada sessão é o "aceitou" do clique em "Fazer a Análise". (5) A nota da capa saiu (pedido 29): o link da política da abertura, que as pessoas de teste clicam, passa a ser o da frase do aceite, embaixo do botão da página. A página da política fica sem medição. (6) Com o aceite no clique, a medição tira o id_sessao da barra do quiz logo que ele abre (para o código da visita não ir ao Google): o ensaio passa a ler a sessão do primeiro pedido de navegação a /analise/, e uma conferência nova diz que a barra fica sem o id_sessao e com as utm. (7) Na consulta pronta, a contagem direta dos cookies conta, como a função do banco, as sessões do período que aceitaram, seja qual for a hora da escolha: a escolha agora é gravada no clique em "Fazer a Análise", antes da primeira etapa. Rodado em 06/12/2026, numa máquina Linux na nuvem: **382 de 382**, em 305 segundos; de novo com o texto da capa da versão b (#136), sem mudança no ensaio: **382 de 382**, em 312 segundos.
 
 **Versão 20 (05/12/2026, pedido 27, decisão do Otávio #134; migração 007 v2, conferir.sql v8, Codigo.gs v7, quiz-01-pagina v19).** Os dois leads de teste que o pedido manda, os dois entrando na planilha com o aviso. (1) A migração 007 é a v2: todos os fins de quiz desde 03/12/2026, 12h40 UTC, entram na planilha; antes disso, só as faixas a e b. Os dados de antes do ensaio passam a ser datados de 09/11/2026, antes do corte, como os de verdade (até a v19, eram gravados na hora do ensaio): as faixas a de antes continuam entrando e o eliminatório de antes continua fora. (2) A planilha é o Codigo.gs v7 (a v6 do Otávio, com o aviso no WhatsApp, mais a coluna qualificado na 21 e a recuperação): a Evolution API de mentira mora no processo da planilha, confere a chave e o número das propriedades de mentira e anota cada aviso; nada sai de 127.0.0.1. Na primeira busca, os 3 leads de antes entram com 3 avisos, "Qualificado: não informado" na primeira linha (o fim de quiz de antes não tem a marca) e a marca [TESTE]. (3) **O TESTE Paulo Ensaio** (paulo.ensaio@teste.invalid; "Menos de R$ 50 mil", eliminatório, nota 81, não qualificado) passa pela conversa gratuita com a pergunta de quem não se qualificou, responde "Sim, eu quero", lê "Fechou, Paulo. Alguém do meu time chama você no WhatsApp." (opção b, sem prazo), e o clique quero-conversa chega ao banco; "Ver meu diagnóstico" abre o relatório de não qualificado, só com o WhatsApp da Safra. Na planilha, entra na ordem de chegada, com qualificado = não, faixa eliminatorio, nota 81 e o clique quero-conversa, e o aviso sai com "Qualificado: não" na primeira linha e "Lead score: 81 (faixa ELIMINATORIO)". (4) **A TESTE Carla Ensaio** (faixa c, nota 24, qualificada) passa pela conversa com a pergunta do qualificado, lê "Fechou, Carla. Em alguns minutos..." e entra na planilha com qualificado = sim e o aviso "Qualificado: sim", "Lead score: 24 (faixa C)". (5) Na segunda busca, 4 linhas novas (o lead A, o Paulo, a Carla e a faixa b), na ordem de chegada, nenhuma "fora da faixa", e 4 avisos com a primeira linha sim, não, sim, sim; nenhum aviso leva nome, e-mail, telefone, empresa ou a chave. Rodar de novo não repete linha nem aviso (7 e 7), e o cursor perdido dá 7 repetidas e nenhum aviso a mais. A porta privada do garçom devolve 7 leads, entre eles o Paulo, com qualificado = false. (6) As cinco pessoas da seção 6 passam pela conversa (a faixa b e a desmarcada respondem "Sim"); o desfecho da seção 12 aceita os quatro relatórios depois da conversa; e a etapa conversa volta ao dataLayer, uma vez, com a ordem 17.
 

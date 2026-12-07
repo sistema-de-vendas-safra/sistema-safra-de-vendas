@@ -1,6 +1,6 @@
 ---
 id: banco-rascunho
-versao: 10
+versao: 11
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -25,6 +25,11 @@ desatualizado: true
 ---
 
 # Banco · rascunho
+
+**Versão 11 (06/12/2026, pedido 29: a versão b do quiz, #135).** Um arquivo muda:
+- **catalogo-prototipo.sql v4**: acrescenta, sem apagar nem mudar nenhuma linha, o quiz-01 **versão 3**, a versão b do quiz (a página v20, no mesmo endereço /analise/), com `on conflict do nothing`; pode rodar de novo. A versão 2 (a "a") continua: todos os eventos gravados até a publicação apontam para ela. A landing-page-02 continua na versão 1. **Rodar antes de publicar a b:** sem a linha, o início e o fim do quiz da página nova voltam recusados pela chave estrangeira, e quem termina o quiz vê o aviso de falha (422). O nome e o número de cada versão, com o que mudou, ficam em entregas/registro-de-versoes/. O passo a passo para o SQL Editor está em entregas/prototipo-funil-01/APLICAR-29.md, parte A.
+- testar-migracao.mjs: **232 de 232**, sem mudança no teste, rodado em 06/12/2026 com o catálogo v4 (ele aplica o arquivo inteiro antes dos dados de teste). O ensaio v21 roda o catálogo v4 duas vezes e confere as cinco linhas e o início do quiz da versão 3 recusado antes dela.
+- Nenhuma tabela, função ou permissão muda. As etapas da medição (etapas_quiz) não levam a versão da página: para separar a a da b, use a hora da publicação (log.md).
 
 **Versão 10 (05/12/2026, pedido 27: todos os leads na planilha do SDR, #134).** Um arquivo muda de nome e de versão e outro muda:
 - **migracoes/007-planilha-com-todos-os-leads.sql** (banco-migracao-007 v2; era 007-planilha-pelo-qualificado.sql, v1, que nunca rodou no banco): só troca a função **leads_para_planilha** (v6) e refaz as fechaduras dela, numa transação só; pode rodar de novo. **Desde 03/12/2026, 12h40 UTC** (09h40 em Brasília), entra na planilha o primeiro fim de quiz de cada pessoa, de qualquer faixa, qualificado ou não, com ou sem utm. **Antes desse corte, só as faixas a e b**, como até a v5: nenhum lead de antes do corte que ficou fora entra agora, mesmo com o cursor da planilha zerado (pedido 27, item 2). A faixa e o `qualificado` continuam nas colunas de sempre, para a planilha mostrar. As respostas a confirmar vêm nas faixas b, c e eliminatorio (lead-score v4, "Faixas"). Quem não aceitou o WhatsApp continua fora (21.4). Nenhuma tabela, coluna, linha nem permissão muda; a chave secreta continua a única que executa a função. Para no passo 0, sem mudar nada, se a função da 003 não estiver no banco.
@@ -84,7 +89,7 @@ O banco de dados dos leads do funil-01, escrito a partir de dados/planta/planta.
 | migracoes/003-origem-e-ids.sql | A origem completa e os ids do lead (v6 deste rascunho; #121) |
 | migracoes/004-utm-na-abertura-e-recusas.sql | As três utm de texto livre na abertura do quiz e a contagem das recusas do garçom (v7 deste rascunho; pedido 24). Ver "As recusas do garçom" |
 | conferir.sql | Uma consulta só de leitura que confere, linha por linha, se o banco ficou como devia depois das migrações: tabelas, RLS, quem pode o quê, funções, trava, índices, visões e o que as migrações puseram. Cada linha diz o esperado e dá ok verdadeiro ou falso (v5: 21 linhas, mais a 99) |
-| catalogo-prototipo.sql | As linhas do catálogo de entregas que o protótipo precisa para o banco aceitar os eventos das páginas (23.10; 32.4): quiz-01 versão 1 (a página v2, que já gravou dados de teste), quiz-01 versão 2 (a página v3) e landing-page-01 versão 1 (a visita, igual nas duas variantes; pergunta 34.4). v2: só acrescenta, com `on conflict do nothing`; não apaga nem muda linha. Rodado depois do conferir.sql (25.3) |
+| catalogo-prototipo.sql | As linhas do catálogo de entregas que o protótipo precisa para o banco aceitar os eventos das páginas (23.10; 32.4): quiz-01 versão 1 (a página v2, que já gravou dados de teste), quiz-01 versão 2 (a página v3) e landing-page-01 versão 1 (a visita, igual nas duas variantes; pergunta 34.4). v2: só acrescenta, com `on conflict do nothing`; não apaga nem muda linha. Rodado depois do conferir.sql (25.3). v3: landing-page-02 versão 1. v4 (06/12/2026, #135): quiz-01 versão 3, a versão b, rodada antes de publicar a b |
 | testar-migracao.mjs | O teste local das migrações 001 e 002 e da limpeza dos leads de teste, num Postgres dentro do Node (PGlite, o do ensaio), sem rede. Ver "Conferido nesta máquina" |
 
 ## O que muda na versão 3

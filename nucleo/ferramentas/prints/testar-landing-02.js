@@ -1,20 +1,30 @@
-// Teste da landing-page-02 v8 no site montado, sem rede de verdade (respostas do Otávio ao pedido 24, 25/11/2026; #126 a #131)
-// id: testar-landing-02 · versao 1 · rascunho · otavio: pendente
+// Teste da landing-page-02 v10 no site montado, sem rede de verdade (respostas do Otávio ao pedido 24, 25/11/2026; #126 a #131;
+// v2 deste teste: pedido 29, 06/12/2026, #135; v3: o nome novo da Análise, #137, 07/12/2026)
+// id: testar-landing-02 · versao 3 · rascunho · otavio: pendente
 // Uso, da raiz do repositório: node nucleo/ferramentas/prints/testar-landing-02.js
 // Monta o site (entregas/prototipo-funil-01/montar-site.mjs) e serve a pasta site/ num servidorzinho em 127.0.0.1, só durante o
-// teste. Todo pedido para fora de 127.0.0.1 é recusado e anotado. O aviso de cookies já vem recusado (nada do Google carrega).
+// teste. Todo pedido para fora de 127.0.0.1 é recusado e anotado. Nos itens 1 a 4, um "recusado" guardado antes (como no aviso de
+// antes da v9) e nenhum clique em chamada: nada do Google carrega.
 // Em 1440, 375 e 360 pixels:
 //   1. #129 · o logo do Safra não aparece: as cinco peças "Logo Safra" do programa (cabeçalho e rodapé, nas duas versões, e a
 //      janela da demonstração) escondidas, nenhuma imagem do logo à vista, o rodapé (que só tinha o logo) fora, e o "Fazer a
 //      Análise" do cabeçalho no mesmo lugar, à direita;
 //   2. #126 · o R$ 497 riscado de volta no cartão da oferta, ao lado de "Gratuita"; e os textos aprovados (#124), sem promoção,
 //      prazo, barra de escassez ou porcentagem de resgate à vista;
-//   3. #127 · o nome da Análise igual em tudo: as chamadas dizem "Faça uma Análise Estratégica do Sistema de Vendas", e nenhum
-//      texto à vista diz "Análise Estratégica do seu";
+//   3. #127 e #137 · o nome da Análise igual em tudo: as chamadas dizem "Faça uma Análise Estratégica do Funil" (v3 deste teste;
+//      até a v2, "do Sistema de Vendas"), o título pequeno do alto da seção da oferta (08) traz o nome
+//      "Análise Estratégica do Funil", e nenhum texto à vista diz
+//      "Análise Estratégica do seu" nem o nome de antes, "Análise Estratégica do Sistema de Vendas";
 //   4. #131 · a contagem do mês com os números de verdade: com a hora do navegador presa em datas escolhidas (e em três fusos), o
 //      texto é o da conta feita aqui, à parte, pela hora de Brasília; com o programa lento (3 segundos de espera), nenhum texto
 //      com os marcadores de antes aparece em momento nenhum; com o JavaScript desligado, a página não mostra os marcadores (nem
 //      nada: a landing é um programa React e, sem JavaScript, fica em branco, como sempre ficou).
+//   5. #135 (v2 deste teste, pedido 29) · o aceite no clique: sem aviso de cookies; embaixo de cada chamada à vista que leva ao quiz,
+//      a frase "Ao clicar, você aceita a nossa Política de Privacidade." (o texto do bloco consentimento do aviso-de-cookies v5, lido
+//      por medicao.mjs), com o link para /politica-de-privacidade/ numa aba nova, logo abaixo da chamada, na tela, em letra pequena,
+//      sem nada por cima e numa linha só, no máximo da largura da chamada; sem clique, nada guardado e nada para fora; o link da frase abre a política e não aceita nem leva ao quiz;
+//      o clique na chamada guarda "aceito", o primeiro pedido para fora é o gtm.js e a página vai ao quiz, que já abre com o
+//      Tag Manager; e a página da política, mesmo com "aceito" guardado, fica sem medição (sem o bloco e sem pedido para fora).
 // Prints (só em 375 e 1440, como os do pedido 20, com 2 pixels por ponto e a hora presa em 25/11/2026, 15h, de Brasília):
 // topo e oferta, em entregas/landings/landing-page-02/prints/. Nenhum dado de pessoa.
 const { chromium } = require('playwright-core');
@@ -22,6 +32,7 @@ const path = require('path');
 const fs = require('fs');
 const http = require('http');
 const { execFileSync } = require('child_process');
+const { pathToFileURL } = require('url');
 const { acharChromium } = require('./print.js');
 
 const RAIZ = path.resolve(__dirname, '../../..');
@@ -30,7 +41,7 @@ const PRINTS = path.join(RAIZ, 'entregas/landings/landing-page-02/prints');
 const CHAVE_ESCOLHA = JSON.parse(fs.readFileSync(path.join(RAIZ, 'entregas/prototipo-funil-01/medicao.json'), 'utf8')).chave_do_navegador;
 const ALTURA = { 1440: 900, 375: 812, 360: 640 };
 const PRINT_ALTURA = { topo: { 1440: 1100, 375: 1400 }, oferta: { 1440: 900, 375: 812 } };
-const NOME = 'Faça uma Análise Estratégica do Sistema de Vendas';
+const NOME = 'Faça uma Análise Estratégica do Funil';   // #137 (07/12/2026); até a v2 deste teste, "do Sistema de Vendas" (#127)
 const ESCASSEZ = /resgatadas|Restam|pouco tempo|promoção|por enquanto/;
 const HORA_DOS_PRINTS = '2026-11-25T15:00:00-03:00';
 
@@ -75,6 +86,8 @@ function servir() {
   const BASE = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch({ executablePath: acharChromium() });
   const fora = [];
+  // v2 (#135): a frase e o endereço do Tag Manager vêm do mesmo medicao.mjs da montagem
+  const medicao = await import(pathToFileURL(path.join(RAIZ, 'entregas/prototipo-funil-01/medicao.mjs')).href);
   async function contexto(largura, opcoes = {}) {
     const ctx = await browser.newContext(Object.assign({ viewport: { width: largura, height: ALTURA[largura] }, isMobile: largura < 900, hasTouch: largura < 900 }, opcoes));
     await ctx.addInitScript(([k]) => { try { localStorage.setItem(k, 'recusado'); } catch (e) {} }, [CHAVE_ESCOLHA]);
@@ -103,8 +116,10 @@ function servir() {
       riscado, mes: [...new Set(folhas.filter(t => /^O seu mês vira em/.test(t)).map(t => t.match(/O seu mês vira em [^.]*\./)[0]))],
       escassez: folhas.filter(t => /resgatadas|Restam|pouco tempo|promoção|por enquanto/.test(t)),
       textos: ['Sempre gratuita', 'Gratuita', 'agora e depois.', 'A Análise não tem custo, nem hoje nem depois.'].filter(x => folhas.includes(x)),
-      chamadas: folhas.filter(t => t === 'Faça uma Análise Estratégica do Sistema de Vendas').length,
+      chamadas: folhas.filter(t => t === 'Faça uma Análise Estratégica do Funil').length,
+      nomeNaOferta: folhas.filter(t => t === 'Análise Estratégica do Funil').length,
       doSeu: folhas.filter(t => /Análise Estratégica do seu/i.test(t)),
+      nomeAntes: folhas.filter(t => /Análise Estratégica do Sistema de Vendas/i.test(t)),
       marcadores: /\[X\]|\[Y\]|vira em \[/.test(document.body.innerText)
     };
   });
@@ -123,9 +138,94 @@ function servir() {
     conferir(v.botaoADireita, '#129 · sem o logo, o "Fazer a Análise" do cabeçalho fica à direita, onde estava');
     conferir(v.riscado.length === 1 && v.riscado[0] === true, '#126 · o R$ 497 riscado de volta no cartão da oferta (' + v.riscado.length + ' à vista, riscado: ' + v.riscado.join(', ') + ')');
     conferir(v.textos.length === 4 && v.escassez.length === 0, '#124 e #126 · os textos aprovados no cartão da oferta (' + v.textos.join(' | ') + '), sem promoção, prazo nem resgate à vista' + (v.escassez.length ? ' (sobrou: ' + v.escassez.join(' | ') + ')' : ''));
-    conferir(v.chamadas >= 1 && v.doSeu.length === 0, '#127 · as chamadas dizem "' + NOME + '" (' + v.chamadas + ' à vista) e nenhum texto diz "Análise Estratégica do seu"');
+    conferir(v.chamadas >= 1 && v.nomeNaOferta === 1 && v.doSeu.length === 0 && v.nomeAntes.length === 0, '#127 e #137 · as chamadas dizem "' + NOME + '" (' + v.chamadas + ' à vista), o título do alto da seção da oferta diz "Análise Estratégica do Funil" (' + v.nomeNaOferta + '), e nenhum texto diz "Análise Estratégica do seu" nem "Análise Estratégica do Sistema de Vendas"' + (v.nomeAntes.length ? ' (sobrou: ' + v.nomeAntes.length + ')' : ''));
     conferir(v.mes.length === 1 && v.mes[0] === DATAS[0][1] && v.mes[0] === contaAParte(DATAS[0][0]) && !v.marcadores, '#131 · com a hora em 25/11/2026, 15h, a contagem diz "' + v.mes[0] + '", a mesma da conta à parte, e nenhum marcador na página' + (v.mes.length !== 1 || v.marcadores ? ' (contagens à vista: ' + v.mes.length + '; marcador: ' + v.marcadores + ')' : ''));
     await ctx.close();
+
+    // 5. #135 (pedido 29): o aceite no clique. Contexto sem o "recusado" de antes; o pedido ao Google é recusado aqui e anotado à parte
+    {
+      const doGoogle = [];
+      const ctxA = await browser.newContext({ viewport: { width: largura, height: ALTURA[largura] }, isMobile: largura < 900, hasTouch: largura < 900 });
+      await ctxA.route('**/*', r => { const u = r.request().url(); if (u.startsWith(BASE) || u.startsWith('data:')) return r.continue(); doGoogle.push(u); return r.abort(); });
+      const pg = await ctxA.newPage();
+      await pg.clock.setFixedTime(new Date(DATAS[0][0]));
+      await pg.goto(BASE, { waitUntil: 'networkidle' });
+      await pg.evaluate(() => document.fonts.ready);
+      await pg.waitForTimeout(800);
+      await rolarTudo(pg);
+      await pg.evaluate(() => window.scrollTo(0, 0));
+      const estado = () => pg.evaluate(k => ({ escolha: localStorage.getItem(k), guardados: localStorage.length, cookies: document.cookie,
+        aviso: !!document.querySelector('#aviso-cookies, #aviso-cookies-reabrir') || [...document.querySelectorAll('button')].some(b => /^(Aceitar|Recusar|Cookies)$/.test(b.textContent.trim())),
+        carregou: (window.dataLayer || []).some(x => x && (x.event === 'gtm.js' || 'pagina_limpa' in x)) }), CHAVE_ESCOLHA);
+      let e = await estado();
+      conferir(!e.aviso && e.escolha === null && e.guardados === 0 && e.cookies === '' && !e.carregou && doGoogle.length === 0,
+        '#135 · sem clique: nenhum aviso de cookies, nada guardado, nada carregado e nada para fora');
+      // Cada chamada à vista (botão ou bloco "Botão/Primário" com o texto de uma das chamadas) e a frase logo abaixo dela
+      const chamadas = await pg.evaluate(async () => {
+        const CHAMADAS = /^(Fazer a Análise|Faça uma Análise)/;
+        const vis = e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && c.display !== 'none'; };
+        const quadro = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        const livre = el => { const r = el.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!x && el.contains(x); };
+        const todas = [...document.querySelectorAll('button, [data-name="Botão/Primário"]')].filter(b => vis(b) && CHAMADAS.test(b.textContent.replace(/\s+/g, ' ').trim()))
+          .filter(b => !(b.parentElement && b.parentElement.closest('button, [data-name="Botão/Primário"]') && CHAMADAS.test(b.parentElement.closest('button, [data-name="Botão/Primário"]').textContent.replace(/\s+/g, ' ').trim())));
+        const saida = [];
+        for (const b of todas) {
+          b.scrollIntoView({ block: 'center', behavior: 'instant' });
+          await quadro();
+          const p = b.nextElementSibling, a = p && p.querySelectorAll('a');
+          if (!p || !p.matches('p.safra-aceite')) { saida.push({ marca: b.hasAttribute('data-aceite'), semFrase: true, texto: b.textContent.trim().slice(0, 40) }); continue; }
+          const rb = b.getBoundingClientRect(), rp = p.getBoundingClientRect();
+          // O texto em si: numa linha só e dentro da largura da chamada (pedido 29)
+          const rg = document.createRange(); rg.selectNodeContents(p);
+          const rt = rg.getBoundingClientRect(), topos = [...rg.getClientRects()].filter(x => x.width > 0).map(x => x.top);
+          saida.push({ umaLinha: topos.length > 0 && Math.max(...topos) - Math.min(...topos) <= 2, dentro: rt.left >= rb.left - 1 && rt.right <= rb.right + 1,
+            larguras: Math.round(rt.width) + '/' + Math.round(rb.width), justa: !p.style.fontSize || rt.width >= rb.width * 0.9, marca: b.hasAttribute('data-aceite'), texto: p.textContent, links: a.length, linkTexto: a[0] && a[0].textContent, href: a[0] && a[0].getAttribute('href'),
+            alvo: a[0] && a[0].getAttribute('target'), rel: a[0] && a[0].getAttribute('rel'), letra: parseFloat(getComputedStyle(p).fontSize),
+            abaixo: rp.top >= rb.bottom - 1 && rp.top - rb.bottom <= 16, junto: rp.left < rb.right && rb.left < rp.right,
+            naTela: rp.top >= 0 && rp.bottom <= innerHeight && rp.left >= 0 && rp.right <= innerWidth, livre: livre(p) && livre(a[0]) });
+        }
+        window.scrollTo(0, 0);
+        return { saida, frasesAVista: [...document.querySelectorAll('p.safra-aceite')].filter(vis).length };
+      });
+      const F = medicao.FRASE_DO_ACEITE;
+      const certas = chamadas.saida.filter(c => c.marca && !c.semFrase && c.texto === medicao.TEXTO_DO_ACEITE && c.links === 1 && c.linkTexto === F.link.texto &&
+        c.href === F.link.endereco && c.alvo === '_blank' && /\bnoopener\b/.test(c.rel || ''));
+      conferir(chamadas.saida.length >= 3 && certas.length === chamadas.saida.length && chamadas.frasesAVista === chamadas.saida.length,
+        '#135 · cada uma das ' + chamadas.saida.length + ' chamadas à vista que levam ao quiz tem a marca do aceite e, embaixo, a frase "' + medicao.TEXTO_DO_ACEITE + '", com o link para ' + F.link.endereco + ' numa aba nova (' + certas.length + ' certas; ' + chamadas.frasesAVista + ' frases à vista)' +
+        (certas.length !== chamadas.saida.length ? ' (erradas: ' + JSON.stringify(chamadas.saida.filter(c => !certas.includes(c))) + ')' : ''));
+      const posicao = chamadas.saida.filter(c => !c.semFrase && c.abaixo && c.junto && c.naTela && c.livre && c.letra <= 12);
+      conferir(posicao.length === chamadas.saida.length,
+        '#135 · cada frase fica logo abaixo da chamada, na tela, em letra pequena (até 12 px) e sem nada por cima' + (posicao.length !== chamadas.saida.length ? ' (fora: ' + JSON.stringify(chamadas.saida.filter(c => !posicao.includes(c))) + ')' : ''));
+      const linha = chamadas.saida.filter(c => !c.semFrase && c.umaLinha && c.dentro && c.justa);
+      const letras = [...new Set(chamadas.saida.map(c => c.letra))].sort((x, y) => x - y);
+      conferir(linha.length === chamadas.saida.length,
+        '#135 · cada frase fica numa linha só, no máximo da largura da chamada, e a letra só diminui o que precisa (pedido 29; letras: ' + letras.join(', ') + ' px)' + (linha.length !== chamadas.saida.length ? ' (fora: ' + JSON.stringify(chamadas.saida.filter(c => !linha.includes(c))) + ')' : ''));
+      // O link da primeira frase (a do cabeçalho) abre a política numa aba nova e não aceita nem leva ao quiz
+      const antesDoLink = pg.url();
+      const [aba] = await Promise.all([ctxA.waitForEvent('page', { timeout: 10000 }).catch(() => null), pg.locator('p.safra-aceite a:visible').first().click()]);
+      let abriu = 'nenhuma';
+      if (aba) { await aba.waitForLoadState().catch(() => {}); abriu = new URL(aba.url()).pathname; await aba.close(); }
+      await pg.waitForTimeout(300);
+      e = await estado();
+      conferir(abriu === F.link.endereco && pg.url() === antesDoLink && e.escolha === null && !e.carregou && doGoogle.length === 0,
+        '#135 · o link da frase abre ' + abriu + ' numa aba nova; a landing fica onde estava, nada guardado, nada carregado, nada para fora');
+      // O clique na chamada do cabeçalho: guarda "aceito", pede o gtm.js e vai ao quiz, que abre já com o Tag Manager
+      const chamada = pg.locator('[data-aceite]:visible').first();
+      await Promise.all([pg.waitForURL(u => u.pathname === '/analise/', { timeout: 15000 }), chamada.click()]);
+      await pg.waitForTimeout(1200);
+      const noQuiz = await pg.evaluate(k => ({ escolha: localStorage.getItem(k), carregou: (window.dataLayer || []).some(x => x && x.event === 'gtm.js') }), CHAVE_ESCOLHA);
+      conferir(noQuiz.escolha === medicao.ESCOLHAS.aceitar && doGoogle[0] === medicao.ENDERECO_GTM && doGoogle.every(u => u === medicao.ENDERECO_GTM) && noQuiz.carregou,
+        '#135 · o clique na chamada guarda "aceito", o primeiro pedido para fora é o gtm.js (e só ele: ' + doGoogle.length + '), e o quiz abre já com o Tag Manager');
+      // A página da política, com "aceito" guardado: sem o bloco da medição e sem pedido para fora
+      const antesDaPolitica = doGoogle.length;
+      await pg.goto(BASE + 'politica-de-privacidade/', { waitUntil: 'networkidle' });
+      await pg.waitForTimeout(500);
+      const pol = await pg.evaluate(() => ({ html: document.documentElement.outerHTML, camada: typeof window.dataLayer }));
+      conferir(!/googletagmanager|medicao: inicio|gtag\(/.test(pol.html) && pol.camada === 'undefined' && doGoogle.length === antesDaPolitica,
+        '#135 · a página da política, mesmo com "aceito" guardado, fica sem medição: sem o bloco, sem camada de dados e sem pedido para fora');
+      await ctxA.close();
+    }
+
 
     // A contagem nas outras datas e em três fusos do navegador (a conta é pela hora de Brasília, não pelo fuso de quem abre)
     const erradas = [];

@@ -1,6 +1,6 @@
 ---
 id: prototipo-funil-01
-versao: 26
+versao: 27
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -8,25 +8,27 @@ depende_de:
   - id: garcom
     versao: 8
   - id: quiz-01-pagina
-    versao: 19
+    versao: 20
   - id: landing-page-02
-    versao: 8
+    versao: 10
   - id: banco-rascunho
     versao: 7
   - id: decisoes
-    versao: 16
+    versao: 24
   - id: regra-seguranca
     versao: 3
   - id: lacunas
     versao: 7
   - id: aviso-de-cookies
-    versao: 4
+    versao: 5
   - id: politica-de-privacidade
     versao: 7
 desatualizado: true
 ---
 
 # Protótipo do funil-01 · site de teste
+
+**Versão 27 (06/12/2026, pedido 29, #135; nada publicado).** O aviso de cookies sai das três páginas. medicao.mjs v27: o bloco da medição fica só com o padrão de consentimento e o programa do aceite, que pega o clique em qualquer elemento marcado com `data-aceite` (os botões que levam ao quiz, que a própria página marca e sob os quais desenha a frase do aceite); sem aviso, sem link "Cookies" e sem recusa (seção "Medição"). montar-site.mjs v27: o bloco vai só em / e em /analise/; a página da política fica sem medição nenhuma (sem o bloco e sem nada do Google); a montagem confere que / e /analise/ têm a frase do bloco consentimento de entregas/documentos/aviso-de-cookies.md (v5), com o link para a política, e algum botão com `data-aceite`. O site leva o quiz v20 (a versão b, `versao_entrega` 3) e a landing-page-02 v9 (v10 desde 07/12/2026, com o nome novo da Análise, #137) e a política v12 (#139), sem mudança na montagem. Roteiro: APLICAR-29.md, com a linha (quiz-01, 3) no catálogo do banco antes da publicação. Ensaio v21: ver nucleo/ferramentas/ensaio/README.md. O wrangler.toml não muda.
 
 **Versão 26 (05/12/2026).** Só registra a publicação de 05/12/2026, 19h56 (f3410d86), pelo APLICAR-27, na tabela "Publicações". A versão de volta é a d7e6f3af.
 
@@ -166,7 +168,7 @@ O site de teste do funil-01 num Worker só da Cloudflare, o safra-prototipo-funi
 
 As rotas /api/ são atendidas pelo garçom antes dos arquivos. Todo pedido passa pelo Worker (run_worker_first = true), e o garçom põe o cabeçalho X-Robots-Tag: noindex em toda resposta, inclusive nos arquivos, e o charset utf-8 em todo HTML, CSS e JavaScript que a Cloudflare entrega sem charset (garçom v3). Além do cabeçalho, todo HTML do site tem a meta robots noindex, nofollow e a meta charset utf-8 no começo e, desde a v9, o bloco da medição logo depois dela.
 
-Os botões "Fazer a Análise" e "Faça uma Análise Estratégica do seu Sistema de Vendas" da landing-page-02 levam a /analise/ (v14; até a v13, a /quiz/) com as utm do endereço da landing (as que existirem: utm_source, utm_medium, utm_campaign, utm_content, utm_term) e o código de sessão da visita, no parâmetro id_sessao, no formato do banco (10.5). Exemplo para testar: /?utm_source=bio&utm_campaign=funil-01. O quiz só lê utm_source e utm_campaign, da lista do funil-01 (pergunta 23.5).
+Os botões "Fazer a Análise" e "Faça uma Análise Estratégica do Funil" (até a landing v7, "do seu Sistema de Vendas"; da v8 à v9, "do Sistema de Vendas") da landing-page-02 levam a /analise/ (v14; até a v13, a /quiz/) com as utm do endereço da landing (as que existirem: utm_source, utm_medium, utm_campaign, utm_content, utm_term) e o código de sessão da visita, no parâmetro id_sessao, no formato do banco (10.5). Exemplo para testar: /?utm_source=bio&utm_campaign=funil-01. O quiz só lê utm_source e utm_campaign, da lista do funil-01 (pergunta 23.5).
 
 ## O endereço novo (v14)
 
@@ -214,6 +216,8 @@ Outros pontos da documentação que pesam no roteiro da 21.3:
 No navegador sem tela (30 de 30): / abre; a chamada da landing leva a /analise/ com as utm e o id_sessao, sem passar por /quiz; /analise/ abre o quiz com as fontes de /analise/fontes/ e a imagem; /analise sem a barra e /quiz/?a=1&b=2 chegam a /analise/ com a consulta; a página da política abre, e também pelos links do aviso de cookies (em / e em /analise/) e da abertura do quiz; com o nome do endereço antigo, a página é levada ao novo; noindex nas 919 respostas vistas, 8 delas redirecionamentos; nada para fora de 127.0.0.1, salvo o gtm.js depois do "Aceitar", respondido 404 pelo próprio teste. Como simular o endereço antigo no wrangler dev local, e por que a cópia da configuração vai sem o bloco `[[routes]]`: entregas/garcom/README.md, "Como testar o endereço antigo no wrangler dev local". Uma diferença do servidor local: nele, um POST à porta pública feito pelo nome do endereço novo chega com a origem em `http://`, e a `ORIGEM_PERMITIDA` de verdade, em `https://`, o recusa; por isso a linha "origem nova aceita" da tabela foi medida pelo nome antigo e, no navegador, com a origem local. Na Cloudflare, o endereço e a origem chegam em `https://`.
 
 ## Medição (v9)
+
+**Desde a v27 (06/12/2026, #135; prompts/29-quiz-versao-b.md): o aceite no clique.** O bloco que a montagem põe em / e em /analise/ (medicao.mjs v27), logo depois da `<meta charset="utf-8">`, entre `<!-- medicao: inicio -->` e `<!-- medicao: fim -->`, tem só duas partes: (1) o padrão de consentimento do Google com a análise e os três de anúncio negados, antes de tudo; (2) o programa do aceite: com `aceito` guardado em `safra_cookies_v1`, carrega o Tag Manager quando a página fica montada; sem isso, nada. No clique em qualquer elemento com `data-aceite`, pego na fase de captura (antes do programa da página, que leva ao quiz ou à primeira pergunta logo em seguida), guarda `aceito`, muda só a análise para concedida, tira o id_sessao do endereço da barra, põe `pagina_limpa` e `origem_limpa` na camada de dados e só então carrega o gtm.js, uma vez, como o "Aceitar" fazia (itens 5 e o parágrafo do endereço novo, abaixo). Não há aviso, link "Cookies" nem recusa: uma escolha `recusado` guardada antes da v27 só não carrega nada até o próximo clique, que a troca por `aceito`. Quem marca os botões e desenha a frase "Ao clicar, você aceita a nossa Política de Privacidade." embaixo deles é a própria página (quiz-01 v20: os três "Fazer a Análise" da capa; landing-page-02 v9: as chamadas que levam ao quiz); a frase vem do bloco consentimento de entregas/documentos/aviso-de-cookies.md (v5), e a montagem e os testes conferem que cada página tem a mesma. A página da política fica sem medição nenhuma. **O que vem abaixo, do item 2 ao 6 e o foco depois da escolha, descreve o aviso como era da v9 à v26**; os itens 1 e 5, o endereço sem o id_sessao e o que o navegador guarda continuam valendo.
 
 Decisão #116 (Otávio, 12/11/2026; prompts/17-medicao-google.md, parte 17.2), como a política de privacidade v3 (item 7) descreve. Entra só pela montagem, nos HTML do site (/, /analise/, que até a v13 era /quiz/, e, desde a v11, a página da política); as entregas não mudam. O bloco fica logo depois da `<meta charset="utf-8">`, entre `<!-- medicao: inicio -->` e `<!-- medicao: fim -->`, e vem de medicao.mjs:
 
