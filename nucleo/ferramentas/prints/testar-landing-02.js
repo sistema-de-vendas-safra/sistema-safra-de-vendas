@@ -12,7 +12,8 @@
 //   2. #126 · o R$ 497 riscado de volta no cartão da oferta, ao lado de "Gratuita"; e os textos aprovados (#124), sem promoção,
 //      prazo, barra de escassez ou porcentagem de resgate à vista;
 //   3. #127 e #137 · o nome da Análise igual em tudo: as chamadas dizem "Faça uma Análise Estratégica do Funil" (v3 deste teste;
-//      até a v2, "do Sistema de Vendas"), o cartão da oferta traz o nome "Análise Estratégica do Funil", e nenhum texto à vista diz
+//      até a v2, "do Sistema de Vendas"), o título pequeno do alto da seção da oferta (08) traz o nome
+//      "Análise Estratégica do Funil", e nenhum texto à vista diz
 //      "Análise Estratégica do seu" nem o nome de antes, "Análise Estratégica do Sistema de Vendas";
 //   4. #131 · a contagem do mês com os números de verdade: com a hora do navegador presa em datas escolhidas (e em três fusos), o
 //      texto é o da conta feita aqui, à parte, pela hora de Brasília; com o programa lento (3 segundos de espera), nenhum texto
@@ -116,7 +117,7 @@ function servir() {
       escassez: folhas.filter(t => /resgatadas|Restam|pouco tempo|promoção|por enquanto/.test(t)),
       textos: ['Sempre gratuita', 'Gratuita', 'agora e depois.', 'A Análise não tem custo, nem hoje nem depois.'].filter(x => folhas.includes(x)),
       chamadas: folhas.filter(t => t === 'Faça uma Análise Estratégica do Funil').length,
-      nomeNoCartao: folhas.filter(t => t === 'Análise Estratégica do Funil').length,
+      nomeNaOferta: folhas.filter(t => t === 'Análise Estratégica do Funil').length,
       doSeu: folhas.filter(t => /Análise Estratégica do seu/i.test(t)),
       nomeAntes: folhas.filter(t => /Análise Estratégica do Sistema de Vendas/i.test(t)),
       marcadores: /\[X\]|\[Y\]|vira em \[/.test(document.body.innerText)
@@ -137,7 +138,7 @@ function servir() {
     conferir(v.botaoADireita, '#129 · sem o logo, o "Fazer a Análise" do cabeçalho fica à direita, onde estava');
     conferir(v.riscado.length === 1 && v.riscado[0] === true, '#126 · o R$ 497 riscado de volta no cartão da oferta (' + v.riscado.length + ' à vista, riscado: ' + v.riscado.join(', ') + ')');
     conferir(v.textos.length === 4 && v.escassez.length === 0, '#124 e #126 · os textos aprovados no cartão da oferta (' + v.textos.join(' | ') + '), sem promoção, prazo nem resgate à vista' + (v.escassez.length ? ' (sobrou: ' + v.escassez.join(' | ') + ')' : ''));
-    conferir(v.chamadas >= 1 && v.nomeNoCartao === 1 && v.doSeu.length === 0 && v.nomeAntes.length === 0, '#127 e #137 · as chamadas dizem "' + NOME + '" (' + v.chamadas + ' à vista), o cartão da oferta diz "Análise Estratégica do Funil" (' + v.nomeNoCartao + '), e nenhum texto diz "Análise Estratégica do seu" nem "Análise Estratégica do Sistema de Vendas"' + (v.nomeAntes.length ? ' (sobrou: ' + v.nomeAntes.length + ')' : ''));
+    conferir(v.chamadas >= 1 && v.nomeNaOferta === 1 && v.doSeu.length === 0 && v.nomeAntes.length === 0, '#127 e #137 · as chamadas dizem "' + NOME + '" (' + v.chamadas + ' à vista), o título do alto da seção da oferta diz "Análise Estratégica do Funil" (' + v.nomeNaOferta + '), e nenhum texto diz "Análise Estratégica do seu" nem "Análise Estratégica do Sistema de Vendas"' + (v.nomeAntes.length ? ' (sobrou: ' + v.nomeAntes.length + ')' : ''));
     conferir(v.mes.length === 1 && v.mes[0] === DATAS[0][1] && v.mes[0] === contaAParte(DATAS[0][0]) && !v.marcadores, '#131 · com a hora em 25/11/2026, 15h, a contagem diz "' + v.mes[0] + '", a mesma da conta à parte, e nenhum marcador na página' + (v.mes.length !== 1 || v.marcadores ? ' (contagens à vista: ' + v.mes.length + '; marcador: ' + v.marcadores + ')' : ''));
     await ctx.close();
 

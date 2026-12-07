@@ -50,7 +50,7 @@ O que vai ao ar:
 |---|---|
 | O banco (Supabase) | **Sim, antes de tudo:** uma linha nova no catálogo, (quiz-01, 3) (A1). Nenhuma tabela, função, permissão nem linha antiga muda. |
 | A página do quiz (/analise/) | **Sim:** v20, a versão b. Sem aviso; a frase embaixo dos três "Fazer a Análise", numa linha, no máximo da largura do botão; sem a nota da capa; o selo, a headline, a sub-headline e o bônus novos (#136); o nome novo da Análise no título da aba e nos relatórios (#137); a conversa de quem não se qualificou igual à do qualificado (#138); o clique é o aceite; `versao_entrega` 3. Perguntas, pontuação, conta dos relatórios, caixa de aceite do contato e critério de qualificado iguais. |
-| A landing (/) | **Sim:** v10 (a v9 e o nome novo nas chamadas e no cartão da oferta, #137). Sem aviso; a frase embaixo das chamadas que levam ao quiz, numa linha, no máximo da largura da chamada; o clique é o aceite. No banco, continua a versão 1. |
+| A landing (/) | **Sim:** v10 (a v9 e o nome novo nas chamadas e no título do alto da seção da oferta, #137). Sem aviso; a frase embaixo das chamadas que levam ao quiz, numa linha, no máximo da largura da chamada; o clique é o aceite. No banco, continua a versão 1. |
 | A política (/politica-de-privacidade/) | **Sim:** sem aviso e sem medição; o texto novo dos trechos aprovados (política v12, A2 feita em 07/12/2026). |
 | O garçom (/api/) | Não (v8). Ele já aceita a versão 3; quem barra versão sem linha no catálogo é o banco. |
 | O Google Tag Manager, o Google Analytics e o Pixel | Não. Carregam do mesmo jeito, só que depois do clique, e não do "Aceitar". |
