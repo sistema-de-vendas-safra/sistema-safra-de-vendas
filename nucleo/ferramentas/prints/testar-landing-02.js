@@ -1,6 +1,7 @@
-// Teste da landing-page-02 v10 no site montado, sem rede de verdade (respostas do Otávio ao pedido 24, 25/11/2026; #126 a #131;
-// v2 deste teste: pedido 29, 06/12/2026, #135; v3: o nome novo da Análise, #137, 07/12/2026)
-// id: testar-landing-02 · versao 3 · rascunho · otavio: pendente
+// Teste da landing-page-02 v11 no site montado, sem rede de verdade (respostas do Otávio ao pedido 24, 25/11/2026; #126 a #131;
+// v2 deste teste: pedido 29, 06/12/2026, #135; v3: o nome novo da Análise, #137, 07/12/2026; v4: a visita com a origem completa
+// e o fbclid, pedido 30, #140, 07/12/2026)
+// id: testar-landing-02 · versao 4 · rascunho · otavio: pendente
 // Uso, da raiz do repositório: node nucleo/ferramentas/prints/testar-landing-02.js
 // Monta o site (entregas/prototipo-funil-01/montar-site.mjs) e serve a pasta site/ num servidorzinho em 127.0.0.1, só durante o
 // teste. Todo pedido para fora de 127.0.0.1 é recusado e anotado. Nos itens 1 a 4, um "recusado" guardado antes (como no aviso de
@@ -25,6 +26,9 @@
 //      sem nada por cima e numa linha só, no máximo da largura da chamada; sem clique, nada guardado e nada para fora; o link da frase abre a política e não aceita nem leva ao quiz;
 //      o clique na chamada guarda "aceito", o primeiro pedido para fora é o gtm.js e a página vai ao quiz, que já abre com o
 //      Tag Manager; e a página da política, mesmo com "aceito" guardado, fica sem medição (sem o bloco e sem pedido para fora).
+//   6. #140 (v4 deste teste, pedido 30, só em 375) · a visita (POST /api/evento, pego aqui, sem ir a lugar nenhum): uma por
+//      abertura, com as cinco utm (as três de texto livre saneadas como no quiz) e o fbclid do endereço, como veio, nas
+//      conferências do garçom v9; o fbclid fora do formato, ou sem ele, não vai.
 // Prints (só em 375 e 1440, como os do pedido 20, com 2 pixels por ponto e a hora presa em 25/11/2026, 15h, de Brasília):
 // topo e oferta, em entregas/landings/landing-page-02/prints/. Nenhum dado de pessoa.
 const { chromium } = require('playwright-core');
@@ -301,6 +305,50 @@ function servir() {
       }
     }
   }
+  // 6. (v4 deste teste; pedido 30, #140) A visita com a origem completa e o fbclid, em 375
+  {
+    console.log('\n· a visita (v11; #140), em 375 pixels');
+    const garcom = await import(pathToFileURL(path.join(RAIZ, 'entregas/garcom/garcom.mjs')).href);
+    const visitaDe = async busca => {
+      const ctx = await contexto(375);
+      const page = await ctx.newPage();
+      const visitas = [];
+      await page.route('**/api/evento', async r => {
+        let pacote = null;
+        try { pacote = JSON.parse(r.request().postData()); } catch (e) {}
+        visitas.push({ metodo: r.request().method(), tipo: r.request().headers()['content-type'], pacote });
+        await r.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true}' });
+      });
+      await page.goto(BASE + busca, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(600);
+      await ctx.close();
+      return { visitas };
+    };
+    const CODIGO = 'IwAR0abc_DEF-123';
+    let v = await visitaDe('?utm_source=meta-ads&utm_campaign=funil-01&utm_medium=Paid_Social&utm_content=video-01&utm_term=' + encodeURIComponent('<b>x</b>') + '&fbclid=' + CODIGO);
+    let e = v.visitas[0] && v.visitas[0].pacote && v.visitas[0].pacote.evento;
+    conferir(v.visitas.length === 1 && v.visitas[0].metodo === 'POST' && /application\/json/.test(v.visitas[0].tipo) && Object.keys(v.visitas[0].pacote).join() === 'evento',
+      'visita (v11): uma só por abertura, por POST, application/json, só com o evento (' + v.visitas.length + ')');
+    conferir(!!e && e.tipo === 'visita' && e.entrega === 'landing-page-02' && e.versao_entrega === 1 && e.utm_source === 'meta-ads' && e.utm_campaign === 'funil-01'
+      && e.utm_medium === 'paid_social' && e.utm_content === 'video-01' && e.utm_term === '' && e.fbclid === CODIGO,
+      'visita (v11): a origem completa (utm_medium em minúsculas, utm_term fora do formato vazia) e o fbclid como veio (' + (e ? [e.utm_source, e.utm_campaign, e.utm_medium, e.utm_content, e.utm_term, e.fbclid].join(' | ') : 'sem visita') + ')');
+    conferir(!!e && garcom.conferirEvento(v.visitas[0].pacote) === null, 'visita (v11): passa nas conferências do garçom v9 (' + (e && garcom.conferirEvento(v.visitas[0].pacote)) + ')');
+    if (e) {
+      const marcado = structuredClone(v.visitas[0].pacote);
+      await garcom.sanearEvento(marcado, { CHAVE_MARCA_DO_CLIQUE: 'chave-de-mentira-so-para-o-teste-da-landing-0123456789' });
+      conferir(/^[0-9a-f]{32}$/.test(marcado.evento.fbclid) && !JSON.stringify(marcado).includes(CODIGO), 'visita (v11): pelo garçom v9, com uma chave de mentira, o código vira a marca de 32 caracteres');
+    }
+    for (const [nome, busca] of [['com espaço', 'IwAR0%20abc'], ['com ponto', 'IwAR0.abc'], ['de 501 caracteres', 'a'.repeat(501)], ['vazio', '']]) {
+      v = await visitaDe('?utm_source=meta-ads&utm_campaign=funil-01&fbclid=' + busca);
+      e = v.visitas[0] && v.visitas[0].pacote.evento;
+      conferir(v.visitas.length === 1 && !!e && !('fbclid' in e) && garcom.conferirEvento(v.visitas[0].pacote) === null, 'visita (v11): fbclid ' + nome + ' não vai, e a visita vai assim mesmo');
+    }
+    v = await visitaDe('');
+    e = v.visitas[0] && v.visitas[0].pacote.evento;
+    conferir(v.visitas.length === 1 && !!e && !('fbclid' in e) && ['utm_source', 'utm_campaign', 'utm_medium', 'utm_content', 'utm_term'].every(k => e[k] === ''),
+      'visita (v11): sem nada no endereço, as cinco utm vão vazias (10.8) e o fbclid não vai');
+  }
+
   conferir(fora.length === 0, 'nenhum pedido para fora de 127.0.0.1' + (fora.length ? ' (' + [...new Set(fora)].join(', ') + ')' : ''));
   await browser.close();
   srv.close();

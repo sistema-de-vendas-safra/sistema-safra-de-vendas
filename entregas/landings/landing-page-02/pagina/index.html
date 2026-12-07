@@ -14,6 +14,8 @@ Os caminhos começam na raiz (/assets/, /a/, /fontes/): a página só funciona s
 Na versão 9 (pedido 29; #135), o programa do fim põe, logo abaixo de cada botão que leva ao quiz, a frase do aceite no clique
 ("Ao clicar, você aceita a nossa Política de Privacidade.", do bloco consentimento de entregas/documentos/aviso-de-cookies.md v5),
 e marca o botão com data-aceite; a regra de estilo da frase está abaixo. O aviso de cookies, que a montagem punha no topo, saiu.
+Na versão 11 (pedido 30; #140), a visita leva a origem completa (as cinco utm, as três de texto livre saneadas como no quiz) e
+o fbclid do endereço; o garçom v9 grava no lugar do fbclid uma marca feita com uma chave secreta. Nada muda na tela.
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
@@ -61,6 +63,11 @@ e marca o botão com data-aceite; a regra de estilo da frase está abaixo. O avi
    só na memória da aba: nada é guardado no navegador, e recarregar cria outro.
    Manda a visita ao garçom (POST /api/evento, mesma origem) sem esperar a resposta: se falhar, a visita se perde,
    sem aviso e sem nova tentativa. As utm vão como vieram no endereço, ou vazias (10.8). Aberta do arquivo, não manda nada.
+   Versão 11 (pedido 30; #140): a visita leva a origem completa, como o quiz: utm_source e utm_campaign como antes, e
+   utm_medium, utm_content e utm_term saneadas como no quiz (minúsculas; letras, números, hífen e sublinhado, até 100; fora
+   disso, vazias). E leva o fbclid do endereço, o código do clique da Meta, como veio, se estiver no formato (letras, números,
+   hífen e sublinhado, até 500); fora dele, ou sem ele, a visita vai sem o campo. O garçom v9 troca o código por uma marca feita
+   com uma chave secreta antes de gravar: no banco, a visita guarda só a marca. O repasse ao quiz não muda.
    Etiquetas: entrega landing-page-02, versão 1, que precisa da linha no catálogo (dados/banco/catalogo-prototipo.sql v3).
    Os botões que começam por "Fazer a Análise" ou "Faça uma Análise" levam a /analise/ com as utm presentes, o fbclid
    (versão 6; #121) e o mesmo código, no parâmetro id_sessao (10.5). O clique é pego antes do programa da página, que antes só rolava a tela.
@@ -93,16 +100,25 @@ e marca o botão com data-aceite; a regra de estilo da frase está abaixo. O avi
   var params = new URLSearchParams(window.location.search);
   var sessao = novaSessao();
   var utm = function (k) { return (params.get(k) || '').trim(); };
+  // v11 (#140): as três utm de texto livre, saneadas como no quiz, e o fbclid, como veio, se estiver no formato
+  var UTM_LIVRE = /^[a-z0-9_-]{1,100}$/, FBCLID = /^[A-Za-z0-9_-]{1,500}$/;
+  var livre = function (k) { var v = utm(k).toLowerCase(); return UTM_LIVRE.test(v) ? v : ''; };
+  var fbclid = utm('fbclid');
   if (window.location.protocol !== 'file:' && window.fetch) {
     try {
       fetch(ROTA_EVENTO, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ evento: {
-          tipo: 'visita', funil: ETIQUETAS.funil, entrega: ETIQUETAS.entrega, versao_entrega: ETIQUETAS.versao_entrega,
-          utm_source: utm('utm_source'), utm_campaign: utm('utm_campaign'),
-          id_sessao: sessao, ocorrido_em: new Date().toISOString()
-        } }),
+        body: JSON.stringify({ evento: (function () {
+          var e = {
+            tipo: 'visita', funil: ETIQUETAS.funil, entrega: ETIQUETAS.entrega, versao_entrega: ETIQUETAS.versao_entrega,
+            utm_source: utm('utm_source'), utm_campaign: utm('utm_campaign'),
+            id_sessao: sessao, ocorrido_em: new Date().toISOString(),
+            utm_medium: livre('utm_medium'), utm_content: livre('utm_content'), utm_term: livre('utm_term')
+          };
+          if (FBCLID.test(fbclid)) e.fbclid = fbclid;
+          return e;
+        })() }),
         credentials: 'same-origin', cache: 'no-store', keepalive: true
       }).catch(function () {});
     } catch (e) {}

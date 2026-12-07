@@ -1,6 +1,6 @@
 ---
 id: politica-de-privacidade
-versao: 12
+versao: 13
 status: pendente-aprovacao
 aprovado_por:
   otavio: 2026-12-07
@@ -12,11 +12,13 @@ depende_de:
   - id: quiz-01-copy
     versao: 3
   - id: quiz-01-pagina
-    versao: 20
+    versao: 21
   - id: banco-migracao-006
     versao: 1
+  - id: banco-migracao-008
+    versao: 1
   - id: landing-page-02
-    versao: 10
+    versao: 11
   - id: landing-page-01-copy
     versao: 4
   - id: funil-01
@@ -34,7 +36,7 @@ depende_de:
   - id: ficha-de-fatos
     versao: 9
   - id: decisoes
-    versao: 24
+    versao: 26
 desatualizado: true
 ---
 
@@ -42,7 +44,7 @@ desatualizado: true
 
 ## Para a equipe (sai antes de publicar)
 
-**Status.** Pendente de aprovação do Júnior e do Euclides. O Otávio tirou a política do rascunho e aprovou a versão 4 em 13/11/2026 (#117), a versão 5 e o prazo da versão 6 em 18/11/2026 (ver "Versão 6") e o pacote v7 no mesmo dia, junto com o jurídico (ver "Versão 7"); a versão 8 só completa uma frase da v7, no mesmo sentido (ver "Versão 8"); aprovou os trechos da versão 12 em 07/12/2026 (#139; ver "Versão 12"). Ela serve ao funil-01, pendente do Júnior e do Euclides (#90), e ao quiz-01, que é do Júnior: por isso os dois continuam em aprovado_por.
+**Status.** Pendente de aprovação do Júnior e do Euclides. O Otávio tirou a política do rascunho e aprovou a versão 4 em 13/11/2026 (#117), a versão 5 e o prazo da versão 6 em 18/11/2026 (ver "Versão 6") e o pacote v7 no mesmo dia, junto com o jurídico (ver "Versão 7"); a versão 8 só completa uma frase da v7, no mesmo sentido (ver "Versão 8"); aprovou os trechos da versão 12 em 07/12/2026 (#139; ver "Versão 12") e os da versão 13 no mesmo dia, com o ok do jurídico ao P3 (#141; ver "Versão 13"). Ela serve ao funil-01, pendente do Júnior e do Euclides (#90), e ao quiz-01, que é do Júnior: por isso os dois continuam em aprovado_por.
 
 Revisão jurídica fica com a empresa que assina a política, fora do sistema (decisão do Otávio, 09/11/2026, 16.4; base/decisoes.md, #103). Os pontos levantados na 16.4 (o aceite e a ordem da fila, a nutrição, a revisão da nota, a transferência para fora do Brasil e o aviso de incidente) continuam no texto como estavam.
 
@@ -61,6 +63,8 @@ Revisão jurídica fica com a empresa que assina a política, fora do sistema (d
 **Versão 8 (18/11/2026, #122).** Pedido do Otávio, antes do merge: no item 7, "O que fica guardado no seu navegador", a frase "para a página saber se pode carregar a medição do Google" passa a "para a página saber se pode carregar a medição do Google e a da Meta". É o mesmo sentido aprovado na #122 (um "Aceitar" só cobre as duas medições), sem nova rodada no jurídico, nas palavras do Otávio; o status e as datas em aprovado_por continuam os da v7. Nas "Fontes", as páginas da Meta passam a constar como conferidas pelo Claude do projeto de estratégia em 18/11/2026. Sobe de 7 para 8 pela regra de versionamento (toda alteração de conteúdo sobe a versão); o resto do texto é o da v7.
 
 **Versão 9 (25/11/2026, #128).** Só esta seção, "Para a equipe": entra a frase pronta sobre o limite de envios por endereço IP (garçom v7, pedido 24), que o Otávio decidiu incluir "na mesma versão em que entrarem os dados da empresa. Deixe a frase pronta." O texto para o lead não mudou, a página publicada não muda e a aprovação do Otávio da versão 8 continua valendo para ele.
+
+**Versão 13 (07/12/2026, #140 e #141; pedido 30, a marca do clique na visita).** A visita passa a gravar, na landing e no diagnóstico, uma marca do código do clique da Meta, feita pelo garçom com uma chave secreta (#140); e a landing passa a gravar na visita a origem completa. Os trechos do texto para o lead mudam pelos textos P1 a P3 de prompts/30-marca-do-clique-na-visita-resposta.md, aprovados pelo Otávio ("P1, P2 e P3 aprovados como estão. Aplique na política v13."; prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md): no item 2, "Na página de apresentação" (P1: as etiquetas do link, com os outros detalhes do anúncio que a página já lia, e a marca do clique) e o começo do parágrafo das telas do diagnóstico (P2: a visita do diagnóstico); no item 7, "A medição que é nossa" (P3: a marca, a chave, o que ela não é e onde fica o código inteiro). **O jurídico aprovou o P3** ("O jurídico já aprovou o P3. Registre isso nas decisões."; #141). Ficam como estavam: a base legal das duas medições pela página, que continua a definir (#139); o item 8, sem prazo próprio para os registros de visita ("A frase do prazo de guarda não entra."; #141); e o resto do texto. A resposta do Otávio vale como aprovação dele: otavio continua com a data; junior e euclides continuam pendentes. Em depende_de, decisoes vai a 26, quiz-01-pagina a 21 e landing-page-02 a 11, as páginas que o texto descreve, e entra banco-migracao-008 v1; o documento continua marcado. Vai ao ar com o garçom v9, o quiz v21 e a landing v11 (entregas/prototipo-funil-01/APLICAR-30.md).
 
 **Versão 12 (07/12/2026, #135 e #139; pedido 29, a versão b do quiz).** O aviso de cookies saiu das páginas (#135), e o consentimento passou a ser o clique num botão que leva ao diagnóstico, como "Fazer a Análise", com a frase "Ao clicar, você aceita a nossa Política de Privacidade." embaixo. Os trechos do texto para o lead que falavam do aviso ou do aceite da medição mudam pelos textos T1 a T14 de prompts/29-quiz-versao-b-resposta.md, aprovados pelo Otávio ("Os trechos da política T1 a T14: aprovados. Entram na v12, junto com a b."; prompts/29-quiz-versao-b-respostas-do-otavio.md): no item 2, a última frase de "Na página de apresentação" (T1) e a frase das telas do diagnóstico (T2); no item 3, as finalidades 5 e 6 (T3 e T4); no item 6, as linhas do Google e da Meta na tabela (T5 e T6); no item 7, "Antes de você escolher", que vira "Como você aceita" (T7), a última frase de "A medição que é nossa" (T8), dois pedaços de "As etapas do diagnóstico" (T9), "O que fica guardado no seu navegador" (T10), o título "Se você aceitar", que vira "Depois do seu aceite" (T11), a última frase do envio pelo nosso sistema (T12), "Se você recusar", que vira "Se você não aceitar" (T13), e "Como mudar a sua escolha", que vira "Como retirar o seu aceite" (T14). Ficam como estavam: a frase da base legal das duas medições pela página, que continua a definir ("o ok do jurídico foi à forma do consentimento; a base legal continua 'a definir'", #139); o item 8; e o aceite da caixa do contato (itens 4, 6, 9 e 10). Sem link "Retirar o aceite" nas páginas: vale o texto do T14 (#139). A resposta do Otávio vale como aprovação dele: otavio volta a ter data; junior e euclides continuam pendentes. Em depende_de, decisoes vai a 24, quiz-01-pagina a 20 e landing-page-02 a 10, as páginas que o texto descreve; o documento continua marcado. O aviso-de-cookies v5, onde mora a frase do aceite, fica nas Fontes e não em depende_de, porque ele já depende desta política (a dependência dos dois lados faria um ciclo). Vai ao ar com a versão b do quiz (entregas/prototipo-funil-01/APLICAR-29.md).
 
@@ -97,7 +101,7 @@ Esta política explica, em palavras simples, quais dados a gente pede quando voc
 
 ### 2. Que dados a gente coleta
 
-**Na página de apresentação.** A página não tem formulário e não pede nenhum dado seu. Ela só lê a etiqueta do link pelo qual você chegou (de onde veio, por exemplo um story ou a bio, e de qual campanha) e registra a data e a hora da visita. Enquanto você não termina o diagnóstico, essa visita não fica ligada a você. Se você clicar num botão que leva ao diagnóstico, como "Fazer a Análise", você aceita a medição, e o Google Analytics e o Pixel da Meta também registram a visita, nesta página e na do diagnóstico (ver item 7).
+**Na página de apresentação.** A página não tem formulário e não pede nenhum dado seu. Ela só lê as etiquetas do link pelo qual você chegou (de onde veio, por exemplo um story, a bio ou um anúncio, de qual campanha e, quando o link traz, outros detalhes do anúncio, como o formato e a peça) e registra a data e a hora da visita. Se você chegou por um anúncio da Meta, ela registra também uma marca do clique no anúncio, feita a partir do código que a Meta põe no link (ver item 7). Enquanto você não termina o diagnóstico, essa visita não fica ligada a você. Se você clicar num botão que leva ao diagnóstico, como "Fazer a Análise", você aceita a medição, e o Google Analytics e o Pixel da Meta também registram a visita, nesta página e na do diagnóstico (ver item 7).
 
 **No diagnóstico.** Ao longo da conversa, você informa:
 
@@ -106,7 +110,7 @@ Esta política explica, em palavras simples, quais dados a gente pede quando voc
 - os números do seu funil de vendas, como você lembrar deles, ou uma estimativa se não lembrar;
 - como o seu time trabalha: em quanto tempo o lead recebe o primeiro contato, quantas tentativas vocês fazem e se sobra lead sem contato.
 
-Enquanto você responde, a página registra também quais telas você viu e o tempo entre elas, os campos do contato que o formulário recusou, sem o que você escreveu, e se você aceitou a medição, ao clicar em "Fazer a Análise" (ver item 7).
+Quando você abre o diagnóstico, a página registra a visita do mesmo jeito que a página de apresentação: as etiquetas do link, a data e a hora e, se você chegou por um anúncio da Meta, a marca do clique (ver item 7). Enquanto você responde, a página registra também quais telas você viu e o tempo entre elas, os campos do contato que o formulário recusou, sem o que você escreveu, e se você aceitou a medição, ao clicar em "Fazer a Análise" (ver item 7).
 
 No fim, para receber o diagnóstico, você informa:
 
@@ -181,7 +185,7 @@ A gente também pode informar dados quando uma lei ou uma ordem de autoridade ex
 
 **Como você aceita.** Embaixo de cada botão que leva ao diagnóstico, como "Fazer a Análise", está escrito "Ao clicar, você aceita a nossa Política de Privacidade.", com o link para esta política. Clicar num desses botões é o seu aceite da medição descrita neste item. Antes do clique, a página não guarda nada no seu navegador nem carrega nada do Google ou da Meta. Abrir esta política pelo link não é aceite.
 
-**A medição que é nossa.** O link pelo qual você chegou leva uma etiqueta de origem e de campanha, e a página cria um código de visita que é esquecido quando você fecha a aba. Esse código só passa a ser ligado a você se você terminar o diagnóstico e enviar o contato. Essa medição não usa cookie, não guarda nada no seu navegador e não depende do seu aceite.
+**A medição que é nossa.** O link pelo qual você chegou leva etiquetas de origem e de campanha, e a página cria um código de visita que é esquecido quando você fecha a aba. Esse código só passa a ser ligado a você se você terminar o diagnóstico e enviar o contato. Se você chegou por um anúncio da Meta, o link traz também o código do clique no anúncio, que a Meta põe no endereço. Na visita, o nosso servidor não guarda esse código: guarda só uma marca feita a partir dele, com uma chave secreta que só o nosso servidor tem. A marca é diferente para cada clique, não dá para voltar dela ao código e não vai ao Google nem à Meta. Ela serve para contar quantas vezes as nossas páginas foram abertas a partir dos nossos anúncios. O código inteiro só fica guardado se você enviar o diagnóstico com a caixa de aceite marcada: ele fica no seu cadastro, para o envio pelo nosso sistema descrito abaixo. Essa medição não usa cookie, não guarda nada no seu navegador e não depende do seu aceite.
 
 **As etapas do diagnóstico.** Com esse mesmo código, a página registra quais telas do diagnóstico você viu e o tempo entre elas, contado da abertura da página; quando o formulário do contato recusa um campo, qual foi e por quê (por exemplo, o e-mail em branco), nunca o que você escreveu; e se você aceitou a medição, ao clicar em "Fazer a Análise". Esses registros ficam guardados à parte, só com o código da visita, sem o seu nome, o seu e-mail nem o seu WhatsApp. Se você enviar o contato, esse código também fica no seu cadastro. Mesmo assim, a gente lê as etapas só em números somados e não as usa para olhar a visita de uma pessoa. Servem para ver em que ponto o diagnóstico perde gente e para melhorá-lo. Ficam guardados por {{ficha-de-fatos#prazo-de-guarda-etapas}}. Depois do seu aceite, o Google Analytics recebe também essas etapas e os campos recusados, sem nada que mostre o que você respondeu, sem o que você escreveu e sem o código da visita.
 

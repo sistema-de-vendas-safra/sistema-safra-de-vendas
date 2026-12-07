@@ -1,5 +1,5 @@
 // Garçom do funil-01 · Cloudflare Worker, sem dependências externas
-// id: garcom · versao 8 · rascunho · otavio: pendente
+// id: garcom · versao 9 · rascunho · otavio: pendente
 // Ver entregas/garcom/README.md. RASCUNHO: a v2 foi publicada no protótipo em 09/11/2026, só com
 // leads de teste, e a v4, no mesmo dia, às 19h16 (README do protótipo, "Publicações"). A v5
 // (decisão #120) foi ao ar pelo roteiro APLICAR-21, em 15/11/2026. A v6 (decisão #121) só vai ao ar
@@ -27,6 +27,15 @@
 // limitador do evento (LIMITE_EVENTO) com a chave "medicao:" e o IP, uma conta separada da do evento: a medição
 // nunca gasta a vez do inicio_quiz. As outras portas não mudam. Só vai ao ar pelo roteiro APLICAR-25, depois da
 // migração 006.
+// v9 (pedido 30, 07/12/2026, #140): a visita grava uma marca do código do clique da Meta (o fbclid do endereço), para
+// o painel contar as visualizações de página pelas marcas diferentes. A página manda o código inteiro só na visita, em
+// POST /api/evento; o garçom troca o código pela marca antes de gravar: HMAC-SHA256 do código com a chave secreta
+// CHAVE_MARCA_DO_CLIQUE, os 32 primeiros caracteres em hexadecimal (minúsculas). O mesmo clique dá a mesma marca, cada
+// clique dá uma marca diferente, e sem a chave ninguém refaz a marca a partir do código. O código inteiro nunca é
+// gravado na visita nem vai ao registro: sem a chave (ou com uma chave curta), com um código fora do formato ou se a
+// conta falhar, a visita é gravada com o fbclid vazio e o registro leva só o código do motivo. O início do quiz e o
+// clique no fim do quiz continuam sem fbclid: se vier, recusa (fbclid-fora-do-tipo). O fim do quiz não muda: grava o
+// código inteiro (#121). Só vai ao ar pelo roteiro APLICAR-30, depois da migração 008 e da chave no cofre.
 //
 // Um Worker só para o protótipo (decisão #101): safra-prototipo-funil-01 serve as páginas e o
 // garçom no mesmo endereço. As rotas /api/ são atendidas antes dos arquivos.
@@ -39,7 +48,7 @@
 //                                    fim do quiz, sem dado de pessoa e por isso sem aceite; as
 //                                    mesmas travas, e grava pela função registrar_evento
 //                                    (dados/banco/migracoes/001-v3.sql) com a chave publicável
-//                                    (18.4, 18.5, 10.6, 10.8)
+//                                    (18.4, 18.5, 10.6, 10.8). v9: na visita, o fbclid vira a marca do clique
 //   POST /api/medicao                porta pública, v8: a etapa do quiz vista, a barreira do contato e a escolha
 //                                    no aviso de cookies, sem dado de pessoa; as mesmas travas, e grava pela
 //                                    função registrar_medicao (dados/banco/migracoes/006-etapas-do-quiz.sql)
@@ -63,6 +72,8 @@
 //   env.SUPABASE_CHAVE_PUBLICAVEL  chave publicável do Supabase; só a porta pública usa
 //   env.SUPABASE_CHAVE_SECRETA     chave secreta do Supabase; só a porta privada usa
 //   env.CHAVE_PLANILHA             abre a porta privada; mora também nas propriedades do script da planilha
+//   env.CHAVE_MARCA_DO_CLIQUE      v9: faz a marca do clique da visita (HMAC-SHA256); mora só no cofre, em nenhum
+//                                  outro lugar. Trocar a chave muda as marcas dali em diante (APLICAR-30)
 // Variáveis comuns, que não são segredo:
 //   env.SUPABASE_URL               endereço do projeto no Supabase
 //   env.ORIGEM_PERMITIDA           o próprio endereço do protótipo (mesma origem); desde a v5, o endereço novo
@@ -109,6 +120,8 @@ const TAMANHO_MAXIMO_MEDICAO = 1024;     // bytes; o pacote de uma etapa tem per
 const ESPERA_DO_BANCO_MS = 8000;
 const LIMITE_PLANILHA = 200;       // o mesmo teto de leads_para_planilha
 const CHAVE_PLANILHA_MINIMO = 32;  // segredo mais curto que isto no cofre não abre a porta (22.4)
+const CHAVE_MARCA_MINIMO = 32;     // v9: chave da marca mais curta que isto no cofre não faz marca (a visita vai sem)
+const TAMANHO_DA_MARCA = 32;       // v9: caracteres hexadecimais da marca (128 bits); o banco só aceita este formato
 // v7 (pedido 24): a proteção do fim do quiz. Pessoa nenhuma termina o quiz (umas 20 perguntas e o contato) em
 // menos de 20 segundos; o robô que preenche formulário termina num instante e preenche a armadilha.
 const TEMPO_MINIMO_S = 20;
@@ -163,7 +176,9 @@ const CAMPOS_EVENTO_SEM_PESSOA = [
   'tipo', 'funil', 'entrega', 'versao_entrega', 'utm_source', 'utm_campaign',
   'id_sessao', 'ocorrido_em', 'clique_fim_quiz',
   // v7 (pedido 24): opcionais; quem não manda continua passando (migração 004)
-  'utm_medium', 'utm_content', 'utm_term'
+  'utm_medium', 'utm_content', 'utm_term',
+  // v9 (pedido 30, #140): opcional e só na visita; chega o código inteiro e sai a marca (migração 008)
+  'fbclid'
 ];
 // Campos que levam dado de pessoa: nunca entram por /api/evento
 const CAMPOS_COM_DADO_DE_PESSOA = [...CAMPOS_PESSOA, 'respostas', 'lead_score_nota', 'lead_score_faixa'];
@@ -254,9 +269,53 @@ function sanearUtmLivres(e, mexidos) {
   return mexidos;
 }
 // v7 (pedido 24): /api/evento saneia as três utm de texto livre, sem nunca recusar o evento por elas.
-// Chamar só depois de conferirEvento. Devolve os nomes dos campos mexidos (nunca o valor).
-export function sanearEvento(pacote) {
-  return sanearUtmLivres(pacote.evento, []);
+// v9 (pedido 30, #140): e troca o fbclid da visita pela marca do clique (marcarClique). Por isso é assíncrona.
+// Chamar só depois de conferirEvento. Devolve os nomes dos campos mexidos e, se houver, o motivo de a visita ir sem
+// marca (nunca o valor).
+export async function sanearEvento(pacote, env) {
+  const e = pacote.evento, mexidos = sanearUtmLivres(e, []);
+  if (tem(e, 'fbclid')) {
+    const semMarca = await marcarClique(e, env);
+    if (semMarca) mexidos.push('fbclid: ' + semMarca);
+  }
+  return mexidos;
+}
+
+// ··· v9 (pedido 30, #140): a marca do clique da Meta na visita ···
+// Recebe o evento com o fbclid como veio da página e deixa no lugar a marca: HMAC-SHA256 do código, com a chave
+// env.CHAVE_MARCA_DO_CLIQUE, nos 32 primeiros caracteres hexadecimais. Se não der para fazer a marca, o fbclid sai do
+// evento, e o banco grava a visita com ele vazio: o código inteiro nunca chega ao banco pela visita. Devolve null
+// (marca feita, ou nada para marcar) ou o código do motivo (só para o registro): 'formato' (o código fora do formato
+// do fbclid), 'sem-chave' (a chave ausente ou curta no cofre) ou 'falhou' (a conta deu erro).
+let chaveDaMarca = null;  // a chave importada, guardada enquanto o Worker vive, com o valor que a gerou
+async function importarChaveDaMarca(segredo) {
+  if (chaveDaMarca && chaveDaMarca.segredo === segredo) return chaveDaMarca.chave;
+  const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(segredo),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  chaveDaMarca = { segredo, chave };
+  return chave;
+}
+export async function fazerMarca(codigo, segredo) {
+  const chave = await importarChaveDaMarca(segredo);
+  const assinatura = new Uint8Array(await crypto.subtle.sign('HMAC', chave, new TextEncoder().encode(codigo)));
+  let hex = '';
+  for (const b of assinatura) hex += b.toString(16).padStart(2, '0');
+  return hex.slice(0, TAMANHO_DA_MARCA);
+}
+export async function marcarClique(e, env) {
+  const veio = e.fbclid;
+  delete e.fbclid;
+  if (veio === '') return null;  // nada para marcar: o banco grava vazio, como sem o campo
+  const codigo = ehTexto(veio) ? veio.trim() : '';
+  if (!FBCLID.test(codigo)) return 'formato';
+  const segredo = env && env.CHAVE_MARCA_DO_CLIQUE;
+  if (typeof segredo !== 'string' || segredo.length < CHAVE_MARCA_MINIMO) return 'sem-chave';
+  try {
+    e.fbclid = await fazerMarca(codigo, segredo);
+  } catch {
+    return 'falhou';
+  }
+  return null;
 }
 export function sanearOrigemEIds(pacote) {
   const e = pacote.evento, mexidos = [];
@@ -323,6 +382,8 @@ export function conferirEvento(pacote) {
   } else if (Object.prototype.hasOwnProperty.call(e, 'clique_fim_quiz')) {
     return 'clique-fora-do-tipo';
   }
+  // v9 (pedido 30, #140): o código do clique só na visita; no início do quiz e no clique, recusa
+  if (e.tipo !== 'visita' && tem(e, 'fbclid')) return 'fbclid-fora-do-tipo';
   // Se a sessão tem o fim do quiz de uma pessoa só, quem confere é o banco: o garçom não lê
   // tabela nenhuma. Sem isso, o clique volta recusado (registrar_evento; 32.2).
   return null;
@@ -535,7 +596,8 @@ async function lerCorpoLimitado(request, maximo) {
 //   conferir  conferência do pacote (devolve o motivo ou null)
 //   utm       campos de utm que, fora da lista, são gravados vazios (5.5)
 //   funcao    a função do banco que grava
-//   sanear    saneia os campos opcionais e devolve os nomes mexidos (o fim do quiz desde a v6; o evento desde a v7)
+//   sanear    saneia os campos opcionais e devolve os nomes mexidos (o fim do quiz desde a v6; o evento desde a v7;
+//             desde a v9, pode ser assíncrona e recebe também o env, para a marca do clique da visita)
 //   protecao  (só o fim do quiz, v7) a armadilha e o tempo mínimo; o bloco sai do pacote antes de gravar
 //   limite    (v7) o nome do limitador da Cloudflare desta porta (wrangler.toml, [[ratelimits]])
 //   chave     (v8, só a medição) o começo da chave do limitador, antes do IP: uma conta separada no mesmo limitador
@@ -546,7 +608,7 @@ const PORTA_FIM_QUIZ = {
 };
 const PORTA_EVENTO = {
   nome: 'evento', maximo: TAMANHO_MAXIMO_EVENTO, conferir: p => conferirEvento(p),
-  utm: UTM_DO_EVENTO, funcao: 'registrar_evento', sanear: p => sanearEvento(p), limite: 'LIMITE_EVENTO'
+  utm: UTM_DO_EVENTO, funcao: 'registrar_evento', sanear: (p, env) => sanearEvento(p, env), limite: 'LIMITE_EVENTO'
 };
 // v8 (pedido 25): as utm da medição são saneadas em sanearMedicao (utm: [] aqui, porque são opcionais). O limitador é
 // o do evento, com a chave "medicao:" e o IP: 60 por minuto por IP só para a medição, sem gastar a vez do inicio_quiz.
@@ -672,7 +734,7 @@ async function portaPublica(request, env, porta, ctx) {
   if (esvaziados.length) registrar(nome + ': utm-fora-da-lista, gravada vazia: ' + esvaziados.join(', '));
   // v6 (#121): os campos opcionais do fim do quiz, saneados; v7: também os do evento; registra só os nomes
   if (porta.sanear) {
-    const mexidos = porta.sanear(pacote);
+    const mexidos = await porta.sanear(pacote, env);
     if (mexidos.length) registrar(nome + ': saneado: ' + mexidos.join(', '));
   }
 

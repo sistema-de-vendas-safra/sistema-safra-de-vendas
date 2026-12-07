@@ -1,6 +1,6 @@
 ---
 id: banco-rascunho
-versao: 11
+versao: 12
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -25,6 +25,12 @@ desatualizado: true
 ---
 
 # Banco · rascunho
+
+**Versão 12 (07/12/2026, pedido 30: a marca do clique na visita, #140).** Um arquivo novo e dois mudam:
+- **migracoes/008-marca-do-clique-na-visita.sql** (banco-migracao-008 v1): só refaz a função **registrar_evento** (v3) e as permissões dela, iguais às de antes, numa transação só; pode rodar de novo. A visita passa a aceitar o campo fbclid, com a **marca do clique** que o garçom v9 faz com a chave secreta (32 caracteres de 0 a 9 e de a a f). Qualquer outra coisa nesse campo (um código inteiro que escapasse, maiúsculas, outro tamanho, número) é gravada vazia, sem recusar a visita: o código inteiro nunca fica na visita. O início do quiz e o clique no fim do quiz continuam recusados (22023) se vier fbclid. O fim do quiz continua gravando o código inteiro (#121), e só ele vai ao Triad CRM (005) e à planilha (007): a marca da visita não sai do banco. Nenhuma linha, tabela, restrição ou outra função muda (a eventos_fbclid_formato, da 003, já aceita a marca).
+- **conferir.sql v9**: a linha 24 confere a registrar_evento v3. Com a 008, **24 de 24**; sem ela, só a linha 24 dá false ("23 de 24").
+- testar-migracao.mjs: **266 de 266** (eram 232), com a 008 duas vezes sobre os dados, a recusa sem a 004, a 008 de novo depois da 001 e da 004, o banco com a 005 (a visita com a marca não entra na fila do CRM; o fim do quiz entra com o código inteiro) e a seção 13 (o que a visita grava em cada formato, a planilha só com o código inteiro do fim do quiz, as permissões).
+- Ordem: esquema.sql e as migrações 001 a 007 (todas já no banco do Safra), **008**, conferir.sql v9. **Não rode a 001 nem a 004 depois da 008**: elas recriam a registrar_evento numa versão antiga. Se uma delas rodar, rode a 008 de novo logo depois. O passo a passo para o SQL Editor está em entregas/prototipo-funil-01/APLICAR-30.md, parte A.
 
 **Versão 11 (06/12/2026, pedido 29: a versão b do quiz, #135).** Um arquivo muda:
 - **catalogo-prototipo.sql v4**: acrescenta, sem apagar nem mudar nenhuma linha, o quiz-01 **versão 3**, a versão b do quiz (a página v20, no mesmo endereço /analise/), com `on conflict do nothing`; pode rodar de novo. A versão 2 (a "a") continua: todos os eventos gravados até a publicação apontam para ela. A landing-page-02 continua na versão 1. **Rodar antes de publicar a b:** sem a linha, o início e o fim do quiz da página nova voltam recusados pela chave estrangeira, e quem termina o quiz vê o aviso de falha (422). O nome e o número de cada versão, com o que mudou, ficam em entregas/registro-de-versoes/. O passo a passo para o SQL Editor está em entregas/prototipo-funil-01/APLICAR-29.md, parte A.
@@ -90,6 +96,7 @@ O banco de dados dos leads do funil-01, escrito a partir de dados/planta/planta.
 | migracoes/004-utm-na-abertura-e-recusas.sql | As três utm de texto livre na abertura do quiz e a contagem das recusas do garçom (v7 deste rascunho; pedido 24). Ver "As recusas do garçom" |
 | conferir.sql | Uma consulta só de leitura que confere, linha por linha, se o banco ficou como devia depois das migrações: tabelas, RLS, quem pode o quê, funções, trava, índices, visões e o que as migrações puseram. Cada linha diz o esperado e dá ok verdadeiro ou falso (v5: 21 linhas, mais a 99) |
 | catalogo-prototipo.sql | As linhas do catálogo de entregas que o protótipo precisa para o banco aceitar os eventos das páginas (23.10; 32.4): quiz-01 versão 1 (a página v2, que já gravou dados de teste), quiz-01 versão 2 (a página v3) e landing-page-01 versão 1 (a visita, igual nas duas variantes; pergunta 34.4). v2: só acrescenta, com `on conflict do nothing`; não apaga nem muda linha. Rodado depois do conferir.sql (25.3). v3: landing-page-02 versão 1. v4 (06/12/2026, #135): quiz-01 versão 3, a versão b, rodada antes de publicar a b |
+| migracoes/008-marca-do-clique-na-visita.sql | A marca do clique da Meta na visita (v12 deste rascunho; #140): a registrar_evento v3 aceita, só na visita, o fbclid no formato da marca (32 caracteres hexadecimais) e grava vazio qualquer outra coisa. Ver "Versão 12" |
 | testar-migracao.mjs | O teste local das migrações 001 e 002 e da limpeza dos leads de teste, num Postgres dentro do Node (PGlite, o do ensaio), sem rede. Ver "Conferido nesta máquina" |
 
 ## O que muda na versão 3
@@ -272,7 +279,7 @@ A migração não mexe no garçom: o garçom v3, que está no ar, continua chama
 
 ## Como conferir
 
-conferir.sql (v8) devolve uma tabela com 24 linhas: as conferências de 1 a 23 e a linha 99, "tudo certo". **Deu certo quando todas as linhas têm ok = true**, e a linha 99 diz "23 de 23". Com a 006 e sem a 007, só a linha 23 dá false ("22 de 23"): é o aviso de que falta rodar a 007. Com a 004 e sem a 006, as linhas 4, 8, 22 e 23 dão false ("19 de 23"). Até a v6, o banco ia até a linha 22 ("22 de 22"). Até a v5, o banco ia até a linha 21 ("21 de 21"), e: Com a 003 e sem a 004, as linhas 4, 8 e 21 dão false, e a linha 99 diz "18 de 21": é o aviso de que falta rodar a 004 (as linhas 4 e 8 esperam a porta registrar_recusa, que só a 004 cria). Com a 001 e sem a 002, as linhas 4, 8 e 19 a 21 dão false ("16 de 21"). Num banco só com o esquema v2, sem as migrações, as linhas 4, 8 e 14 a 21 dão false ("11 de 21"). Até a v4, o mesmo valia com 20 linhas. Em resumo, o esperado:
+conferir.sql (v9) devolve uma tabela com 25 linhas: as conferências de 1 a 24 e a linha 99, "tudo certo". **Deu certo quando todas as linhas têm ok = true**, e a linha 99 diz "24 de 24". Com a 007 e sem a 008, só a linha 24 dá false ("23 de 24"): é o aviso de que falta rodar a 008. Até a v8, o banco ia até a linha 23 ("23 de 23"), e: Com a 006 e sem a 007, só a linha 23 dá false ("22 de 23"): é o aviso de que falta rodar a 007. Com a 004 e sem a 006, as linhas 4, 8, 22 e 23 dão false ("19 de 23"). Até a v6, o banco ia até a linha 22 ("22 de 22"). Até a v5, o banco ia até a linha 21 ("21 de 21"), e: Com a 003 e sem a 004, as linhas 4, 8 e 21 dão false, e a linha 99 diz "18 de 21": é o aviso de que falta rodar a 004 (as linhas 4 e 8 esperam a porta registrar_recusa, que só a 004 cria). Com a 001 e sem a 002, as linhas 4, 8 e 19 a 21 dão false ("16 de 21"). Num banco só com o esquema v2, sem as migrações, as linhas 4, 8 e 14 a 21 dão false ("11 de 21"). Até a v4, o mesmo valia com 20 linhas. Em resumo, o esperado:
 
 | n | Conferência | Esperado |
 |---|---|---|
@@ -299,12 +306,15 @@ conferir.sql (v8) devolve uma tabela com 24 linhas: as conferências de 1 a 23 e
 | 21 | recusas e utm na abertura, da migração 004 | tabela recusas com chave e 3 restrições, registrar_recusa, registrar_evento v2 |
 | 22 | etapas do quiz, da migração 006 | 5 tabelas, 17 restrições, registrar_medicao, 3 visões com security_invoker, 4 funções de leitura sem definer, recusas com medicao |
 | 23 | quem entra na planilha, da migração 007 (v7; v8 confere a 007 v2) | leads_para_planilha com todos os leads desde 03/12/2026 12h40 UTC, respostas a confirmar nas faixas b, c e eliminatorio |
+| 24 | a marca do clique na visita, da migração 008 (v9) | registrar_evento v3, com a marca do clique na visita |
 
 A linha 12 olha só as duas visões do painel, pelo nome. As três visões da 006 têm security_invoker ligado de propósito: leem com os direitos de quem lê (o papel postgres), e ninguém de fora tem SELECT nelas (linhas 4 a 7).
 
 Se alguma linha der false, não use as chaves: anote o número da linha e o que apareceu em "encontrado" e rode a migração de novo. Se continuar false, traga a linha para o repositório.
 
 ## Conferido nesta máquina
+
+**Versão 12 (07/12/2026, pedido 30).** `node dados/banco/testar-migracao.mjs`, da raiz: **266 de 266** (antes, 232 de 232), e conferir.sql v9 **24 de 24**. O que entrou: a 008 duas vezes sobre os dados (as linhas e o fbclid de antes sem mudar, o esquema igual na segunda vez, as permissões e as outras funções iguais às de antes); a 008 recusada num banco sem a 004, sem mudar nada; a 008 de novo depois da 001 e da 004 rodadas de novo; no banco com a 005, a visita com a marca fora da fila do Triad CRM e o fim do quiz dentro, com o código inteiro e nunca a marca; e a seção 13: a marca gravada como veio; o código inteiro, maiúsculas, 31 ou 33 caracteres, um "g", um número, um espaço ou vazio gravados vazios sem recusar a visita; o início do quiz e o clique com fbclid recusados (22023); na mesma sessão, o fim do quiz com o código inteiro, a visita com a marca e o clique sem nada; a planilha só com o código inteiro do fim do quiz; authenticated e service_role sem acesso (42501) e o anon sem ler a gaveta eventos.
 
 **Versão 10 (05/12/2026, pedido 27).** `node dados/banco/testar-migracao.mjs`, da raiz: **232 de 232**, e conferir.sql v8 **23 de 23**. Seção 12 refeita: com o cursor zerado, entram, na ordem de chegada, só as faixas a e b de antes do corte e todos os de depois (faixa c e eliminatório não qualificados incluídos, e o fim de quiz gravado no segundo exato do corte); ficam fora a faixa c e o não qualificado de antes do corte (o de um segundo antes também) e quem não aceitou o WhatsApp; quem já tinha entrado antes do corte não volta pelo fim de quiz novo; a faixa c de antes do corte entra pelo fim de quiz de depois; a recuperação (cursor em 03/12/2026 12h40 UTC com o menor id_pessoa) traz só os de depois do corte; o cursor, em duas páginas, não pula nem repete. Seção 5: os cinco fins de quiz de mentira, gravados agora, entram todos, com a faixa de cada um.
 
