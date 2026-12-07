@@ -1,7 +1,13 @@
--- Conferência do banco do funil-01, depois de esquema.sql e das migrações 001 a 007 (Postgres, no Supabase)
--- id: banco-conferir · versao 8 · rascunho · otavio: pendente
--- depende_de: banco-rascunho v8, banco-migracao-001 v1, banco-migracao-002 v1, banco-migracao-003 v1, banco-migracao-004 v1, banco-migracao-006 v1, banco-migracao-007 v2, planta-do-banco v5, decisoes v18
+-- Conferência do banco do funil-01, depois de esquema.sql e das migrações 001 a 008 (Postgres, no Supabase)
+-- id: banco-conferir · versao 9 · rascunho · otavio: pendente
+-- depende_de: banco-rascunho v8, banco-migracao-001 v1, banco-migracao-002 v1, banco-migracao-003 v1, banco-migracao-004 v1, banco-migracao-006 v1, banco-migracao-007 v2, banco-migracao-008 v1, planta-do-banco v5, decisoes v18
 -- desatualizado: true (banco-rascunho e as migrações 001 a 004 continuam marcados; regra 11.1)
+--
+-- Versão 9 (07/12/2026, pedido 30; #140): entra a linha 24, da migração 008
+-- (dados/banco/migracoes/008-marca-do-clique-na-visita.sql): o registrar_evento v3, que grava na visita a marca do
+-- clique (fbclid, só 32 caracteres hexadecimais; fora disso, vazio) e continua recusando o fbclid no início do quiz e
+-- no clique. A linha 21 continua true com a v3 (ela confere as três utm, que a v3 mantém). Num banco com a 007 e sem a
+-- 008, só a linha 24 dá false ("23 de 24"): é o aviso de que falta rodar a 008.
 --
 -- Versão 8 (05/12/2026, pedido 27; #134): a linha 23 passa a conferir a migração 007 v2
 -- (dados/banco/migracoes/007-planilha-com-todos-os-leads.sql): a função da planilha v6 manda todo fim de quiz desde
@@ -65,7 +71,7 @@
 -- padrão desse papel.
 
 with
--- nomes que o esquema v2 e as migrações 001 a 007 criam
+-- nomes que o esquema v2 e as migrações 001 a 008 criam
 tabelas(nome) as (values ('entregas'), ('pessoas'), ('eventos'), ('investimento')),
 funcoes(nome) as (values ('registrar_fim_quiz'), ('registrar_evento'), ('leads_para_planilha'), ('registrar_recusa'), ('registrar_medicao')),
 
@@ -478,6 +484,22 @@ conferencias(n, conferencia, esperado, encontrado, ok) as (
                   where p.pronamespace = 'public'::regnamespace and p.proname = 'leads_para_planilha'
                     and p.prosrc like '%2026-12-03 12:40:00+00%'
                     and p.prosrc like '%''b'', ''c'', ''eliminatorio''%')
+  -- 24. Migração 008 · a marca do clique na visita (pedido 30; #140): o registrar_evento v3 aceita o fbclid só na visita
+  --     e só grava 32 caracteres de 0 a 9 e de a a f (a marca que o garçom faz com a chave secreta); fora disso, vazio.
+  --     Quem pode executar fica nas linhas 4 e 8.
+  union all
+  select 24, 'a marca do clique na visita (migração 008)',
+         'registrar_evento v3: fbclid só na visita, só a marca de 32 caracteres hexadecimais',
+         coalesce((select 'registrar_evento '
+                            || case when p.prosrc like '%^[0-9a-f]{32}$%' and p.prosrc like '%''fbclid''%' then 'v3, com a marca do clique na visita'
+                                    when p.prosrc like '%''utm_content''%' then 'v2, sem fbclid (falta a 008)'
+                                    else 'antigo' end
+                     from pg_catalog.pg_proc p
+                    where p.pronamespace = 'public'::regnamespace and p.proname = 'registrar_evento'), 'não existe'),
+         exists (select 1 from pg_catalog.pg_proc p
+                  where p.pronamespace = 'public'::regnamespace and p.proname = 'registrar_evento'
+                    and p.prosrc like '%^[0-9a-f]{32}$%'
+                    and p.prosrc like '%e ? ''fbclid'' and v_tipo <> ''visita''%')
 )
 
 select n, conferencia, esperado, encontrado, ok from conferencias
