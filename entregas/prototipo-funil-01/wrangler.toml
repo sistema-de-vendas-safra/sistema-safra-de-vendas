@@ -1,5 +1,5 @@
 # Worker do protótipo do funil-01 · configuração da Cloudflare. RASCUNHO; publicado no protótipo em 09/11/2026, só com leads de teste.
-# id: prototipo-funil-01 · versao 15 · rascunho · otavio: pendente (ver README.md desta pasta)
+# id: prototipo-funil-01 · versao 16 · rascunho · otavio: pendente (ver README.md desta pasta)
 #
 # Um Worker só para o protótipo (decisão #101): serve a landing-page-02 em / (desde 12/11/2026, no lugar
 # das variantes A e B da landing-page-01), o quiz em /analise/ (v14, decisão #120; até a v13, em /quiz/) e o
@@ -22,6 +22,8 @@
 #   SUPABASE_CHAVE_PUBLICAVEL   chave publicável do Supabase; só a porta pública usa
 #   SUPABASE_CHAVE_SECRETA      chave secreta do Supabase; só a porta privada usa
 #   CHAVE_PLANILHA              abre a porta privada; mora também nas propriedades do script da planilha
+#   CHAVE_MARCA_DO_CLIQUE       v16 (pedido 30, #140): faz a marca do clique da Meta na visita; mora só no cofre.
+#                               Gerada pelo Otávio no próprio computador, sem passar pelo chat (APLICAR-30.md, parte A)
 
 name = "safra-prototipo-funil-01"
 main = "../garcom/garcom.mjs"

@@ -1,4 +1,4 @@
-// Teste local do garçom v8 · não toca nenhum serviço real
+// Teste local do garçom v9 · não toca nenhum serviço real
 // Rodar da raiz do repositório:  node entregas/garcom/teste/testar-garcom.mjs
 //
 // Importa o handler de entregas/garcom/garcom.mjs e o chama nas quatro partes do Worker:
@@ -18,8 +18,11 @@
 // (limitadores falsos no env) e a contagem das recusas (registrar_recusa, conferida à parte das gravações), seção 26.
 // v8 (pedido 25): a porta da medição do quiz, POST /api/medicao (a etapa vista, a barreira do contato e a escolha nos
 // cookies), seção 29. A lista das etapas é lida da migração 006, para o garçom e o banco nunca divergirem.
+// v9 (pedido 30, #140): a marca do clique na visita, seção 30. A chave da marca é sorteada a cada rodada, aqui na
+// memória (randomBytes), e nunca é escrita em arquivo; a marca esperada é refeita à parte, com o createHmac do Node.
 
 import { readFileSync } from 'node:fs';
+import { randomBytes, createHmac } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import garcom, { comCharset, caminhoNovo, contarRecusa, conferirMedicao, sanearMedicao } from '../garcom.mjs';
@@ -1019,6 +1022,128 @@ let gravacaoMedicao = null;
   await caso('rota parecida (/api/medicoes)', pedido({ corpo: etapa(), caminho: '/api/medicoes' }), 404, 0);
 }
 
+// ════════ v9 (pedido 30, #140): a marca do clique da Meta na visita ════════
+
+// 30. A visita manda o fbclid inteiro; o garçom grava a marca (HMAC-SHA256 com a chave, 32 caracteres hexadecimais)
+let gravacaoMarca = null;
+const CHAVE_MARCA = randomBytes(32).toString('hex');  // sorteada agora, só na memória
+{
+  const ENV_MARCA = { ...ENV, CHAVE_MARCA_DO_CLIQUE: CHAVE_MARCA };
+  const marcaEsperada = (codigo, chave = CHAVE_MARCA) => createHmac('sha256', chave).update(codigo).digest('hex').slice(0, 32);
+  const MARCA = /^[0-9a-f]{32}$/;
+  const ultimaRecusa = () => recusasContadas.length === 1 ? recusasContadas[0].corpo : null;
+  const contada = motivo => { const c = ultimaRecusa(); return !!c && c.porta === 'evento' && c.motivo === motivo && Object.keys(c).join() === 'porta,motivo'; };
+  const visita = (extra = {}) => ({ evento: { tipo: 'visita', funil: 'funil-01', entrega: 'landing-page-02', versao_entrega: 1,
+    utm_source: 'meta-ads', utm_campaign: 'funil-01', id_sessao: 'sessao-teste-v9', ocorrido_em: new Date().toISOString(), ...extra } });
+  const gravado = c => c[0] && c[0].corpo.pacote.evento;
+  const CODIGOS = ['IwAR0abc_DEF-123', 'IwAR0abc_DEF-124', 'IwZXh0bgNhZW0BMABhZGlkAasdf_GHJ-kl'];
+  const brutosUsados = [...CODIGOS];
+
+  // a marca no lugar do código: o formato, o valor refeito à parte e nunca o código
+  let { chamadas: c } = await caso('v9: visita com o fbclid, com a chave no cofre', pedidoEvento({ corpo: visita({ fbclid: CODIGOS[0] }) }), 201, 1, { env: ENV_MARCA });
+  gravacaoMarca = c[0];
+  let e = gravado(c);
+  marcar(!!e && MARCA.test(e.fbclid) && e.fbclid === marcaEsperada(CODIGOS[0]) && e.fbclid !== CODIGOS[0] && !JSON.stringify(c[0].corpo).includes(CODIGOS[0]),
+    'v9: a visita grava a marca (32 caracteres hexadecimais, o HMAC-SHA256 do código com a chave), nunca o código');
+  marcar(recusasContadas.length === 0, 'v9: a visita com a marca não conta recusa');
+  const m1 = e && e.fbclid;
+  // o mesmo clique dá a mesma marca; cada clique, uma marca diferente
+  ({ chamadas: c } = await caso('v9: o mesmo clique de novo (outra página)', pedidoEvento({ corpo: visita({ fbclid: CODIGOS[0], entrega: 'quiz-01', versao_entrega: 3 }) }), 201, 1, { env: ENV_MARCA }));
+  marcar(gravado(c) && gravado(c).fbclid === m1, 'v9: o mesmo código dá a mesma marca, em qualquer página');
+  ({ chamadas: c } = await caso('v9: outro clique, código quase igual', pedidoEvento({ corpo: visita({ fbclid: CODIGOS[1] }) }), 201, 1, { env: ENV_MARCA }));
+  const m2 = gravado(c) && gravado(c).fbclid;
+  ({ chamadas: c } = await caso('v9: outro clique, código longo', pedidoEvento({ corpo: visita({ fbclid: CODIGOS[2] }) }), 201, 1, { env: ENV_MARCA }));
+  const m3 = gravado(c) && gravado(c).fbclid;
+  marcar(MARCA.test(m2) && MARCA.test(m3) && new Set([m1, m2, m3]).size === 3 && m2 === marcaEsperada(CODIGOS[1]) && m3 === marcaEsperada(CODIGOS[2]),
+    'v9: cada clique dá uma marca diferente (três códigos, três marcas)');
+  // com outra chave, o mesmo código dá outra marca: sem a chave, ninguém refaz a marca a partir do código
+  const outraChave = randomBytes(32).toString('hex');
+  ({ chamadas: c } = await caso('v9: o mesmo código com outra chave no cofre', pedidoEvento({ corpo: visita({ fbclid: CODIGOS[0] }) }), 201, 1, { env: { ...ENV, CHAVE_MARCA_DO_CLIQUE: outraChave } }));
+  marcar(gravado(c) && MARCA.test(gravado(c).fbclid) && gravado(c).fbclid !== m1 && gravado(c).fbclid === marcaEsperada(CODIGOS[0], outraChave),
+    'v9: com outra chave, o mesmo código dá outra marca');
+  ({ chamadas: c } = await caso('v9: de volta à primeira chave', pedidoEvento({ corpo: visita({ fbclid: CODIGOS[0] }) }), 201, 1, { env: ENV_MARCA }));
+  marcar(gravado(c) && gravado(c).fbclid === m1, 'v9: a chave guardada na memória do Worker acompanha a troca da chave no cofre');
+  // espaços em volta saem antes da marca
+  ({ chamadas: c } = await caso('v9: fbclid com espaços em volta', pedidoEvento({ corpo: visita({ fbclid: '  ' + CODIGOS[0] + ' ' }) }), 201, 1, { env: ENV_MARCA }));
+  marcar(gravado(c) && gravado(c).fbclid === m1, 'v9: os espaços em volta saem antes da marca (a mesma marca)');
+  // a landing com a origem completa e a marca: as cinco utm e o fbclid passam juntos
+  ({ chamadas: c } = await caso('v9: visita da landing com as cinco utm e o fbclid', pedidoEvento({ corpo: visita({ utm_medium: 'Paid_Social', utm_content: 'video-01', utm_term: 'donos de empresa', fbclid: CODIGOS[1] }) }), 201, 1, { env: ENV_MARCA }));
+  e = gravado(c);
+  marcar(!!e && e.utm_source === 'meta-ads' && e.utm_campaign === 'funil-01' && e.utm_medium === 'paid_social' && e.utm_content === 'video-01' && e.utm_term === '' && e.fbclid === m2,
+    'v9: a visita grava a origem completa (utm_medium em minúsculas, utm_term fora do formato vazia) e a marca');
+
+  // sem a chave, ou com uma chave curta: a visita grava, sem o fbclid, e o registro diz só o motivo
+  for (const [nome, envSem] of [['sem a chave no cofre', ENV], ['com a chave vazia', { ...ENV, CHAVE_MARCA_DO_CLIQUE: '' }],
+    ['com a chave curta (31)', { ...ENV, CHAVE_MARCA_DO_CLIQUE: CHAVE_MARCA.slice(0, 31) }], ['com a chave que não é texto', { ...ENV, CHAVE_MARCA_DO_CLIQUE: 12345 }]]) {
+    const antes = registros.length;
+    ({ chamadas: c } = await caso('v9: visita com o fbclid, ' + nome, pedidoEvento({ corpo: visita({ fbclid: CODIGOS[0] }) }), 201, 1, { env: envSem }));
+    marcar(gravado(c) && !('fbclid' in gravado(c)) && recusasContadas.length === 0 && registros.slice(antes).includes('[garcom] evento: saneado: fbclid: sem-chave'),
+      'v9: ' + nome + ', a visita grava sem o fbclid (o banco grava vazio), sem recusa, e o registro diz "fbclid: sem-chave"');
+  }
+  // com a chave de 32 caracteres exatos, a marca sai
+  ({ chamadas: c } = await caso('v9: visita com o fbclid, chave de 32 caracteres', pedidoEvento({ corpo: visita({ fbclid: CODIGOS[0] }) }), 201, 1, { env: { ...ENV, CHAVE_MARCA_DO_CLIQUE: CHAVE_MARCA.slice(0, 32) } }));
+  marcar(gravado(c) && gravado(c).fbclid === marcaEsperada(CODIGOS[0], CHAVE_MARCA.slice(0, 32)), 'v9: com a chave de 32 caracteres, a marca sai');
+
+  // o código fora do formato: a visita grava sem o fbclid, sem recusa
+  for (const [nome, v] of [['com espaço no meio', 'IwAR0 abc'], ['com acento', 'IwAR0abcé'], ['com ponto', 'IwAR0.abc'], ['de 501 caracteres', 'a'.repeat(501)],
+    ['número', 123456], ['nulo', null], ['lista', ['IwAR0abc']], ['objeto', { v: 'IwAR0abc' }], ['só espaços', '   ']]) {
+    if (typeof v === 'string' && v.trim() !== '') brutosUsados.push(v.trim());
+    const antes = registros.length;
+    ({ chamadas: c } = await caso('v9: fbclid fora do formato (' + nome + ')', pedidoEvento({ corpo: visita({ fbclid: v }) }), 201, 1, { env: ENV_MARCA }));
+    marcar(gravado(c) && !('fbclid' in gravado(c)) && recusasContadas.length === 0 && registros.slice(antes).includes('[garcom] evento: saneado: fbclid: formato'),
+      'v9: fbclid fora do formato (' + nome + '): a visita grava sem ele, sem recusa, e o registro diz "fbclid: formato"');
+  }
+  // o fbclid de 500 caracteres ainda é aceito e vira marca
+  ({ chamadas: c } = await caso('v9: fbclid de 500 caracteres', pedidoEvento({ corpo: visita({ fbclid: 'b'.repeat(500) }) }), 201, 1, { env: ENV_MARCA }));
+  brutosUsados.push('b'.repeat(500));
+  marcar(gravado(c) && gravado(c).fbclid === marcaEsperada('b'.repeat(500)), 'v9: fbclid de 500 caracteres vira marca');
+  // vazio: nada para marcar, nada no registro
+  { const antes = registros.length;
+    ({ chamadas: c } = await caso('v9: fbclid vazio', pedidoEvento({ corpo: visita({ fbclid: '' }) }), 201, 1, { env: ENV_MARCA }));
+    marcar(gravado(c) && !('fbclid' in gravado(c)) && !registros.slice(antes).some(r => r.includes('fbclid')), 'v9: fbclid vazio: a visita grava sem ele, e o registro não diz nada'); }
+  // sem o campo: a visita de antes, igual
+  { const semCodigo = visita();
+    ({ chamadas: c } = await caso('v9: visita sem o fbclid, com a chave', pedidoEvento({ corpo: semCodigo }), 201, 1, { env: ENV_MARCA }));
+    marcar(gravado(c) && JSON.stringify(c[0].corpo) === JSON.stringify({ pacote: semCodigo }), 'v9: a visita sem fbclid vai ao banco exatamente como veio'); }
+
+  // se a conta falhar, a visita grava sem o fbclid
+  { const original = crypto.subtle.sign;
+    crypto.subtle.sign = async () => { throw new Error('falha simulada'); };
+    const antes = registros.length;
+    try {
+      ({ chamadas: c } = await caso('v9: a conta da marca falha (simulado)', pedidoEvento({ corpo: visita({ fbclid: CODIGOS[0] }) }), 201, 1, { env: ENV_MARCA }));
+    } finally { crypto.subtle.sign = original; }
+    marcar(gravado(c) && !('fbclid' in gravado(c)) && registros.slice(antes).includes('[garcom] evento: saneado: fbclid: falhou'),
+      'v9: se a conta falhar, a visita grava sem o fbclid, e o registro diz "fbclid: falhou"'); }
+
+  // o início do quiz e o clique no fim do quiz continuam sem fbclid: recusa visível e contada
+  for (const tipo of ['inicio_quiz', 'interesse_pos_relatorio']) {
+    const p = evento(tipo); p.evento.fbclid = CODIGOS[0];
+    const antes = registros.length;
+    await caso('v9: ' + tipo + ' com fbclid', pedidoEvento({ corpo: p }), 422, 0, { env: ENV_MARCA });
+    marcar(contada('fbclid-fora-do-tipo') && registros.slice(antes).includes('[garcom] evento: recusado: fbclid-fora-do-tipo'),
+      'v9: ' + tipo + ' com fbclid recusado e contado: fbclid-fora-do-tipo');
+    const q = evento(tipo); q.evento.fbclid = '';
+    await caso('v9: ' + tipo + ' com fbclid vazio', pedidoEvento({ corpo: q }), 422, 0, { env: ENV_MARCA });
+  }
+
+  // o fim do quiz não muda: grava o código inteiro, mesmo com a chave no cofre (#121)
+  { const p = copia(); p.evento.fbclid = CODIGOS[2];
+    ({ chamadas: c } = await caso('v9: fim do quiz com o fbclid, com a chave no cofre', pedido({ corpo: p }), 201, 1, { env: ENV_MARCA }));
+    marcar(c[0] && c[0].funcao === 'registrar_fim_quiz' && c[0].corpo.pacote.evento.fbclid === CODIGOS[2], 'v9: o fim do quiz continua gravando o código inteiro (#121)'); }
+
+  // o código inteiro nunca foi a registrar_evento, e nem ele nem a chave foram ao registro
+  const visitas = todasAsChamadas.filter(x => x.funcao === 'registrar_evento');
+  marcar(visitas.length > 0 && visitas.every(x => brutosUsados.every(b => !JSON.stringify(x.corpo).includes(b))),
+    'v9: nenhum código inteiro chegou a registrar_evento (' + visitas.length + ' gravações de evento conferidas)');
+  marcar(visitas.every(x => !('fbclid' in x.corpo.pacote.evento) || (x.corpo.pacote.evento.tipo === 'visita' && MARCA.test(x.corpo.pacote.evento.fbclid))),
+    'v9: todo fbclid que foi a registrar_evento é uma marca, e só na visita');
+  marcar(registros.every(r => brutosUsados.every(b => !r.includes(b)) && !r.includes(CHAVE_MARCA) && !r.includes(outraChave)),
+    'v9: o registro do garçom nunca leva o código inteiro nem a chave da marca');
+  marcar(todasAsChamadas.every(x => !JSON.stringify(x).includes(CHAVE_MARCA) && !JSON.stringify(x).includes(outraChave)),
+    'v9: a chave da marca nunca sai do garçom (nenhuma chamada ao banco a leva)');
+}
+
 // ════════ Conferências gerais ════════
 
 marcar(semNoindex.length === 0, 'X-Robots-Tag: noindex em toda resposta' + (semNoindex.length ? ' (faltou em: ' + semNoindex.join('; ') + ')' : ''));
@@ -1033,7 +1158,7 @@ marcar(comCors.length === 0, 'nenhuma resposta com cabeçalho de CORS (v4; 22.2)
 // O registro do garçom não leva dado pessoal, cursor nem segredo
 const pessoais = [PACOTE_EXEMPLO.pessoa.nome, PACOTE_EXEMPLO.pessoa.email, PACOTE_EXEMPLO.pessoa.telefone, 'TESTE', 'teste.invalid'];
 for (const l of LEADS_FALSOS) pessoais.push(l.nome, l.email, l.telefone, l.id_pessoa, l.cursor_gravado_em);
-const segredos = [PUBLICAVEL, SECRETA, CHAVE_PLANILHA];
+const segredos = [PUBLICAVEL, SECRETA, CHAVE_PLANILHA, CHAVE_MARCA];
 const registroLimpo = registros.every(r => pessoais.every(d => !r.includes(d)) && segredos.every(s => !r.includes(s)) && !/2026-11-08T/.test(r));
 marcar(registroLimpo, 'registro do garçom sem dado pessoal, sem cursor e sem segredo (' + registros.length + ' linhas)');
 marcar(registros.length > 0 && registros.every(r => /^\[garcom\] [a-z0-9 :,_-]+$/.test(r)), 'registro do garçom só com códigos e contagens');
@@ -1052,6 +1177,8 @@ console.log('O que seria gravado na visita (fetch falso):');
 console.log('  endereço: ' + gravacaoEvento.endereco.replace(ENV.SUPABASE_URL, '{SUPABASE_URL}'));
 console.log('  método: ' + gravacaoEvento.metodo + ' · cabeçalhos: ' + Object.keys(gravacaoEvento.cabecalhos).join(', '));
 console.log('  pacote: ' + Object.keys(gravacaoEvento.corpo.pacote).join(', ') + ' · evento: ' + Object.keys(gravacaoEvento.corpo.pacote.evento).join(', '));
+console.log('O que seria gravado numa visita com o fbclid (v9, fetch falso; a marca muda a cada rodada, com a chave sorteada):');
+console.log('  evento: ' + Object.keys(gravacaoMarca.corpo.pacote.evento).join(', ') + ' · fbclid: ' + gravacaoMarca.corpo.pacote.evento.fbclid.length + ' caracteres hexadecimais');
 console.log('O que seria gravado numa etapa vista (v8, fetch falso):');
 console.log('  endereço: ' + gravacaoMedicao.endereco.replace(ENV.SUPABASE_URL, '{SUPABASE_URL}'));
 console.log('  método: ' + gravacaoMedicao.metodo + ' · cabeçalhos: ' + Object.keys(gravacaoMedicao.cabecalhos).join(', '));
