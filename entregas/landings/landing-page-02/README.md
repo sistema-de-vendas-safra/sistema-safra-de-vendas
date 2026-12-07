@@ -1,6 +1,6 @@
 ---
 id: landing-page-02
-versao: 9
+versao: 10
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -14,9 +14,9 @@ depende_de:
   - id: banco-catalogo-prototipo
     versao: 3
   - id: decisoes
-    versao: 22
+    versao: 24
   - id: ficha-de-fatos
-    versao: 8
+    versao: 13
   - id: quiz-01-copy
     versao: 7
   - id: aviso-de-cookies
@@ -25,6 +25,8 @@ desatualizado: true
 ---
 
 # Landing-page-02 · página de vendas do Sistema de Vendas Safra
+
+**Versão 10 (07/12/2026, pedido 29, decisão do Otávio #137).** "'Análise Estratégica do Funil' passa a ser o nome da Análise em tudo, ainda na b: [...] as chamadas da landing (v10)". No programa (assets/index-BSwcbsoR.js), as 20 vezes em que o nome aparece passam de "Análise Estratégica do Sistema de Vendas" a "Análise Estratégica do Funil" (ficha-de-fatos#analise-nome-publico, v13): as nove chamadas "Faça uma Análise Estratégica do Funil", nas duas versões da página (18 vezes), e o nome no alto do cartão da oferta, em letra de forma, acima do selo "Sem custo, sem prazo" (nós 411:202 no computador e 473:5158 no celular; 2 vezes). O "Fazer a Análise" do cabeçalho não muda, nem o tamanho de nenhum botão nem a regra da frase do aceite: a chamada, mais curta, fica mais estreita porque a largura dela sempre foi a do texto, e a frase embaixo dela continua com a letra que cabe (12 px nas chamadas e 7,5 px no cabeçalho, como na v9; medido pelo teste). Vai ao ar com a versão b do quiz (entregas/prototipo-funil-01/APLICAR-29.md). No banco, continua a versão 1 (resposta do Otávio à pergunta 3 do pedido 29, #139).
 
 **Versão 9 (06/12/2026, pedido 29, decisão do Otávio #135).** O aviso de cookies sai (o bloco da medição v27 não tem mais aviso nem link "Cookies"), e o consentimento passa a ser o clique numa chamada que leva ao quiz ("Fazer a Análise" do cabeçalho e "Faça uma Análise Estratégica do Sistema de Vendas"). No programa da página (index.html): cada uma dessas chamadas ganha a marca `data-aceite` e, logo abaixo, em letra pequena, a frase do bloco consentimento de entregas/documentos/aviso-de-cookies.md (v5), "Ao clicar, você aceita a nossa Política de Privacidade.", com "Política de Privacidade" como link para /politica-de-privacidade/, numa aba nova. A frase fica numa linha só, no máximo da largura da chamada de cima (Otávio, 06/12/2026, pedido 29): ganha a largura e a posição da chamada, centrada, e, se não couber, a letra diminui até caber (refeita quando a chamada ou a janela muda de largura; a frase não tem transição, para a troca de letra não virar animação e ser medida ainda no tamanho antigo). Sob as chamadas da página, cabe em 12 px; sob o "Fazer a Análise" do cabeçalho, desce a 7,5 px. O clique guarda "aceito" e só então carrega o Google Tag Manager, como o "Aceitar" fazia, e leva ao quiz como antes; o quiz já abre com a medição. Não há recusa. Dois acertos do desenho: numa coluna com espaço entre as peças (o gap do bloco), a frase fica a 8 px da chamada, e não a gap mais a margem (eram 23 a 26 px); e o clique no link da frase para ali (o programa da página, que leva todo link do cabeçalho até o cartão da oferta, não o recebe), para a política abrir na aba nova. O número da landing no banco continua 1: a etiqueta da visita não muda (o registro de versões, entregas/registro-de-versoes/, diz o que mudou). Teste: nucleo/ferramentas/prints/testar-landing-02.js, com a seção nova do aceite em 1440, 375 e 360 (sem aviso e nada carregado antes do clique; as 10 chamadas à vista marcadas, cada uma com a frase logo abaixo, na tela, sem nada por cima, numa linha só e no máximo da largura da chamada; o link da frase abrindo a política numa aba nova sem aceite; o clique guardando "aceito" e carregando só o gtm.js; a política sem medição), rodado inteiro em 06/12/2026 numa máquina Linux na nuvem: **53 conferências, todas certas**. Os prints topo e oferta, em 375 e em 1440, foram regravados com a frase. Publicação junto com o quiz b, pelo roteiro entregas/prototipo-funil-01/APLICAR-29.md.
 
@@ -283,7 +285,7 @@ As fotos e os nomes que aparecem nos prints (o Júnior e o Euclides, no topo, e 
 ## Como funciona no protótipo
 
 - **Endereço.** A página fica na raiz do site (/). Os caminhos dela começam na raiz (/assets/, /a/, /fontes/), então ela não funciona em outra pasta nem aberta direto do arquivo.
-- **Botões.** O "Fazer a Análise" do cabeçalho e as nove chamadas "Faça uma Análise Estratégica do Sistema de Vendas" (até a v7, "do seu Sistema de Vendas") levam a /analise/ (v5; #120; até a v4, a /quiz/) com as utm do endereço (as que existirem) e o código de sessão da visita, no parâmetro id_sessao (10.5). Antes, elas só rolavam a página. Vale para as chamadas que o programa da página desenha como botão e, também, para as que ele desenha como bloco: a do cabeçalho no celular (desde a v3) e, desde a v4, a do topo da página no celular e a do cartão da oferta (seção 08), no computador e no celular. Não sobra chamada que não leve ao quiz: são 10 em cada largura (lista em "O que mudou na versão 4").
+- **Botões.** O "Fazer a Análise" do cabeçalho e as nove chamadas "Faça uma Análise Estratégica do Funil" (até a v7, "do seu Sistema de Vendas"; da v8 à v9, "do Sistema de Vendas") levam a /analise/ (v5; #120; até a v4, a /quiz/) com as utm do endereço (as que existirem) e o código de sessão da visita, no parâmetro id_sessao (10.5). Antes, elas só rolavam a página. Vale para as chamadas que o programa da página desenha como botão e, também, para as que ele desenha como bloco: a do cabeçalho no celular (desde a v3) e, desde a v4, a do topo da página no celular e a do cartão da oferta (seção 08), no computador e no celular. Não sobra chamada que não leve ao quiz: são 10 em cada largura (lista em "O que mudou na versão 4").
 - **Visita.** Ao abrir, a página manda a visita ao garçom (POST /api/evento) como entrega landing-page-02, versão 1, sem dado de pessoa (18.5). O banco só aceita a visita depois da linha nova do catálogo (dados/banco/catalogo-prototipo.sql, v3). Sem ela, a visita é recusada e o resto funciona igual.
 - **Montagem.** entregas/prototipo-funil-01/montar-site.mjs copia index.html, assets/ e a/ para a raiz do site, e a Geist para /fontes/.
 
