@@ -1,6 +1,6 @@
 ---
 id: registro-de-versoes
-versao: 1
+versao: 2
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -49,6 +49,6 @@ Para separar os dados de cada versão no banco: pelo número (`versao_entrega` 2
 
 ## Estado
 
-A versão a está no ar desde 05/12/2026, 19h56min03s em Brasília (f3410d86). A b, a landing v9 e a política sem medição estão no repositório (pedido 29) e vão ao ar juntas pelo roteiro entregas/prototipo-funil-01/APLICAR-29.md; a data e a hora entram na publicação. O texto novo da capa do quiz (o selo, a headline, a sub-headline e o bônus acima do botão) chegou em 06/12/2026 e entrou na b (#136), uma linha por elemento. Em 07/12/2026, ainda na b e pelas respostas do Otávio ao pedido 29: o nome novo da Análise, "Análise Estratégica do Funil" (#137), com uma linha para cada lugar onde ele aparece no quiz e duas para a landing, que vai à v10 e ao ar junto com a b (a v9 nunca foi ao ar sozinha: as linhas dela ficam, com o que ela mudou); a mesma jornada para todos depois do relatório (#138), com a pergunta e a resposta da conversa de quem não se qualificou e a jornada fora da página; e o texto da política v12, uma linha por trecho aprovado (T1 a T14, #139), no lugar da linha "pendente".
+**A b está no ar desde 07/12/2026, 10h23min54s em Brasília (13h23min54s UTC), na versão 00524a0a-e9c2-4a89-b168-caee59f022c7 da Cloudflare**, com a landing v10 (e o que a v9 trouxe) e a política v12, sem medição, pelo roteiro entregas/prototipo-funil-01/APLICAR-29.md (v2, a parte B). A a ficou no ar de 05/12/2026, 19h56min03s, até essa hora (f3410d86, a versão de volta). Versão 2 deste registro (07/12/2026): só a data, a hora e o id da publicação nas 41 linhas que diziam "a preencher na publicação". O texto novo da capa do quiz (o selo, a headline, a sub-headline e o bônus acima do botão) chegou em 06/12/2026 e entrou na b (#136), uma linha por elemento. Em 07/12/2026, ainda na b e pelas respostas do Otávio ao pedido 29: o nome novo da Análise, "Análise Estratégica do Funil" (#137), com uma linha para cada lugar onde ele aparece no quiz e duas para a landing, que vai à v10 e ao ar junto com a b (a v9 nunca foi ao ar sozinha: as linhas dela ficam, com o que ela mudou); a mesma jornada para todos depois do relatório (#138), com a pergunta e a resposta da conversa de quem não se qualificou e a jornada fora da página; e o texto da política v12, uma linha por trecho aprovado (T1 a T14, #139), no lugar da linha "pendente".
 
 Rascunho até o Otávio aprovar o formato. Desatualizado porque depende de documentos marcados (nucleo/regras/versionamento.md, 11.1).

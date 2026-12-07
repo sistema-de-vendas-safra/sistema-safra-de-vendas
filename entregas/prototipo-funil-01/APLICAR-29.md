@@ -1,6 +1,6 @@
 ---
 id: prototipo-funil-01-aplicar-29
-versao: 1
+versao: 2
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -18,11 +18,11 @@ depende_de:
   - id: landing-page-02
     versao: 10
   - id: registro-de-versoes
-    versao: 1
+    versao: 2
   - id: ensaio-prototipo-funil-01
     versao: 22
   - id: prototipo-funil-01
-    versao: 27
+    versao: 28
 desatualizado: true
 ---
 
@@ -31,6 +31,8 @@ desatualizado: true
 Roteiro para levar ao ar o pedido 29 (prompts/29-quiz-versao-b.md; decisões do Otávio #135 a #139, em base/decisoes.md): a versão b do quiz, no mesmo endereço /analise/ (no banco, versão 3; nos registros e no painel, b), com o texto novo da capa, o nome novo da Análise, a mesma conversa para todos, a landing com a mesma frase e o nome novo e a página da política sem medição, com o texto aprovado.
 
 **Versão 1 (06/12/2026): nada feito no ar.** O Claude parou antes de publicar, como o pedido manda. **Em 07/12/2026**, com as respostas do Otávio (prompts/29-quiz-versao-b-respostas-do-otavio.md; #137 a #139): a A2 feita (a política v12, com os trechos aprovados); o nome novo da Análise e a mesma conversa para todos entram na b, e a landing vai à v10. Continua nada feito no ar.
+
+**Versão 2 (07/12/2026): as partes A e B feitas.** A A1 pelo Otávio ("A1 feita, três linhas."). A A4 pelo Claude, numa exceção à regra 7 que o Otávio autorizou só para esta publicação: o merge do #13 na main (a6ea89f), a main trazida para o #14 com os testes de novo, e o merge do #14 na main (57895f5). **Publicado em 07/12/2026, às 10h23min54s em Brasília (13h23min54s UTC): a 00524a0a-e9c2-4a89-b168-caee59f022c7**, conferida no ar como aparelho da equipe, sem envio de contato (B3, das 10h24 às 10h26, 49 de 49). A versão de volta é a f3410d86. Falta a parte C, do Otávio, com a hora já posta nas duas consultas. O que foi visto em cada passo está no log.md, entrada de 07/12/2026, publicação do APLICAR-29.
 
 O que vai ao ar:
 
@@ -61,6 +63,8 @@ O que vai ao ar:
 # Parte A · O que você faz
 
 ## A1 · A linha nova do catálogo (você, 3 min)
+
+**Feita pelo Otávio (07/12/2026):** "A1 feita, três linhas."
 
 **Por quê.** O banco só aceita um evento se o par (entrega, versão) que a página manda existir no catálogo. Sem a linha (quiz-01, 3), o início e o fim do quiz da b voltam recusados, e quem termina o quiz vê o aviso de falha. Rodar antes de publicar não muda nada no ar: a página de hoje manda a versão 2.
 
@@ -97,6 +101,8 @@ O texto chegou em 06/12/2026 (quarta mensagem do pedido 29; #136) e entrou na b:
 
 ## A4 · Os merges e o "pode publicar" (você e o Claude)
 
+**Feita em 07/12/2026, com uma exceção à regra 7:** o Otávio autorizou, só para esta publicação, que o Claude fizesse os dois merges. O #13 entrou na main pelo commit de merge a6ea89f; a main foi trazida para o #14, os três testes rodaram de novo e passaram, e o #14 entrou na main pelo commit de merge 57895f5. O "pode publicar" veio na mesma mensagem. O passo a passo abaixo é o de antes da exceção.
+
 1. **Você, 2 min:** o merge do pull request #13 (pedido 28) no GitHub, primeiro.
 2. **O Claude, 30 a 45 min:** traz a main para o branch do pedido 29 (pull request #14), resolve os conflitos (a decisoes.md, o log.md e o index.md; ver a pergunta 8 da resposta), roda de novo os testes e sobe o commit.
 3. **Você, 2 min:** o merge do #14 e, no chat: "A1 feita, três linhas; pode publicar".
@@ -107,12 +113,16 @@ O texto chegou em 06/12/2026 (quarta mensagem do pedido 29; #136) e entrou na b:
 
 ## B1 · O que precisa existir antes (o Claude confere, 2 min)
 
+**Feita pelo Claude (07/12/2026):** os quatro pontos certos; a versão no ar ainda era a f3410d86.
+
 1. A A1 dita por você no chat, com as três linhas; a A2 aprovada e a política v12 no commit; a A4 feita.
 2. O que sobe é a main depois do merge. Entre ela e o que está no ar (o commit da f3410d86), nas pastas do site, só o previsto: a página do quiz, a landing, a política, medicao.mjs, montar-site.mjs, medicao.json (registro), os documentos e os READMEs.
 3. A chave na variável **CLOUDFLARE_API_TOKEN**. O Claude confere sem mostrar o valor.
 4. `wrangler deployments list --config entregas/prototipo-funil-01/wrangler.toml`: a versão no ar ainda é a **f3410d86-dc05-4adb-9463-dc03351b6eaf**. Se for outra, o Claude **para e pergunta**.
 
 ## B2 · A publicação (o Claude, 5 min)
+
+**Feita pelo Claude (07/12/2026, das 10h23min48s às 10h23min56s em Brasília):** a montagem com "Tudo certo" e o deploy com 4 arquivos enviados (/, o programa da landing, /analise/ e /politica-de-privacidade/) e 331 já no ar; os três limitadores, SAFRA_CRM_ENABLED "true" como antes e os dois endereços. **Version ID 00524a0a-e9c2-4a89-b168-caee59f022c7, registrada pela Cloudflare às 10h23min54s em Brasília (13h23min54s UTC).**
 
 **Por que o quiz não sai do ar.** O garçom e as páginas são um Worker só, e o `wrangler deploy` troca a versão de uma vez, sem janela fora do ar. Quem estiver no meio do quiz continua na a que carregou (e grava a versão 2); quem abre depois recebe a b.
 
@@ -123,6 +133,8 @@ O texto chegou em 06/12/2026 (quarta mensagem do pedido 29; #136) e entrou na b:
 **Se der errado:** qualquer erro antes do fim não muda nada no ar. O Claude para e traz a mensagem.
 
 ## B3 · A conferência do Claude no ar (o Claude, 10 min)
+
+**Feita pelo Claude (07/12/2026, das 10h24min09s às 10h26min06s):** 49 de 49, num quiz em 375 que termina qualificado e num em 1440 que termina não qualificado; o detalhe está no log.md.
 
 Sem mandar contato. No navegador sem tela, como aparelho da equipe (o cookie svs_equipe=1), com o envio do contato e dos cliques (/api/fim-quiz e /api/evento) **e o pedido ao www.googletagmanager.com segurados no próprio navegador**, respondidos ali mesmo: nada sai para o garçom, o banco, o Triad CRM, o Google ou a Meta. Só as etapas vão ao banco, marcadas como da equipe (e ficam fora da leitura do funil).
 
@@ -142,12 +154,12 @@ Sem mandar contato. No navegador sem tela, como aparelho da equipe (o cookie svs
 
 ## C1 · A versão nos eventos depois da hora (você, só leitura, 2 min)
 
-No SQL Editor, com a hora da B2 em UTC no lugar de `HORA_UTC_DA_B2` (o Claude manda a consulta pronta, com a hora, no fim da B3):
+No SQL Editor, **New query**, cole e clique em **Run**. A hora da B2 já está na consulta: 07/12/2026, 13h23min54s UTC (10h23min54s em Brasília).
 
 ```sql
 select tipo, versao_entrega, count(*) as eventos
   from public.eventos
- where entrega = 'quiz-01' and gravado_em >= timestamptz 'HORA_UTC_DA_B2'
+ where entrega = 'quiz-01' and gravado_em >= timestamptz '2026-12-07 13:23:54+00'
  group by 1, 2
  order by 1, 2;
 ```
@@ -157,7 +169,7 @@ select tipo, versao_entrega, count(*) as eventos
 ## C2 · Quantos aceitam (você, só leitura, 1 min)
 
 ```sql
-select * from public.aceite_dos_cookies_desde(timestamptz 'HORA_UTC_DA_B2');
+select * from public.aceite_dos_cookies_desde(timestamptz '2026-12-07 13:23:54+00');
 ```
 
 Na b, "aceitou" é quem clicou num "Fazer a Análise"; "sem escolha registrada" é quem abriu o quiz e não clicou. Não há mais "recusou". Poucas visitas não dizem nada (CLAUDE.md, aprendizados/, amostra mínima).
@@ -177,5 +189,5 @@ Na b, "aceitou" é quem clicou num "Fazer a Análise"; "sem escolha registrada" 
 - prompts/29-quiz-versao-b.md (o pedido), prompts/29-quiz-versao-b-resposta.md (os trechos da política, os prints e as perguntas) e prompts/29-quiz-versao-b-respostas-do-otavio.md (as respostas de 07/12/2026).
 - base/decisoes.md v24 (#135 a #139); base/ficha-de-fatos.md v13 (analise-nome-publico e analise-bonus); entregas/documentos/aviso-de-cookies.md v5 (a frase); entregas/documentos/politica-de-privacidade.md v12.
 - dados/banco/catalogo-prototipo.sql v4; dados/banco/README.md v11.
-- entregas/quizzes/quiz-01/pagina/ (v20); entregas/landings/landing-page-02/ (v10); entregas/prototipo-funil-01/medicao.mjs e montar-site.mjs (v27); entregas/registro-de-versoes/ (v1).
+- entregas/quizzes/quiz-01/pagina/ (v20); entregas/landings/landing-page-02/ (v10); entregas/prototipo-funil-01/medicao.mjs e montar-site.mjs (v27); entregas/registro-de-versoes/ (v2).
 - entregas/prototipo-funil-01/APLICAR-27.md v2 (o jeito de publicar e a volta, que este roteiro repete).
