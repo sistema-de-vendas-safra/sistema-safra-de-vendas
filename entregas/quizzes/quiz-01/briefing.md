@@ -1,6 +1,6 @@
 ---
 id: quiz-01-briefing
-versao: 5
+versao: 6
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -8,13 +8,13 @@ aprovado_por:
   euclides: pendente
 depende_de:
   - id: decisoes
-    versao: 14
+    versao: 21
   - id: ficha-de-fatos
-    versao: 4
+    versao: 11
   - id: lacunas
-    versao: 6
+    versao: 11
   - id: lead-score
-    versao: 3
+    versao: 9
   - id: persona
     versao: 4
   - id: tom-de-voz
@@ -24,7 +24,7 @@ depende_de:
   - id: glossario
     versao: 4
   - id: funil-01
-    versao: 3
+    versao: 6
   - id: planta-do-banco
     versao: 4
   - id: pauta-aprovacao-01
@@ -33,6 +33,8 @@ desatualizado: true
 ---
 
 # Briefing · quiz-01
+
+**Versão 6 (05/12/2026, pedido 28).** A cascata da #132 e da #134, decisões do Otávio (prompts/28-cascata-nos-documentos-do-funil.md), sem mexer na página no ar. Mudam só o caminho do fim e o que depende dele: o final segue o critério de qualificação (#132), e não mais o mais restritivo dos dois cortes; o conflito-16 sai de "O que está em conflito" e de "Bloqueios", porque foi resolvido; a tabela "Finais" fica com uma coluna só de quem cai em cada caminho, e quem não é qualificado vê a conversa gratuita e conversa com o time pelo WhatsApp, sem Call de Direcionamento (#134; decisão do Otávio, 05/12/2026). O resto do briefing não foi revisto nesta versão e continua desatualizado.
 
 **Versão 5 (25/11/2026, #127).** O nome público da Análise deixa de aparecer como ponto em aberto: é "Análise Estratégica do Sistema de Vendas", o mesmo em todo lugar (#117, confirmado pela #127). Saem a menção ao conflito-02 em "Outros pontos em aberto" e a linha do nome em "Bloqueios". Nada mais mudou.
 
@@ -57,14 +59,14 @@ O ponto de partida do quiz-01 do funil-01: para que ele serve, para quem, o que 
 O quiz-01 é o passo 2 do caminho do lead no funil-01 (`funil-01`, "Caminho do lead"): o lead chega da landing-page-01 com a etiqueta do link, responde, deixa o contato com consentimento e recebe o diagnóstico.
 
 - O diagnóstico do quiz é a própria Análise (#92; ficha-de-fatos#analise-conteudo), sempre gratuita, sem número e sem cobrança depois (ficha-de-fatos#analise-gratuidade; #124, v4 deste briefing). O nome público é "Análise Estratégica do Sistema de Vendas", o mesmo em todo lugar (ficha-de-fatos#analise-nome-publico; #117; #127). A conversa de venda com o Júnior, que vem depois, é a Call de Direcionamento (ficha-de-fatos#nome-call-de-venda; #107).
-- Todo lead que termina o quiz recebe o diagnóstico, inclusive quem não entra na fila do SDR (`lead-score`, "Eliminatórios"; fonte do quiz, CLAUDE.md, "Não qualificado").
+- Todo lead que termina o quiz recebe o diagnóstico (`lead-score`, "Eliminatórios"; fonte do quiz, CLAUDE.md, "Não qualificado"). Desde a #134, todo lead com a caixa de aceite marcada entra na planilha do SDR, qualificado ou não, e o SDR chama primeiro os qualificados (`funil-01-planilha-sdr`).
 - No fim, o quiz calcula a nota e a faixa do lead score e monta o pacote de dados no formato da planta do banco (`planta-do-banco`). No protótipo de teste, o pacote vai ao garçom (#101); o destino dos contatos continua em conflito (conflito-17).
-- Até a reunião com o Júnior e o Euclides, o final usa o mais restritivo dos dois cortes, o do Júnior e o da nota (14.2, #114): qualificado só quem passa nos dois. A nota é calculada e guardada também para quem cai num eliminatório (14.8).
+- O final segue o critério de qualificação (ficha-de-fatos#criterio-de-qualificacao; #132, decisão do Otávio, 04/12/2026). A nota e a faixa do lead score são calculadas e guardadas para todos, também para quem cai num eliminatório (14.8), e só ordenam a fila do SDR. Até a página v17, valia o mais restritivo dos dois cortes (14.2, #114).
 - O quiz registra o início quando abre, com o mesmo código de sessão da visita à landing (10.6, 18.5), e registra o clique da pessoa no fim do quiz, para quem liga saber (18.4).
 
 ### Público
 
-O Rafa, o Dono-Closer (`persona`): dono que vende por conversa de venda e decide sozinho. O corte de quem a oferta serve está em ficha-de-fatos#criterio-de-qualificacao, **em conflito · bloqueado para entrega até a decisão** (conflito-01, conflito-16).
+O Rafa, o Dono-Closer (`persona`): dono que vende por conversa de venda e decide sozinho. O corte de quem a oferta serve está em ficha-de-fatos#criterio-de-qualificacao. No quiz, ele está decidido (#132; conflito-16 resolvido). O resto do conflito-01 (o texto "Para quem é" e o público dos criativos) continua **em conflito · bloqueado para entrega até a decisão**.
 
 ### Ação esperada
 
@@ -101,7 +103,7 @@ Ficam fora deste briefing, porque não são texto do quiz: a publicação na Clo
 
 | Ponto | Lado da fonte do quiz | Lado da base | Lacuna | Como a copy fica |
 |---|---|---|---|---|
-| Critério de qualificação | R$ 50 mil por mês e 1 vendedor | Lead score (#98) | conflito-16, conflito-01 | Os dois finais escritos, bloqueados |
+| Critério de qualificação, fora do quiz | O corte do Júnior | Lead score (#98) | conflito-01 (em parte) | No quiz, resolvido pela #132, pelo lado da fonte (conflito-16 resolvido); o lead score só ordena a fila do SDR |
 | Destino dos contatos | Triad CRM, conta nova | Banco e planilha do SDR (#90) | conflito-17 | Nenhum destino citado no texto; envio desligado |
 | Identidade visual | Triad escura com verde neon | DS v1.0 e paleta branco e verde (#81) | conflito-18, conflito-08 | Sem decisão de visual; o mockup fica como está |
 | Promessa "até X%" | Plano de 90 dias com percentual | #39 e conformidade | conflito-19, conflito-09 | O quiz fica como está, com o percentual, por exceção decidida pelo Otávio (#110) |
@@ -134,13 +136,13 @@ Ficam, com as opções exatamente como o lead score pontua (`lead-score`, "Ponto
 
 ### Finais
 
-| Caminho | Quem cai aqui, lado do Júnior | Quem cai aqui, lado do lead score | O que a tela faz |
-|---|---|---|---|
-| Qualificado com etapa abaixo da meta | Fatura a partir de R$ 50 mil e tem vendedor | Faixas A e B | Dinheiro na mesa na conversa, oferta do plano de 90 dias (conflito-10, conflito-19), vídeo do time e WhatsApp |
-| Funil saudável | Qualquer um com as 4 etapas na meta | Idem | Relatório de crescimento |
-| Não qualificado | Menos de R$ 50 mil ou sem vendedor | Eliminatórios e faixa C | Relatório completo com "Tenho interesse" |
+| Caminho | Quem cai aqui | O que a tela faz |
+|---|---|---|
+| Qualificado com etapa abaixo da meta | Pelo critério de qualificação (ficha-de-fatos#criterio-de-qualificacao; #132) | Dinheiro na mesa na conversa, oferta do plano de 90 dias (conflito-10, conflito-19), vídeo do time e WhatsApp |
+| Funil saudável | Qualquer um com as 4 etapas na meta | Relatório de crescimento |
+| Não qualificado | Fora do critério de qualificação (#132) | A conversa gratuita, com "Sim, eu quero" ou "Agora não" (#134; textos em `quiz-01-copy`, 10.1b), e depois o relatório completo. O time conversa com ele pelo WhatsApp, sem Call de Direcionamento com o Júnior (decisão do Otávio, 05/12/2026; `funil-01-roteiros-sdr`, "Quem não é qualificado") |
 
-Qual coluna decide está em conflito (conflito-16): **bloqueado para entrega até a decisão**. Até a reunião, a página usa o mais restritivo dos dois (14.2). A faixa do lead score nunca aparece para o lead; ela só decide o que o SDR faz (`lead-score`, "Faixas"). O texto para o lead não promete prazo de ligação (pergunta 13.7).
+O critério decide o caminho desde a página v18 (#132; conflito-16 resolvido). Até a página v17, valia o mais restritivo dos dois cortes (14.2). A faixa do lead score nunca aparece para o lead; ela só ordena a fila do SDR (`lead-score`, "Faixas"). O texto para quem não é qualificado não promete prazo de ligação (pergunta 13.7).
 
 ---
 
@@ -171,7 +173,6 @@ Conflito-18 e conflito-08. O visual do mockup fica como está até a decisão (p
 | O quê | Por quê | Como fica |
 |---|---|---|
 | "Triad", marca e rodapé "© 2026 Triad Marketing USA LLC" | ficha-de-fatos#nome-agencia; conflito-07 | Placeholder marcado; "a nossa equipe" no corpo |
-| Caminho do fim do quiz | conflito-16 | Os dois lados escritos, bloqueado |
 | Envio e destino dos contatos | conflito-17; #90 | Envio só no protótipo de teste (#101); nenhum destino no texto |
 | Visual | conflito-18, conflito-08 | Mockup como está |
 | Oferta do plano de 90 dias, preço e exemplo | conflito-10, conflito-19 | Texto sem percentual, marcado pendente; página de exemplo é placeholder |
@@ -191,6 +192,7 @@ Conflito-18 e conflito-08. O visual do mockup fica como está até a decisão (p
 ## Fontes
 
 - Fonte do quiz: fontes/quiz-01-repositorio-2026-11-08/ (LEIA.md, LEIA PRIMEIRO.md, CLAUDE.md, MANUAL DO DIAGNÓSTICO (RASCUNHO).md, REA - FULL STACK MARKETING.md, mockups/quiz-diagnostico.html).
-- base/lead-score.md (v3), base/ficha-de-fatos.md (v4), base/lacunas.md (v6), base/decisoes.md (v5; #103 a #114), base/tom-de-voz.md (v4), base/provas-e-conformidade.md (v4), base/persona.md (v4), GLOSSARY.md (v4), funis/funil-01/funil.md (v3), dados/planta/planta.md (v4), entregas/pautas/pauta-aprovacao-01.md (v7).
+- base/lead-score.md (v9), base/ficha-de-fatos.md (v11), base/lacunas.md (v11), base/decisoes.md (v21; #103 a #114, #132 e #134), base/tom-de-voz.md (v4), base/provas-e-conformidade.md (v4), base/persona.md (v4), GLOSSARY.md (v4), funis/funil-01/funil.md (v6), dados/planta/planta.md (v4), entregas/pautas/pauta-aprovacao-01.md (v7).
+- Pedido 28: prompts/26-criterio-de-lead-qualificado.md, prompts/27-todos-os-leads-na-planilha.md e prompts/28-cascata-nos-documentos-do-funil.md; entregas/quizzes/quiz-01/pagina/ (`quiz-01-pagina` v19).
 - Formato: entregas/landings/landing-page-01/briefing.md e copy.md (v3).
 - Perguntas: prompts/05-fila-perguntas.md (9.3, 9.4, 9.6) e prompts/07-fila-perguntas.md (11.1, 13.1 a 13.12); respostas do Otávio de 09/11/2026 (prompts/11-decisoes-de-09-11.md; prompts/11-respostas.md).

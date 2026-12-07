@@ -265,19 +265,19 @@ Das 19h57 às 19h59, como aparelho da equipe, com o envio do contato e dos cliqu
 
 ## Perguntas para o Otávio (parte 3)
 
-1. **A ordem entre quem não é qualificado.** Você disse "começando pelos qualificados", sem a ordem de quem vem depois.
+1. **A ordem entre quem não é qualificado.** **Respondida (05/12/2026): siga a recomendação** (prompts/28-cascata-nos-documentos-do-funil.md). Você disse "começando pelos qualificados", sem a ordem de quem vem depois.
    - O que foi feito: nota maior primeiro, como dentro de cada faixa (15.6). Está na planilha-sdr.md v4, marcado como escolha provisória.
    - Recomendação: primeiro quem disse "Sim, eu quero" na conversa, porque leu no quiz que o time chama; depois pela nota.
    - Se decidir diferente: muda só a planilha-sdr.md (Ordem da fila). A planilha não ordena sozinha, então o código não muda.
-2. **Quem não é qualificado pode marcar a Call de Direcionamento?** A resposta 1 diz que o SDR chama, mas não diz o que ele oferece.
+2. **Quem não é qualificado pode marcar a Call de Direcionamento?** **Respondida (05/12/2026), decisão do Otávio: fica como está; não marca com o Júnior, e o time conversa pelo WhatsApp.** A resposta 1 diz que o SDR chama, mas não diz o que ele oferece.
    - O que foi feito: continua o caminho mais restritivo, já aprovado por você no lead-score v7. Não marca com o Júnior, e a fala é a de "Quem caiu nos eliminatórios" (roteiros-sdr.md).
    - Recomendação: levar ao Júnior, porque é a agenda dele. Até lá, manter como está.
    - Se decidir diferente: mudam o lead-score (Faixas), a planilha-sdr.md (Ordem da fila, item 2) e o roteiros-sdr.md. O quiz não muda.
-3. **A aba respostas na planilha-sdr.md está atrás da planilha real.** Desde a planilha v4 (18/11/2026, #121), a aba tem onze colunas no fim que o documento não lista: as cinco utm, fbclid, fbp, fbc, id_lead, id_qualificado e qualificado.
+3. **A aba respostas na planilha-sdr.md está atrás da planilha real.** **Respondida (05/12/2026): incluir na próxima versão** (feito na v5). Desde a planilha v4 (18/11/2026, #121), a aba tem onze colunas no fim que o documento não lista: as cinco utm, fbclid, fbp, fbc, id_lead, id_qualificado e qualificado.
    - O que foi feito: nada, porque fica fora da proposta que você aprovou.
    - Recomendação: incluir na próxima versão da planilha-sdr.md, junto com a cascata dos outros documentos.
    - Se decidir diferente: nada muda no ar nem na planilha. É só a descrição.
-4. **A cascata nos outros documentos do funil** (funil.md, roteiros-sdr.md, planta.md e a copy e o briefing do quiz).
+4. **A cascata nos outros documentos do funil** **Respondida (05/12/2026): atualizar agora, num pedido curto** (pedido 28). (funil.md, roteiros-sdr.md, planta.md e a copy e o briefing do quiz).
    - O que foi feito: nada. Pela regra da cascata, só altero com o seu sim.
    - Recomendação: o mesmo que foi feito na planilha-sdr.md, num pedido curto: quem entra, a ordem e o que o SDR faz com quem não é qualificado, depois da pergunta 2.
    - Se decidir diferente: nada muda no ar. São descrições.
