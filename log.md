@@ -9,6 +9,7 @@ Pedido do Otávio (07/12/2026, no Claude Code online, duas mensagens de "mudanç
 - **ficha-de-fatos 13 para 14:** analise-gratuidade com a forma "Gratuito por pouco tempo" (antes, "Sempre gratuita"), o fim e o que vem depois a definir pelo Otávio, e um "Em aberto" com os dois lados (a landing e provas-e-conformidade continuam sem "por pouco tempo"); nas outras menções da ficha, "sempre gratuita" passa a "gratuita", com a remissão ao campo. Motivo: #142.
 - **decisoes 26 para 27:** #142; "Revista por #142" na #124 e na #126. Motivo: o pedido e a resposta acima.
 - **Cascata:** o README da página do quiz depende da ficha v13 e fica para trás sem mudar, porque o pedido diz "nem nos READMEs"; a copy e o briefing do quiz e a landing continuam com "Sempre gratuita". Fica como pergunta ao Otávio.
+- **No ar às 14h38min29s em Brasília (17h38min29s UTC): versão 57ced5cd-c4ab-4c2e-b9a8-ae4434aedc2f, com 100% do tráfego** (versão de volta: b35d875a-20ee-44ba-aa4e-2f85dcfedc4c). Publicada a partir da main, depois do merge do #17 pelo Claude (commit 3bd8b736a46c043f7886aa5b7b710143b938afeb; exceção à regra 7 do Otávio: "você mesmo faz o merge na main e publica"). O merge levou junto o registro do merge do #16. Só o /analise/ mudou no ar. Conferência no ar como aparelho da equipe: 74 de 74. Teste do quiz: 989 de 990; falha só "a capa cabe na primeira tela", em 360 por 640.
 
 ## 2026-12-07 · o merge do #16 pelo Claude (exceção à regra 7)
 
