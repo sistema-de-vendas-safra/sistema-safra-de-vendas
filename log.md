@@ -2,6 +2,14 @@
 
 Toda alteração na base sobe a versão e ganha uma linha aqui, com o motivo. Entradas mais novas no topo.
 
+## 2026-12-07 · o merge do #16 pelo Claude (exceção à regra 7)
+
+Pedido do Otávio (07/12/2026, no Claude Code online; prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md, segunda mensagem): "Autorizo a mesma exceção à regra 7 para o #16: você mesmo faz o merge dele na main. Registre a exceção no log.md, com o commit do merge, e me confirme quando estiver feito."
+
+**A exceção à regra 7, só para o #16:** o #16 (os registros da publicação do pedido 30, commit 6ae67e0) estava aberto, sem conflito, e a main não tinha mudado desde o merge do #15 (8499d11). O Claude fez o merge pelo GitHub, como merge commit, que é o jeito da casa. **O #16 entrou na main pelo commit e433c5f0e7bd5388b393123490f13bced256b056**, às 13h57min49s em Brasília (16h57min49s UTC). Nada mudou no ar: o #16 é só de registros. A regra 7 volta a valer como está no CLAUDE.md: este registro, que só pode ser escrito depois do merge porque cita o commit dele, sobe num pull request novo, para o merge do Otávio.
+
+- prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md: a segunda mensagem, como veio. index.md: a linha de prompts/.
+
 ## 2026-12-07 · publicação do APLICAR-30, parte B (b35d875a)
 
 Pedido do Otávio (07/12/2026, no Claude Code online; prompts/30-marca-do-clique-na-visita-respostas-do-otavio.md): "Autorizo, só para esta publicação, a mesma exceção à regra 7: você mesmo faz o merge do #15 na main, depois de aplicar a v13 e rodar os testes. Registre a exceção no log.md, com o commit do merge. Pode publicar. No fim, me mande a hora exata da publicação e as consultas da parte C." Pelo APLICAR-30 v1. Nenhuma chave no chat nem em arquivo, nenhum dado pessoal, nada enviado ao Triad CRM, nenhuma visita gravada no banco.
