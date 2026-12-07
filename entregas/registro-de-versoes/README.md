@@ -1,20 +1,20 @@
 ---
 id: registro-de-versoes
-versao: 2
+versao: 3
 status: rascunho
 aprovado_por:
   otavio: pendente
 depende_de:
   - id: quiz-01-pagina
-    versao: 20
+    versao: 21
   - id: landing-page-02
-    versao: 10
+    versao: 11
   - id: prototipo-funil-01
     versao: 27
   - id: banco-catalogo-prototipo
     versao: 4
   - id: decisoes
-    versao: 24
+    versao: 25
   - id: ficha-de-fatos
     versao: 13
 desatualizado: true
@@ -50,5 +50,7 @@ Para separar os dados de cada versão no banco: pelo número (`versao_entrega` 2
 ## Estado
 
 **A b está no ar desde 07/12/2026, 10h23min54s em Brasília (13h23min54s UTC), na versão 00524a0a-e9c2-4a89-b168-caee59f022c7 da Cloudflare**, com a landing v10 (e o que a v9 trouxe) e a política v12, sem medição, pelo roteiro entregas/prototipo-funil-01/APLICAR-29.md (v2, a parte B). A a ficou no ar de 05/12/2026, 19h56min03s, até essa hora (f3410d86, a versão de volta). Versão 2 deste registro (07/12/2026): só a data, a hora e o id da publicação nas 41 linhas que diziam "a preencher na publicação". O texto novo da capa do quiz (o selo, a headline, a sub-headline e o bônus acima do botão) chegou em 06/12/2026 e entrou na b (#136), uma linha por elemento. Em 07/12/2026, ainda na b e pelas respostas do Otávio ao pedido 29: o nome novo da Análise, "Análise Estratégica do Funil" (#137), com uma linha para cada lugar onde ele aparece no quiz e duas para a landing, que vai à v10 e ao ar junto com a b (a v9 nunca foi ao ar sozinha: as linhas dela ficam, com o que ela mudou); a mesma jornada para todos depois do relatório (#138), com a pergunta e a resposta da conversa de quem não se qualificou e a jornada fora da página; e o texto da política v12, uma linha por trecho aprovado (T1 a T14, #139), no lugar da linha "pendente".
+
+**Versão 3 (07/12/2026, pedido 30, #140): quatro linhas novas, "a preencher na publicação".** O quiz v21, ainda na b (no banco, versão 3): o evento de visita ao abrir, que o quiz não mandava, e o fbclid na visita, gravado como a marca do clique. A landing v11 (no banco, versão 1): a origem completa na visita (as três utm de texto livre) e o fbclid na visita, também como a marca. Nenhuma letra nova: a mudança é só do que vai ao banco, nada muda na tela, e a hora da publicação separa os dados de antes e de depois (pergunta da resposta do pedido 30). Vão ao ar pelo roteiro entregas/prototipo-funil-01/APLICAR-30.md.
 
 Rascunho até o Otávio aprovar o formato. Desatualizado porque depende de documentos marcados (nucleo/regras/versionamento.md, 11.1).

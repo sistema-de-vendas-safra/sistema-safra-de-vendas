@@ -1,6 +1,6 @@
 ---
 id: landing-page-02
-versao: 10
+versao: 11
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -8,13 +8,13 @@ aprovado_por:
   euclides: pendente
 depende_de:
   - id: garcom
-    versao: 7
+    versao: 9
   - id: planta-do-banco
-    versao: 6
+    versao: 8
   - id: banco-catalogo-prototipo
     versao: 3
   - id: decisoes
-    versao: 24
+    versao: 25
   - id: ficha-de-fatos
     versao: 13
   - id: quiz-01-copy
@@ -25,6 +25,8 @@ desatualizado: true
 ---
 
 # Landing-page-02 · página de vendas do Sistema de Vendas Safra
+
+**Versão 11 (07/12/2026, pedido 30, decisão do Otávio #140): a origem completa e a marca do clique na visita.** Só no programa do fim do index.html; nada muda na tela nem em assets/. (1) A visita passa a levar a origem completa, como o quiz: utm_source e utm_campaign como antes, e utm_medium, utm_content e utm_term saneadas como no quiz (em minúsculas; letras, números, hífen e sublinhado, até 100; fora disso, ou sem elas, vazias, 10.8). Até a v10, a visita da landing levava só utm_source e utm_campaign. (2) A visita leva o fbclid do endereço, o código do clique da Meta, como veio, se estiver no formato (letras, números, hífen e sublinhado, até 500); fora dele, ou sem ele, a visita vai sem o campo. O garçom v9 troca o código por uma marca feita com uma chave secreta antes de gravar (entregas/garcom/README.md, v9): no banco, a visita guarda só a marca, e o painel conta as visualizações de página pelas marcas diferentes. O repasse ao quiz (as utm, o fbclid e o id_sessao no endereço de /analise/) não muda. No banco, continua a versão 1: a hora da publicação separa os dados (registro de versões). Teste: nucleo/ferramentas/prints/testar-landing-02.js v4, com a seção nova da visita, em 375 (uma visita só por abertura, com as cinco utm e o fbclid como veio; a visita passa nas conferências do garçom v9, e pelo garçom, com uma chave de mentira, o código vira a marca de 32 caracteres; um fbclid com espaço, com ponto, de 501 caracteres ou vazio não vai, e a visita vai assim mesmo; sem nada no endereço, as cinco utm vazias e sem fbclid), rodado inteiro em 07/12/2026 numa máquina Linux na nuvem: **62 de 62** (as 53 da v10 e 9 novas), em 4 minutos. Os prints não foram regravados. Ponta a ponta, o ensaio v23. Publicação pelo roteiro entregas/prototipo-funil-01/APLICAR-30.md.
 
 **Versão 10 (07/12/2026, pedido 29, decisão do Otávio #137).** "'Análise Estratégica do Funil' passa a ser o nome da Análise em tudo, ainda na b: [...] as chamadas da landing (v10)". No programa (assets/index-BSwcbsoR.js), as 20 vezes em que o nome aparece passam de "Análise Estratégica do Sistema de Vendas" a "Análise Estratégica do Funil" (ficha-de-fatos#analise-nome-publico, v13): as nove chamadas "Faça uma Análise Estratégica do Funil", nas duas versões da página (18 vezes), e o título pequeno no alto da seção da oferta (08), em letra de forma, acima do selo "Sem custo, sem prazo" (o cartão da oferta, logo abaixo, tem só "Análise Estratégica" e não muda) (nós 411:202 no computador e 473:5158 no celular; 2 vezes). O "Fazer a Análise" do cabeçalho não muda, nem o tamanho de nenhum botão nem a regra da frase do aceite: a chamada, mais curta, fica mais estreita porque a largura dela sempre foi a do texto, e a frase embaixo dela continua com a letra que cabe (12 px nas chamadas e 7,5 px no cabeçalho, como na v9; medido pelo teste). Teste: nucleo/ferramentas/prints/testar-landing-02.js v3, que passa a conferir o nome novo nas chamadas e no cartão e o nome de antes em nenhum texto, em 1440, 375 e 360: **53 de 53**, em 4 minutos, em 07/12/2026, numa máquina Linux na nuvem. Os prints topo e oferta, em 1440 e 375, refeitos com o nome novo. Vai ao ar com a versão b do quiz (entregas/prototipo-funil-01/APLICAR-29.md). No banco, continua a versão 1 (resposta do Otávio à pergunta 3 do pedido 29, #139).
 
@@ -286,7 +288,7 @@ As fotos e os nomes que aparecem nos prints (o Júnior e o Euclides, no topo, e 
 
 - **Endereço.** A página fica na raiz do site (/). Os caminhos dela começam na raiz (/assets/, /a/, /fontes/), então ela não funciona em outra pasta nem aberta direto do arquivo.
 - **Botões.** O "Fazer a Análise" do cabeçalho e as nove chamadas "Faça uma Análise Estratégica do Funil" (até a v7, "do seu Sistema de Vendas"; da v8 à v9, "do Sistema de Vendas") levam a /analise/ (v5; #120; até a v4, a /quiz/) com as utm do endereço (as que existirem) e o código de sessão da visita, no parâmetro id_sessao (10.5). Antes, elas só rolavam a página. Vale para as chamadas que o programa da página desenha como botão e, também, para as que ele desenha como bloco: a do cabeçalho no celular (desde a v3) e, desde a v4, a do topo da página no celular e a do cartão da oferta (seção 08), no computador e no celular. Não sobra chamada que não leve ao quiz: são 10 em cada largura (lista em "O que mudou na versão 4").
-- **Visita.** Ao abrir, a página manda a visita ao garçom (POST /api/evento) como entrega landing-page-02, versão 1, sem dado de pessoa (18.5). O banco só aceita a visita depois da linha nova do catálogo (dados/banco/catalogo-prototipo.sql, v3). Sem ela, a visita é recusada e o resto funciona igual.
+- **Visita.** Ao abrir, a página manda a visita ao garçom (POST /api/evento) como entrega landing-page-02, versão 1, sem dado de pessoa (18.5). Desde a v11 (#140), com as cinco utm e o fbclid do endereço, se estiver no formato; o garçom v9 grava no lugar dele a marca do clique. O banco só aceita a visita depois da linha nova do catálogo (dados/banco/catalogo-prototipo.sql, v3). Sem ela, a visita é recusada e o resto funciona igual.
 - **Montagem.** entregas/prototipo-funil-01/montar-site.mjs copia index.html, assets/ e a/ para a raiz do site, e a Geist para /fontes/.
 
 ## Como ver na máquina

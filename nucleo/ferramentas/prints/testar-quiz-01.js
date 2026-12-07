@@ -1,4 +1,4 @@
-// Teste do quiz-01 (entregas/quizzes/quiz-01/pagina/index.html, v20), sem rede de verdade.
+// Teste do quiz-01 (entregas/quizzes/quiz-01/pagina/index.html, v21), sem rede de verdade.
 // Uso: node nucleo/ferramentas/prints/testar-quiz-01.js
 // A página é servida por um servidorzinho em 127.0.0.1, só durante o teste, em /analise/ (como no site
 // do protótipo, desde a decisão #120; antes, em /quiz/), com as fontes em /analise/fontes/ tiradas de nucleo/ferramentas/fontes/ (como faz o montador).
@@ -90,6 +90,9 @@
 // v20 da página (06/12/2026; pedido 29, #135, a versão b): versao_entrega 3 no início e no fim do quiz; a seção da medição refeita para
 // o aceite no clique (acima); na seção v17, a escolha de cookies vira o primeiro clique num botão com data-aceite da sessão, sempre
 // aceitou, uma vez (E4), e o aparelho da equipe entra pelo botão, sem aviso (E5).
+// v21 da página (07/12/2026; pedido 30, #140): ao abrir, a visita sai antes do início do quiz, com as mesmas etiquetas, sessão e utm
+// (item 1); e a seção 12b, em 375: o fbclid do endereço vai na visita, como veio, e só nela (o início do quiz e o clique sem ele,
+// o fim do quiz com ele, como antes), nas conferências do garçom v9; fora do formato, ou sem ele, a visita vai sem o campo.
 const { chromium } = require('playwright-core');
 const path = require('path');
 const fs = require('fs');
@@ -641,7 +644,12 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     await t.page.waitForTimeout(300);
     let ini = doTipo(t, 'inicio_quiz');
     const ei = ini[0] && ini[0].pacote.evento;
-    conferir(ini.length === 1 && t.ordem[0] === 'evento:inicio_quiz', 'exemplo: um início do quiz, mandado quando o quiz abre (10.6; 18.5)');
+    conferir(ini.length === 1 && t.ordem[0] === 'evento:visita' && t.ordem[1] === 'evento:inicio_quiz', 'exemplo: uma visita (v21) e um início do quiz, nessa ordem, mandados quando o quiz abre (10.6; 18.5)');
+    // v21 (pedido 30, #140): a visita do quiz, com as mesmas etiquetas, sessão e utm do início, sem fbclid (não há no endereço)
+    { const vis = doTipo(t, 'visita'), ev = vis[0] && vis[0].pacote.evento;
+      const iguais = ev && ei && ['funil', 'entrega', 'versao_entrega', 'utm_source', 'utm_campaign', 'utm_medium', 'utm_content', 'utm_term', 'id_sessao'].every(k => ev[k] === ei[k]);
+      conferir(vis.length === 1 && iguais && !('fbclid' in ev) && Object.keys(vis[0].pacote).join() === 'evento' && garcom.conferirEvento(vis[0].pacote) === null && vis[0].endereco === BASE + 'api/evento',
+        'exemplo (v21): a visita do quiz com as mesmas etiquetas, sessão e utm do início, sem pessoa e sem fbclid, nas conferências do garçom v9 (' + (vis[0] && garcom.conferirEvento(vis[0].pacote)) + ')'); }
     conferir(ini[0] && ini[0].metodo === 'POST' && ini[0].tipo === 'application/json' && ini[0].endereco === BASE + 'api/evento', 'exemplo: início do quiz por POST, application/json, na mesma origem (/api/evento)');
     conferir(ini[0] && garcom.conferirEvento(ini[0].pacote) === null, 'exemplo: início do quiz passa nas conferências do garçom v4 (' + (ini[0] && garcom.conferirEvento(ini[0].pacote)) + ')');
     conferir(ei && ei.funil === 'funil-01' && ei.entrega === 'quiz-01' && ei.versao_entrega === 3 && ei.utm_source === 'bio' && ei.utm_campaign === 'funil-01' && FORMATO_SESSAO.test(ei.id_sessao), 'exemplo: início com etiquetas funil-01, quiz-01, versão 3 (a b; v20), utm do endereço e sessão no formato do banco');
@@ -1052,6 +1060,40 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
     p = t.pacotes[0];
     conferir(p && eu12 && p.evento.utm_medium === eu12.utm_medium && p.evento.utm_content === eu12.utm_content && p.evento.utm_term === eu12.utm_term, 'utm na abertura (v14): o fim do quiz leva as mesmas três que o início');
     await t.ctx.close();
+
+    // 12b. (v21; pedido 30, #140) O fbclid do endereço: na visita, como veio (o garçom v9 troca pela marca), e só nela entre os
+    // eventos; o fim do quiz continua com ele (#121). Fora do formato, a visita vai sem o campo. Só em 375.
+    if (largura === 375) {
+      const CODIGO = 'IwAR0abc_DEF-123';
+      t = await abrir(browser, largura, PAGINA.replace('utm_source=bio', 'utm_source=meta-ads') + '&utm_medium=paid&utm_content=video-01&fbclid=' + CODIGO, [201], 201);
+      await naTela(t.page, 'abertura');
+      await t.page.waitForTimeout(500);
+      const vis = doTipo(t, 'visita'), ini12 = doTipo(t, 'inicio_quiz');
+      const ev = vis[0] && vis[0].pacote.evento, ie = ini12[0] && ini12[0].pacote.evento;
+      conferir(vis.length === 1 && ev && ev.fbclid === CODIGO && ev.utm_source === 'meta-ads' && ev.utm_medium === 'paid' && ev.utm_content === 'video-01' && garcom.conferirEvento(vis[0].pacote) === null,
+        'fbclid (v21): a visita leva o código como veio e a origem completa, nas conferências do garçom v9 (' + (ev ? [ev.utm_source, ev.utm_medium, ev.utm_content, ev.fbclid].join(' | ') : 'sem visita') + ')');
+      conferir(ini12.length === 1 && ie && !('fbclid' in ie) && garcom.conferirEvento(ini12[0].pacote) === null && ie.id_sessao === ev.id_sessao,
+        'fbclid (v21): o início do quiz vai sem ele, na mesma sessão da visita');
+      await ateContato(t.page, ELIMINATORIO, largura, false);
+      await t.page.click('#enviar');
+      await naTela(t.page, 'conversa');
+      await opcao(t.page, 'Sim, eu quero');
+      await t.page.waitForTimeout(500);
+      p = t.pacotes[0];
+      const cl12 = doTipo(t, 'interesse_pos_relatorio');
+      conferir(p && p.evento.fbclid === CODIGO && cl12.length === 1 && !('fbclid' in cl12[0].pacote.evento) && garcom.conferirEvento(cl12[0].pacote) === null,
+        'fbclid (v21): o fim do quiz continua com o código inteiro (#121), e o clique vai sem ele');
+      conferir(t.eventos.filter(x => x.pacote && 'fbclid' in x.pacote.evento).length === 1, 'fbclid (v21): entre os eventos de /api/evento, só a visita leva o fbclid');
+      await t.ctx.close();
+      for (const [nome, valor] of [['com espaço', 'IwAR0%20abc'], ['com ponto', 'IwAR0.abc'], ['de 501 caracteres', 'a'.repeat(501)]]) {
+        t = await abrir(browser, largura, PAGINA + '&fbclid=' + valor, [201], 201);
+        await naTela(t.page, 'abertura');
+        await t.page.waitForTimeout(400);
+        const v2 = doTipo(t, 'visita');
+        conferir(v2.length === 1 && !('fbclid' in v2[0].pacote.evento) && garcom.conferirEvento(v2[0].pacote) === null, 'fbclid (v21) ' + nome + ': a visita vai sem o campo');
+        await t.ctx.close();
+      }
+    }
 
     // 13. (v14; pedido 24, 24.2) Um robô que preenche a armadilha: o pacote leva o que ele escreveu, o garçom v7 recusa (armadilha) e,
     // com a recusa (o garçom de mentira responde 422, como o de verdade), a página mostra o aviso: nada de recusa em silêncio

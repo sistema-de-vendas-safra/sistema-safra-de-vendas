@@ -1,6 +1,6 @@
 ---
 id: quiz-01-pagina
-versao: 20
+versao: 21
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -16,17 +16,17 @@ depende_de:
   - id: ficha-de-fatos
     versao: 13
   - id: planta-do-banco
-    versao: 6
+    versao: 8
   - id: funil-01
     versao: 5
   - id: lacunas
     versao: 13
   - id: garcom
-    versao: 8
+    versao: 9
   - id: decisoes
-    versao: 24
+    versao: 25
   - id: landing-page-02
-    versao: 10
+    versao: 11
   - id: politica-de-privacidade
     versao: 12
   - id: aviso-de-cookies
@@ -35,6 +35,8 @@ desatualizado: true
 ---
 
 # Quiz-01 · página
+
+**Versão 21 (07/12/2026, pedido 30, decisão do Otávio #140): a visita com a marca do clique.** Ao abrir, o quiz passa a mandar o evento de visita ao garçom (POST /api/evento), antes do início do quiz: até a v20, o quiz mandava só o início, e a visita era só da landing. A visita vai com as mesmas etiquetas do início (quiz-01, versão 3), a mesma sessão e as cinco utm, e com o fbclid do endereço (o código do clique da Meta, como veio, se estiver no formato: letras, números, hífen e sublinhado, até 500; fora dele, ou sem ele, a visita vai sem o campo). O garçom v9 troca o código por uma marca feita com uma chave secreta antes de gravar (entregas/garcom/README.md, v9): no banco, a visita guarda só a marca, e o painel conta as visualizações de página pelas marcas diferentes. O início do quiz e o clique no fim continuam sem fbclid; o fim do quiz continua com o código inteiro, só para o envio do servidor (#121). Nada muda na tela, no dataLayer nem no pacote do fim. `versao_entrega` continua 3 (a b): a hora da publicação separa os dados de antes e de depois (#139; pergunta da resposta do pedido 30). Um efeito: quem abre o quiz direto, sem passar pela landing, passa a ter visita, e a primeira_visita_em do fim do quiz (migração 003) deixa de ficar vazia para essa pessoa. Teste: nucleo/ferramentas/prints/testar-quiz-01.js, com a visita conferida em cada largura (a primeira a sair, com as etiquetas, a sessão e as utm do início, sem fbclid quando o endereço não tem) e a seção nova 12b, em 375 (com o fbclid no endereço, só a visita o leva; o início e o clique, não; o fim, com o código inteiro; e um fbclid fora do formato não vai), rodado inteiro em 07/12/2026 numa máquina Linux na nuvem: **990 conferências, todas certas** (eram 980; 10 novas: a visita conferida em cada uma das três larguras e as 7 da seção 12b). Os prints da pasta prints/ não foram regravados. Ponta a ponta, o ensaio v23. Publicação pelo roteiro entregas/prototipo-funil-01/APLICAR-30.md, depois da migração 008 e da chave do garçom.
 
 **Ainda na versão 20 (07/12/2026, pedido 29, respostas do Otávio: #137, #138 e #139).** Duas mudanças, ainda na b (no banco, versão 3; as respostas, como vieram, em prompts/29-quiz-versao-b-respostas-do-otavio.md). (1) **O nome novo da Análise** (#137: "Análise Estratégica do Funil" passa a ser o nome da Análise em tudo). O fato `analise_nome_publico` ganha o valor da ficha-de-fatos v13, e o selo da capa volta a ser o fato (de 06/12 a 07/12, era o mesmo texto escrito à mão). Com isso, o título da aba, o selo, o relatório de exemplo da capa, o painel do diagnóstico ao lado das perguntas, o relatório do fim, o passo do cabeçalho no relatório e a tela de erro dizem "Análise Estratégica do Funil". O nome de antes, "Análise Estratégica do Sistema de Vendas", fica só no comentário do fato, como histórico. Nenhum botão mudou de tamanho, e o título do cabeçalho ficou (resposta 9). (2) **A mesma jornada para todos** (#138: a jornada de quem não se qualificou passa a ser idêntica à do qualificado; substitui a decisão de 05/12/2026, a opção b da v19). Quem não se qualificou vê na conversa a pergunta do qualificado, "Quer uma conversa gratuita comigo? Eu te apresento um plano de ação de 90 dias para aumentar a eficácia do sistema de vendas da sua empresa.", e, depois do "Sim, eu quero", a mesma resposta, "Fechou, [nome]. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar." O critério do fim (#132) continua decidindo só o que não aparece na tela: o qualificado e o id_qualificado do pacote, o quiz_qualificado do dataLayer (e, pelo GTM, o LeadQualificado da Meta), a coluna "qualificado" da planilha do SDR e o aviso no WhatsApp; a coluna fica para a prioridade e para as contas. Os relatórios de não qualificado abertos pelo painel "Telas", só para revisão, ainda terminam com o "Tenho interesse" (pergunta 22 da parte 2 da resposta do pedido 29). O bônus (fato `analise_bonus`) passa a decidido (#136; o Júnior confirmou, #139); o texto na tela não muda. Perguntas, pontuação, cálculo, relatórios, a frase do aceite, a caixa de aceite do contato e o pacote continuam iguais. Teste: nucleo/ferramentas/prints/testar-quiz-01.js, com o nome novo no título da aba, no selo e no relatório de exemplo da capa (e o nome de antes em nenhum lugar do texto visível), no relatório do fim, e a conversa de quem não se qualificou com o texto do qualificado (e nenhum pedaço da opção b), rodado inteiro em 07/12/2026 numa máquina Linux na nuvem: **980 conferências, todas certas** (eram 971; 9 novas, cada uma nas três larguras: o nome na capa, o nome no relatório do fim e nenhum texto da opção b na conversa de quem não se qualificou), em 12 minutos. A primeira rodada pegou 2 falhas do próprio teste, em 375 e 360: a conferência do relatório do fim lia o texto da página inteira, com o programa junto, e achava o nome de antes no comentário do fato; passou a ler só o texto visível, sem mudança na página. Os prints da pasta prints/ não foram regravados. Ponta a ponta, o ensaio v22.
 
