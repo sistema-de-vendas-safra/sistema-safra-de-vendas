@@ -20,3 +20,21 @@ Os trechos da política T1 a T14: aprovados. Entram na v12, junto com a b.
 Registre no registro de versões também a mudança da jornada do não qualificado e a do nome, com o antes e o depois.
 
 Aplique, rode os testes e pare antes de publicar. Depois me diga, em ordem, o que falta: a linha do catálogo, os merges (#13 e #14) e a publicação, com o tempo de cada um.
+
+---
+
+## Segunda mensagem (07/12/2026, depois da parte 2 da resposta)
+
+Colada na conversa com o Claude Code online em 07/12/2026, como veio.
+
+A1 feita, três linhas.
+
+Autorizo, só para esta publicação, uma exceção à regra 7: você mesmo faz o merge do #13 e, depois de trazer a main para o #14 e rodar os testes, o merge do #14 na main. Registre a exceção no log.md, com os dois commits de merge.
+
+Respostas da parte 2:
+20. Mantém o texto idêntico para todos, como a #138 manda.
+21. De acordo: a política não depende do aviso de cookies.
+22. De acordo: fica como está e sai no pedido de limpeza, junto com a copy v9.
+23. De acordo: as duas frases entram no pedido curto da cascata do #13.
+
+Com o #14 na main e os testes passando, pode publicar. No fim, me mande a hora exata da publicação e a consulta da C1.
