@@ -1,5 +1,5 @@
 // Ensaio geral do protótipo do funil-01, ponta a ponta, sem serviço real (etapa 25)
-// id: ensaio-prototipo-funil-01 · versao 22 · rascunho · otavio: pendente (ver README.md desta pasta)
+// id: ensaio-prototipo-funil-01 · versao 23 · rascunho · otavio: pendente (ver README.md desta pasta)
 //
 // Um comando só, de dentro desta pasta:   npm run ensaio
 // ou da raiz do repositório:              node nucleo/ferramentas/ensaio/ensaio.mjs
@@ -103,6 +103,12 @@
 //  o título do quiz e as chamadas da landing-page-02 v10 ("Faça uma Análise Estratégica do Funil"), no site montado e no ar, sem
 //  o nome de antes. A mesma jornada para todos: o TESTE Paulo Ensaio (não qualificado) passa pela mesma conversa do qualificado,
 //  com a mesma pergunta e a mesma resposta ao "Sim" (até a v21, a opção b da #134).
+//  (v23; pedido 30, decisão do Otávio #140, 07/12/2026) A marca do clique da Meta na visita. A migração 008 entra depois da 007
+//  (duas vezes, os dados de antes iguais; conferir.sql v9, 23 de 24 antes e 24 de 24 depois). O garçom v9 recebe a chave da marca
+//  (CHAVE_MARCA_DO_CLIQUE, de mentira, como as outras chaves) e troca o fbclid da visita pela marca (HMAC-SHA256 com a chave, 32
+//  caracteres hexadecimais). A landing-page-02 v11 manda na visita as cinco utm e o fbclid, e o quiz v21 manda também a visita ao
+//  abrir. No banco, refeita aqui à parte: as duas visitas de um mesmo clique (a da landing e a do quiz) com a mesma marca; outro
+//  clique, outra marca; sem anúncio, sem marca; o fim do quiz com o código inteiro (#121); nenhuma visita com o código inteiro.
 //
 // Só valores de mentira, gerados em tempo de execução. Só 127.0.0.1. Dados de pessoa de teste,
 // marcados (#102): nome começando por TESTE, e-mail @teste.invalid. Nada é gravado no repositório:
@@ -113,7 +119,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { createInterface } from 'node:readline';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHmac } from 'node:crypto';
 import { readFileSync, writeFileSync, copyFileSync, mkdtempSync, rmSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, normalize, extname } from 'node:path';
@@ -165,7 +171,9 @@ const CHAVE_PUBLICAVEL = mentira('publicavel');
 const CHAVE_SECRETA = mentira('secreta');
 const CHAVE_PLANILHA = mentira('planilha');
 const CHAVE_PLANILHA_ERRADA = mentira('planilha');
-const SEGREDOS = [CHAVE_PUBLICAVEL, CHAVE_SECRETA, CHAVE_PLANILHA, CHAVE_PLANILHA_ERRADA];
+// v23 (pedido 30, #140): a chave da marca do clique, de mentira, como as outras (mais de 32 caracteres)
+const CHAVE_MARCA = mentira('marca');
+const SEGREDOS = [CHAVE_PUBLICAVEL, CHAVE_SECRETA, CHAVE_PLANILHA, CHAVE_PLANILHA_ERRADA, CHAVE_MARCA];
 
 // Pessoas de teste (#102). Telefones só com zeros e um dígito no fim; nenhum número real.
 // No navegador (pela página):
@@ -454,6 +462,7 @@ async function principal() {
   const MIGRACAO_004 = readFileSync(join(RAIZ, 'dados/banco/migracoes/004-utm-na-abertura-e-recusas.sql'), 'utf8');
   const MIGRACAO_006 = readFileSync(join(RAIZ, 'dados/banco/migracoes/006-etapas-do-quiz.sql'), 'utf8');
   const MIGRACAO_007 = readFileSync(join(RAIZ, 'dados/banco/migracoes/007-planilha-com-todos-os-leads.sql'), 'utf8');
+  const MIGRACAO_008 = readFileSync(join(RAIZ, 'dados/banco/migracoes/008-marca-do-clique-na-visita.sql'), 'utf8');
   const CONFERIR = readFileSync(join(RAIZ, 'dados/banco/conferir.sql'), 'utf8');
   const CATALOGO = readFileSync(join(RAIZ, 'dados/banco/catalogo-prototipo.sql'), 'utf8');
 
@@ -470,7 +479,7 @@ async function principal() {
       if (!l.ok) conferir(false, rotulo + ' · conferir.sql ' + l.n + ' (' + l.conferencia + '): encontrado ' + l.encontrado);
     }
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.ok === true && final.encontrado === '23 de 23',
+    conferir(final && final.ok === true && final.encontrado === '24 de 24',
       rotulo + ' · conferir.sql: linha "tudo certo" = ' + (final && final.ok) + ' (' + (final && final.encontrado) + ')');
   }
   {
@@ -478,7 +487,7 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.ok === false && final.encontrado === '11 de 23' && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]),
+    conferir(final && final.ok === false && final.encontrado === '11 de 24' && JSON.stringify(falsas) === JSON.stringify([4, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]),
       'antes das migrações · conferir.sql avisa que faltam as migrações: false nas linhas ' + falsas.join(', ') + ' (' + (final && final.encontrado) + ')');
   }
 
@@ -556,7 +565,7 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '16 de 23' && JSON.stringify(falsas) === '[4,8,19,20,21,22,23]',
+    conferir(final && final.encontrado === '16 de 24' && JSON.stringify(falsas) === '[4,8,19,20,21,22,23,24]',
       'depois da 001 e antes da 002 · conferir.sql v7 avisa nas linhas 19 a 23 e, pelas portas registrar_recusa e registrar_medicao que só a 004 e a 006 criam, nas 4 e 8 (' + (final && final.encontrado) + ')');
   }
   // v12: a migração 002 (as respostas completas na função da planilha) duas vezes, sobre os mesmos dados
@@ -590,7 +599,7 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '18 de 23' && JSON.stringify(falsas) === '[4,8,21,22,23]',
+    conferir(final && final.encontrado === '18 de 24' && JSON.stringify(falsas) === '[4,8,21,22,23,24]',
       'depois da 003 e antes da 004 · conferir.sql v7 avisa nas linhas 4, 8, 21, 22 e 23 (' + (final && final.encontrado) + ')');
   }
   // v16 (pedido 24): a migração 004 (as utm de texto livre na abertura e a contagem das recusas) duas vezes, sobre os mesmos dados
@@ -612,7 +621,7 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '19 de 23' && JSON.stringify(falsas) === '[4,8,22,23]',
+    conferir(final && final.encontrado === '19 de 24' && JSON.stringify(falsas) === '[4,8,22,23,24]',
       'depois da 004 e antes da 006 · conferir.sql v7 avisa nas linhas 4, 8, 22 e 23 (' + (final && final.encontrado) + ')');
   }
   // v18 (pedido 25): a migração 006 (as etapas do quiz, as barreiras do contato e a escolha dos cookies) duas vezes, sobre os mesmos dados
@@ -636,7 +645,7 @@ async function principal() {
     const linhas = await linhasDoConferir();
     const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
     const final = linhas.find(l => l.n === 99);
-    conferir(final && final.encontrado === '22 de 23' && JSON.stringify(falsas) === '[23]',
+    conferir(final && final.encontrado === '22 de 24' && JSON.stringify(falsas) === '[23,24]',
       'depois da 006 e antes da 007 · conferir.sql v7 avisa só na linha 23 (' + (final && final.encontrado) + ')');
   }
   // v19 (pedido 26): a migração 007 (quem entra na planilha: o qualificado do fim do quiz) duas vezes, sobre os mesmos dados
@@ -651,6 +660,27 @@ async function principal() {
     const h = await esquemaAtual();
     if (vez === 'primeira') esquemaDa007 = h;
     else conferir(h === esquemaDa007, 'migração 007, segunda vez: restrições, colunas, funções e permissões iguais às da primeira');
+  }
+  {
+    // v23 (pedido 30, #140): entre a 007 e a 008, o conferir.sql v9 avisa só na linha 24 (falta a 008, a marca do clique na visita)
+    const linhas = await linhasDoConferir();
+    const falsas = linhas.filter(l => l.n !== 99 && !l.ok).map(l => l.n);
+    const final = linhas.find(l => l.n === 99);
+    conferir(final && final.encontrado === '23 de 24' && JSON.stringify(falsas) === '[24]',
+      'depois da 007 e antes da 008 · conferir.sql v9 avisa só na linha 24 (' + (final && final.encontrado) + ')');
+  }
+  // v23 (pedido 30, #140): a migração 008 (a marca do clique na visita) duas vezes, sobre os mesmos dados
+  let esquemaDa008 = null;
+  for (const vez of ['primeira', 'segunda']) {
+    let erro = null;
+    try { await comoDono(MIGRACAO_008); } catch (e) { erro = e; }
+    conferir(!erro, 'migracoes/008-marca-do-clique-na-visita.sql aplicada pelo dono, ' + vez + ' vez, sem erro' + (erro ? ' (' + erro.message + ')' : ''));
+    const depois = await fotografia();
+    conferir(JSON.stringify(depois) === JSON.stringify(antesDaMigracao),
+      'migração 008, ' + vez + ' vez: os dados de antes não mudaram (' + depois.pessoas + ' pessoas e ' + depois.eventos + ' eventos, cada linha igual)');
+    const h = await esquemaAtual();
+    if (vez === 'primeira') esquemaDa008 = h;
+    else conferir(h === esquemaDa008, 'migração 008, segunda vez: restrições, colunas, funções e permissões iguais às da primeira');
   }
   fotografiaDeAntesInicial = await fotografiaDeAntes(naFila, db);
   await rodarConferir('depois das migrações');
@@ -805,9 +835,10 @@ async function principal() {
     const semEnderecoReal = !/supabase\.co|workers\.dev|gotriad/.test(semComentario) && !/^\s*\[\[?routes?\]?\]|^\s*routes?\s*=|custom_domain/m.test(semComentario);
     conferir(trocou === 6 && semEnderecoReal && !!ORIGEM_ANTIGA_DE_VERDADE, 'configuração temporária fora do repositório: só main, assets, SUPABASE_URL, ORIGEM_PERMITIDA e ENDERECO_ANTIGO trocados e o bloco do Custom Domain tirado (v10); nenhum endereço real e nenhuma rota');
     writeFileSync(join(temp, 'wrangler.toml'), config);
-    // Os três segredos, de mentira, num arquivo da pasta temporária (nunca no repositório)
+    // Os quatro segredos (v23: com a CHAVE_MARCA_DO_CLIQUE), de mentira, num arquivo da pasta temporária (nunca no repositório)
     writeFileSync(join(temp, 'segredos-de-mentira.env'),
-      'SUPABASE_CHAVE_PUBLICAVEL=' + CHAVE_PUBLICAVEL + '\nSUPABASE_CHAVE_SECRETA=' + CHAVE_SECRETA + '\nCHAVE_PLANILHA=' + CHAVE_PLANILHA + '\n');
+      'SUPABASE_CHAVE_PUBLICAVEL=' + CHAVE_PUBLICAVEL + '\nSUPABASE_CHAVE_SECRETA=' + CHAVE_SECRETA + '\nCHAVE_PLANILHA=' + CHAVE_PLANILHA +
+      '\nCHAVE_MARCA_DO_CLIQUE=' + CHAVE_MARCA + '\n');
     if (!(trocou === 6 && semEnderecoReal)) throw new Error('configuração temporária fora do esperado; o wrangler não foi ligado');
 
     // A trava de rede (rede-so-local.cjs), copiada para a pasta temporária (sem espaço no caminho, para o NODE_OPTIONS):
@@ -861,7 +892,8 @@ async function principal() {
     };
     // v10: o contorno passa a ENDERECO_ANTIGO de mentira e monta o pedido com o nome que veio no cabeçalho Host, como o workerd
     const env = { ASSETS, SUPABASE_URL: URL_SUPABASE, ORIGEM_PERMITIDA: BASE, ENDERECO_ANTIGO,
-      SUPABASE_CHAVE_PUBLICAVEL: CHAVE_PUBLICAVEL, SUPABASE_CHAVE_SECRETA: CHAVE_SECRETA, CHAVE_PLANILHA: CHAVE_PLANILHA };
+      SUPABASE_CHAVE_PUBLICAVEL: CHAVE_PUBLICAVEL, SUPABASE_CHAVE_SECRETA: CHAVE_SECRETA, CHAVE_PLANILHA: CHAVE_PLANILHA,
+      CHAVE_MARCA_DO_CLIQUE: CHAVE_MARCA };
     const logOriginal = console.log;
     const srv = http.createServer(async (req, res) => {
       const partes = [];
@@ -1353,8 +1385,12 @@ async function principal() {
   {
     const s1 = await eventosDaSessao(q1.sessao);
     const vis = s1.find(e => e.tipo === 'visita'), ini = s1.find(e => e.tipo === 'inicio_quiz');
-    conferir(s1.map(e => e.tipo).join(',') === 'visita,inicio_quiz,fim_quiz,interesse_pos_relatorio',
-      'banco · a sessão do lead A tem, na ordem, visita, início do quiz, fim do quiz e o clique da conversa gratuita (' + s1.map(e => e.tipo).join(', ') + ')');
+    // v23 (quiz-01-pagina v21; #140): o quiz manda também a visita ao abrir, junto com o início (os dois sem esperar resposta, em
+    // qualquer ordem de chegada): a sessão tem a visita da landing, a do quiz e o início, e depois o fim e o clique
+    const tipos1 = s1.map(e => e.tipo);
+    conferir(tipos1.length === 5 && tipos1[0] === 'visita' && tipos1.slice(1, 3).sort().join(',') === 'inicio_quiz,visita' && tipos1.slice(3).join(',') === 'fim_quiz,interesse_pos_relatorio'
+        && s1.filter(e => e.tipo === 'visita').map(e => e.entrega).join(',') === 'landing-page-02,quiz-01',
+      'banco · a sessão do lead A tem a visita da landing, a visita do quiz (v21) e o início do quiz, e depois o fim do quiz e o clique da conversa gratuita (' + tipos1.join(', ') + ')');
     conferir(vis && vis.entrega === 'landing-page-02' && vis.versao_entrega === 1 && vis.utm_source === 'bio' && vis.utm_campaign === 'funil-01' && vis.id_pessoa === pa.id_pessoa && vis.gravado_por === 'garcom',
       'banco · visita: landing-page-02 versão 1, utm bio e funil-01, gravada pelo garçom sem pessoa e ligada à pessoa pelo fim do quiz da mesma sessão (6.2)');
     conferir(ini && ini.entrega === 'quiz-01' && ini.versao_entrega === 3 && ini.id_pessoa === pa.id_pessoa && ini.lead_score_faixa === null && ini.respostas === null,
@@ -1398,6 +1434,26 @@ async function principal() {
     conferir(ini4 && ini4.utm_medium === 'cpc' && ini4.utm_content === 'teste' && ini4.utm_term === '' && ini3 && ini3.utm_medium === '' && ini3.utm_content === 'teste' && iniA && iniA.utm_medium === '' && iniA.utm_content === '' && iniA.utm_term === '',
       'banco · início do quiz (v16): utm_medium "cpc" (de CPC) e utm_content "teste" na faixa b, utm_content "teste" no corte, as três vazias no lead A; utm_term vazia em todos, como veio (' +
       [ini4, ini3, iniA].map(e => e ? [e.utm_medium, e.utm_content, e.utm_term].map(v => v || '·').join('/') : 'sem início').join('; ') + ')');
+    // v23 (pedido 30, #140): a marca do clique na visita, feita pelo garçom v9 com a chave de mentira; refeita aqui, à parte
+    {
+      const marca = codigo => createHmac('sha256', CHAVE_MARCA).update(codigo).digest('hex').slice(0, 32);
+      const s3 = await eventosDaSessao(q3.sessao), s4 = await eventosDaSessao(q4.sessao), sA = await eventosDaSessao(q1.sessao);
+      const visitas = sx => sx.filter(e => e.tipo === 'visita').sort((a, b) => a.entrega.localeCompare(b.entrega));
+      const vis3 = visitas(s3), vis4 = visitas(s4), visA = visitas(sA);
+      conferir(vis4.length === 2 && vis4.map(e => e.entrega + ' ' + e.versao_entrega).join(',') === 'landing-page-02 1,quiz-01 3' && vis4.every(e => e.fbclid === marca('IwAR_Teste-1')),
+        'banco · a marca do clique (v23; #140): as duas visitas da faixa b vinda do anúncio, a da landing e a do quiz, gravam a mesma marca, o HMAC-SHA256 do código com a chave, nos 32 primeiros caracteres (' + vis4.map(e => e.entrega + ': ' + (e.fbclid || '·').length + ' caracteres').join('; ') + ')');
+      conferir(vis3.length === 2 && vis3.every(e => e.fbclid === marca('teste')) && marca('teste') !== marca('IwAR_Teste-1'),
+        'banco · a marca do clique: outro clique (o da faixa c), outra marca, igual nas duas visitas dele');
+      conferir(visA.length === 2 && visA.every(e => e.fbclid === ''), 'banco · a marca do clique: o lead A, sem anúncio, tem as duas visitas sem marca');
+      const fim3 = s3.find(e => e.tipo === 'fim_quiz'), fim4 = s4.find(e => e.tipo === 'fim_quiz');
+      conferir(fim4 && fim4.fbclid === 'IwAR_Teste-1' && fim3 && fim3.fbclid === 'teste' && [...s3, ...s4].filter(e => e.tipo === 'inicio_quiz' || e.tipo === 'interesse_pos_relatorio').every(e => e.fbclid === ''),
+        'banco · a marca do clique: o fim do quiz continua com o código inteiro (#121); o início do quiz e o clique, sem nada');
+      conferir(vis4[0] && vis4[0].utm_source === 'meta-ads' && vis4[0].utm_campaign === 'funil-01' && vis4[0].utm_medium === 'cpc' && vis4[0].utm_content === 'teste' && vis4[0].utm_term === '',
+        'banco · a visita da landing v11 com a origem completa: meta-ads, funil-01, utm_medium "cpc" (de CPC), utm_content "teste" e utm_term vazia (até a v10, só as duas primeiras)');
+      const comCodigo = await contar(`select count(*) as n from public.eventos where tipo = 'visita' and fbclid in ('teste', 'IwAR_Teste-1')`);
+      const foraDoFormato = await contar(`select count(*) as n from public.eventos where tipo = 'visita' and fbclid <> '' and fbclid !~ '^[0-9a-f]{32}$'`);
+      conferir(comCodigo === 0 && foraDoFormato === 0, 'banco · a marca do clique: nenhuma visita do banco guarda um código inteiro, e todo fbclid de visita é uma marca de 32 caracteres hexadecimais');
+    }
     const nomes = (c) => (c || []).map(x => x.event).join(',');
     conferir(nomes(q3.camada) === 'quiz_iniciado,quiz_enviado,quiz_qualificado' && q3.camada[1].id_lead === (ec[0] && ec[0].id_lead) &&
         q3.camada[2].id_qualificado === (ec[0] && ec[0].id_qualificado),
@@ -1426,8 +1482,10 @@ async function principal() {
   }
   {
     const s5 = await eventosDaSessao(q5.sessao);
-    conferir((await linhaPessoa(PESSOA_DESMARCADA.email)).length === 0 && s5.every(e => e.id_pessoa === null) && s5.map(e => e.tipo).join(',') === 'visita,inicio_quiz',
-      'banco · desmarcada: nenhuma pessoa, nenhum fim do quiz e nenhum clique; da sessão, só a visita e o início do quiz, sem pessoa (' + s5.map(e => e.tipo).join(', ') + ')');
+    // v23 (#140): o quiz v21 manda também a visita ao abrir; a dele e o início vão juntos, em qualquer ordem
+    conferir((await linhaPessoa(PESSOA_DESMARCADA.email)).length === 0 && s5.every(e => e.id_pessoa === null)
+        && s5.map(e => e.tipo).sort().join(',') === 'inicio_quiz,visita,visita' && s5[0] && s5[0].tipo === 'visita' && s5[0].entrega === 'landing-page-02',
+      'banco · desmarcada: nenhuma pessoa, nenhum fim do quiz e nenhum clique; da sessão, só as duas visitas (a da landing e, desde a v23, a do quiz) e o início do quiz, sem pessoa (' + s5.map(e => e.tipo).join(', ') + ')');
   }
   conferir(await contar(`select count(*) as n from public.pessoas`) === pessoasDeAntes + 4 && await contar(`select count(*) as n from public.eventos where tipo = 'fim_quiz'`) === 5 + 4,
     'banco: 4 pessoas novas e 4 fins de quiz novos, nada a mais');
@@ -1793,9 +1851,10 @@ async function principal() {
   {
     // No banco: a medição própria não depende do aceite, e o endereço limpo não muda a sessão (a página guarda o código na memória)
     const tipos = [];
-    for (const s of sessoesAceitas) tipos.push((await eventosDaSessao(s)).map(e => e.tipo + (e.id_pessoa === null ? '' : '+pessoa')).join(','));
-    conferir(sessoesAceitas.length === 3 && tipos.every(t => t === 'visita,inicio_quiz'),
-      'banco · com o clique na landing: a visita da landing e o início do quiz gravados com a mesma sessão, sem pessoa, nas três larguras (' + tipos.join(' | ') + ')');
+    // v23 (#140): com a visita do quiz v21, que vai junto com o início, em qualquer ordem
+    for (const s of sessoesAceitas) tipos.push((await eventosDaSessao(s)).map(e => e.tipo + (e.id_pessoa === null ? '' : '+pessoa')).sort().join(','));
+    conferir(sessoesAceitas.length === 3 && tipos.every(t => t === 'inicio_quiz,visita,visita'),
+      'banco · com o clique na landing: as duas visitas (a da landing e a do quiz) e o início do quiz gravados com a mesma sessão, sem pessoa, nas três larguras (' + tipos.join(' | ') + ')');
   }
 
   // ═══ 10. A seção "Como funciona" e o FAQ da landing-page-02 na página aberta (v8; #118; prompts/18-como-funciona-landing-02.md, 18.3) ═══
@@ -2304,15 +2363,16 @@ async function principal() {
         const idas = [];
         page.on('request', rq => { if (rq.isNavigationRequest() && rq.frame() === page.mainFrame()) idas.push(rq.url()); });
         const inicio = page.waitForResponse(ehEvento('inicio_quiz'), { timeout: 15000 }).catch(() => null);
+        const visitaQ = page.waitForResponse(ehEvento('visita'), { timeout: 15000 }).catch(() => null);  // v23: o quiz v21 manda a visita
         await page.goto(ANTIGO + '/quiz/' + Q).catch(() => {});
-        const ri = await inicio;
+        const ri = await inicio, rvq = await visitaQ;
         await page.waitForFunction(() => location.hash === '#abertura', null, { timeout: 10000 }).catch(() => {});
         const chegou = new URL(page.url()), titulo = await page.title();
         const daSessao = await eventosDaSessao(SESSAO_DO_LINK);
         conferir(idas.length === 2 && idas[0] === ANTIGO + '/quiz/' + Q && idas[1] === BASE + '/analise/' + Q && chegou.origin === BASE && chegou.pathname === '/analise/' && chegou.search === Q &&
-          chegou.hash === '#abertura' && titulo === NOME_ANALISE && !!ri && ri.status() === 201 && daSessao.map(e => e.tipo).join() === 'inicio_quiz' && daSessao[0].utm_source === 'bio',
-          'navegador · um link antigo do quiz (o endereço antigo, em /quiz/, com a consulta inteira) chega num salto só ao quiz no endereço novo, em /analise/, com a consulta inteira, e o início do quiz é gravado (' +
-          (ri ? ri.status() : 'sem resposta') + ') com o id_sessao e a utm do link (' + idas.length + ' pedidos de navegação; chegou em ' + chegou.pathname + chegou.hash + ')');
+          chegou.hash === '#abertura' && titulo === NOME_ANALISE && !!ri && ri.status() === 201 && !!rvq && rvq.status() === 201 && daSessao.map(e => e.tipo).sort().join() === 'inicio_quiz,visita' && daSessao.every(e => e.utm_source === 'bio'),
+          'navegador · um link antigo do quiz (o endereço antigo, em /quiz/, com a consulta inteira) chega num salto só ao quiz no endereço novo, em /analise/, com a consulta inteira, e a visita (v23) e o início do quiz são gravados (' +
+          (rvq ? rvq.status() : 'sem resposta') + ' e ' + (ri ? ri.status() : 'sem resposta') + ') com o id_sessao e a utm do link (' + idas.length + ' pedidos de navegação; chegou em ' + chegou.pathname + chegou.hash + ')');
         await page.close();
         // Um link antigo da landing: a página abre no endereço novo, a visita é gravada com a utm, e a chamada leva a /analise/
         const page2 = await ctx.newPage();
@@ -2738,6 +2798,8 @@ async function principal() {
   const textoGarcom = saidaGarcom.join('');
   conferir(!DADO_PESSOAL.test(textoGarcom) && !SEGREDOS.some(s => textoGarcom.includes(s)) && !textoGarcom.includes(pa.id_pessoa),
     'saída do garçom (' + (modo === 'wrangler' ? 'wrangler dev' : 'servidor Node') + ', ' + doGarcom.length + ' linhas [garcom]) sem dado pessoal, sem id_pessoa e sem chave');
+  // v23 (pedido 30, #140): o registro do garçom nunca leva o código do clique que virou marca na visita
+  conferir(doGarcom.length > 0 && doGarcom.every(l => !l.includes('IwAR_Teste-1')), 'registro do garçom (as linhas [garcom]) sem o código do clique da Meta (v23; #140)');
   const porPapel = supabase.registro.filter(l => l.origem === 'garcom');
   const PORTAS = { '/rest/v1/rpc/registrar_fim_quiz': 'anon', '/rest/v1/rpc/registrar_evento': 'anon', '/rest/v1/rpc/registrar_recusa': 'anon', '/rest/v1/rpc/registrar_medicao': 'anon', '/rest/v1/rpc/leads_para_planilha': 'service_role' };
   conferir(porPapel.length > 0 && porPapel.every(l => PORTAS[l.rota] === l.papel) && porPapel.some(l => l.rota === MEDICAO_NO_BANCO),

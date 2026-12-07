@@ -1,6 +1,6 @@
 ---
 id: ensaio-prototipo-funil-01
-versao: 22
+versao: 23
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -17,26 +17,28 @@ depende_de:
     versao: 1
   - id: banco-migracao-007
     versao: 2
+  - id: banco-migracao-008
+    versao: 1
   - id: banco-conferir
-    versao: 8
+    versao: 9
   - id: banco-ler-funil-do-quiz
     versao: 1
   - id: banco-catalogo-prototipo
     versao: 4
   - id: garcom
-    versao: 8
+    versao: 9
   - id: prototipo-funil-01
     versao: 27
   - id: quiz-01-pagina
-    versao: 20
+    versao: 21
   - id: landing-page-02
-    versao: 10
+    versao: 11
   - id: planilha-sdr-funil-01
     versao: 7
   - id: lead-score
     versao: 7
   - id: decisoes
-    versao: 24
+    versao: 25
   - id: regra-seguranca
     versao: 3
   - id: aviso-de-cookies
@@ -47,6 +49,8 @@ desatualizado: true
 ---
 
 # Ensaio geral do protótipo do funil-01
+
+**Versão 23 (07/12/2026, pedido 30, decisão do Otávio #140; garçom v9, migração 008, quiz-01-pagina v21, landing-page-02 v11).** A marca do clique da Meta na visita. (1) **O banco:** a migração 008 entra depois da 007, duas vezes, com os dados de antes iguais e o esquema igual na segunda; o conferir.sql v9 dá 23 de 24 entre a 007 e a 008 (só a linha 24 em false) e 24 de 24 depois. (2) **O garçom v9** recebe uma chave da marca de mentira, CHAVE_MARCA_DO_CLIQUE, sorteada a cada rodada como as outras chaves, no arquivo temporário do wrangler e no modo Node. (3) **Na ponta:** o quiz feito a partir da landing tem agora cinco eventos na sessão (a visita da landing, a visita e o início do quiz, em qualquer ordem entre os dois, o fim e o clique), e as duas visitas, uma da landing-page-02 (1) e outra do quiz-01 (3). Uma visita vinda de um anúncio (fbclid IwAR_Teste-1, landing e depois quiz) grava nas duas visitas a mesma marca, igual ao HMAC-SHA256 calculado à parte com a chave de mentira, em 32 caracteres; outro clique, outra marca; sem anúncio, sem marca; o fim do quiz com o código inteiro; o início e o clique sem fbclid; a visita da landing com a origem completa. No banco inteiro, nenhuma visita com um código inteiro e nenhuma marca fora do formato. No fechamento, o código de teste não aparece em nenhuma linha do log do garçom. Rodado em 07/12/2026, numa máquina Linux na nuvem: **395 de 395**, em 298 segundos (eram 382; 13 novas). A primeira rodada pegou 3 conferências antigas que esperavam, na sessão de quem veio da landing e no link antigo do quiz, só a visita da landing e o início; com a visita do quiz v21, passaram a contar as duas visitas, em qualquer ordem entre a do quiz e o início do quiz, sem mudança no código do site.
 
 **Versão 22 (07/12/2026, pedido 29, respostas do Otávio #137 e #138; quiz-01-pagina v20, ainda a b; landing-page-02 v10; decisoes v24).** Só os valores esperados mudam. (1) O nome da Análise é "Análise Estratégica do Funil" (#137): o título da aba do quiz, conferido no quiz feito a partir da landing e no link antigo, e, na conferência do programa "no ar" da landing, as chamadas "Faça uma Análise Estratégica do Funil", sem o nome de antes. (2) A mesma jornada para todos (#138): o TESTE Paulo Ensaio, que não se qualifica, vê na conversa a pergunta do qualificado e, depois do "Sim, eu quero", lê "Fechou, Paulo. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar." Na planilha e no aviso, nada muda: ele continua com qualificado = não, e o aviso com "Qualificado: não" na primeira linha. Rodado em 07/12/2026, numa máquina Linux na nuvem: **382 de 382**, em 309 segundos (o mesmo número da v21: as conferências são as mesmas, com os valores esperados novos).
 

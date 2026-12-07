@@ -1,20 +1,20 @@
 ---
 id: prototipo-funil-01
-versao: 28
+versao: 29
 status: rascunho
 aprovado_por:
   otavio: pendente
 depende_de:
   - id: garcom
-    versao: 8
+    versao: 9
   - id: quiz-01-pagina
-    versao: 20
+    versao: 21
   - id: landing-page-02
-    versao: 10
+    versao: 11
   - id: banco-rascunho
     versao: 7
   - id: decisoes
-    versao: 24
+    versao: 25
   - id: regra-seguranca
     versao: 3
   - id: lacunas
@@ -27,6 +27,8 @@ desatualizado: true
 ---
 
 # Protótipo do funil-01 · site de teste
+
+**Versão 29 (07/12/2026, pedido 30, #140; nada publicado).** Entra APLICAR-30.md, o roteiro para pôr no ar a marca do clique na visita: a chave nova do Worker, CHAVE_MARCA_DO_CLIQUE, gerada e guardada pelo Otávio sem passar pelo chat; a migração 008 no banco; a política v13, depois da aprovação; e, num deploy só, sem tirar o quiz do ar, o garçom v9, o quiz v21 e a landing v11. O wrangler.toml (v16) só ganha o nome do segredo novo, em comentário; a montagem e o bloco da medição não mudam. Tabela "Segredos, só pelo nome" com a linha nova.
 
 **Versão 28 (07/12/2026).** Só registra a publicação de 07/12/2026, 10h23 (00524a0a), pelo APLICAR-29, na tabela "Publicações": a versão b do quiz, a landing v10 e a política v12, com esta pasta na v27. A versão de volta é a f3410d86.
 
@@ -352,6 +354,7 @@ Como ler a v21: o wrangler aceitou os três limitadores com o limite e o períod
 | SUPABASE_CHAVE_PUBLICAVEL | Chave publicável do Supabase (papel anon) | Só a porta pública |
 | SUPABASE_CHAVE_SECRETA | Chave secreta do Supabase (papel service_role) | Só a porta privada |
 | CHAVE_PLANILHA | Abre a porta privada | O garçom e o Apps Script da planilha |
+| CHAVE_MARCA_DO_CLIQUE | (v29; #140) A chave da marca do clique: o garçom v9 faz com ela, na visita, a marca do fbclid (HMAC-SHA256, 32 caracteres). No mínimo 32 caracteres; o roteiro gera 64. A criar pelo Otávio, no APLICAR-30, A1 | Só o garçom |
 
 Nenhum valor passa por arquivo da máquina nem pelo chat: vão direto do painel do serviço para o cofre da Cloudflare (conexoes.md; LIGAR.md, parte 3). SUPABASE_URL, ORIGEM_PERMITIDA e, desde a v14, ENDERECO_ANTIGO não são segredo e ficam em [vars].
 
