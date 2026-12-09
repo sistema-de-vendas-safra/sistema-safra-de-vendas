@@ -31,12 +31,14 @@ O navegador do teste, sem janela, mostra toda página como visível, até numa a
 | Pré-renderização (visível, mas com `prerendering` true) | nada até o `prerenderingchange`; depois, uma visita | nada até o `prerenderingchange`; depois, os dois |
 
 - **Landing:** 71 de 71 (eram 62; 9 novas).
-- **Quiz:** {QUIZ}.
+- **Quiz:** 1000 de 1001 (eram 991 de 992; 9 novas, todas certas). A única falha é a de antes, "a capa cabe na primeira tela com o botão à vista", em 360 por 640.
 - **A prova de que os testes pegam o erro:** os testes novos, rodados contra o index.html da landing v12, falham em 4 conferências: escondida ao abrir, o instante da visita, escondida até fechar e a pré-renderização.
 
 ## A publicação
 
-{PUB}
+A preencher na publicação: a hora exata, em Brasília e em UTC, e o código da versão na Cloudflare, para a central registrar a quebra de série.
+
+O merge leva junto o pull request #20 (o registro da publicação de 07/12/2026, 17h19min08s), que estava aberto no mesmo branch. O Otávio respondeu, em 09/12/2026: "Sim, leve o #20 junto".
 
 ## O que fica de fora
 

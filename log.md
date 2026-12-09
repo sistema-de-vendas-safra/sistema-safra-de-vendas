@@ -7,7 +7,8 @@ Toda alteração na base sobe a versão e ganha uma linha aqui, com o motivo. En
 Pedido do Otávio (09/12/2026, no Claude Code online; prompts/31-visita-so-com-a-pagina-visivel.md, com a seção 10 do pedido do painel), com a mesma exceção à regra 7: "Com os testes passando, use a mesma exceção à regra 7: você faz o merge e publica." Nada muda no garçom, no banco nem na política.
 
 - **decisoes 28 para 29:** #144; "Revista por #144" na #140 (o momento da visita; a marca não muda). Motivo: o pedido.
-- **Documentos:** quiz-01-pagina 22 para 23 (o programa e o README: a visita e o início do quiz só com a página à vista), landing-page-02 12 para 13 (o programa do fim do index.html e o README: a visita, na mesma regra), registro-de-versoes 7 para 8 (três linhas a preencher na publicação). Testes: testar-landing-02.js v5 (seção 7) e testar-quiz-01.js (seção 12c), com os quatro casos do pedido e a pré-renderização. Motivo: #144.
+- **Documentos:** quiz-01-pagina 22 para 23 (o programa e o README: a visita e o início do quiz só com a página à vista), landing-page-02 12 para 13 (o programa do fim do index.html e o README: a visita, na mesma regra), registro-de-versoes 7 para 8 (três linhas a preencher na publicação). Testes: testar-landing-02.js v5 (seção 7) e testar-quiz-01.js (seção 12c), com os quatro casos do pedido e a pré-renderização: landing 71 de 71; quiz 1000 de 1001, com a falha de antes (a dobra em 360 por 640). Motivo: #144.
+- **O #20 no mesmo merge:** o registro da publicação de 07/12/2026, 17h19, estava aberto no mesmo branch; o Otávio respondeu "Sim, leve o #20 junto".
 
 ## 2026-12-07 · as respostas do Otávio sobre a capa nova: a landing alinhada e "Gratuito por pouco tempo" decidido (#143)
 
