@@ -93,6 +93,10 @@
 // v21 da página (07/12/2026; pedido 30, #140): ao abrir, a visita sai antes do início do quiz, com as mesmas etiquetas, sessão e utm
 // (item 1); e a seção 12b, em 375: o fbclid do endereço vai na visita, como veio, e só nela (o início do quiz e o clique sem ele,
 // o fim do quiz com ele, como antes), nas conferências do garçom v9; fora do formato, ou sem ele, a visita vai sem o campo.
+// v23 da página (09/12/2026; pedido 31, #144): a seção 12c, em 375: a visita e o início do quiz só com a página à vista. O navegador
+// do teste, sem janela, mostra toda página como visível; por isso o estado da página (visibilityState, hidden e prerendering) é
+// posto antes do programa dela rodar (opcoes.visibilidade em abrir) e a mudança é avisada como o navegador avisa. Os quatro casos
+// do pedido (visível ao abrir; escondida ao abrir; escondida e depois visível; escondida até fechar) e a pré-renderização.
 const { chromium } = require('playwright-core');
 const path = require('path');
 const fs = require('fs');
@@ -310,11 +314,27 @@ async function abrir(browser, largura, endereco, fim, evento, opcoes = {}) {
     const resp = await rota.fetch();
     await rota.fulfill({ response: resp, body: (await resp.text()).replace(/<title[\s>]/i, m => META_REVISAO + '\n' + m) });
   });
+  // v23 (#144): opcoes.visibilidade = {estado, pre}, o estado da página antes do programa dela; __visibilidade(estado, pre) muda e avisa
+  if (opcoes.visibilidade) await page.addInitScript(SIMULAR_VISIBILIDADE, opcoes.visibilidade);
   t.abertoEm = Date.now();
   await page.goto(endereco, opcoes.referer ? { referer: opcoes.referer } : undefined);
   return t;
 }
 let BASE = '';
+// v23 (#144): o estado da página, posto antes do programa dela, e a mudança avisada como o navegador avisa
+const SIMULAR_VISIBILIDADE = ({ estado, pre }) => {
+  let e = estado, p = pre;
+  const def = (k, g) => Object.defineProperty(Document.prototype, k, { configurable: true, get: g });
+  def('visibilityState', () => e);
+  def('hidden', () => e !== 'visible');
+  def('prerendering', () => p);
+  window.__visibilidade = (novoEstado, novoPre) => {
+    const ativou = p && !novoPre, mudou = e !== novoEstado;
+    e = novoEstado; p = novoPre;
+    if (ativou) document.dispatchEvent(new Event('prerenderingchange'));
+    if (mudou) document.dispatchEvent(new Event('visibilitychange'));
+  };
+};
 // v15 (#130): a mesma linha que a montagem põe na página do site (conferida contra montar-site.mjs no começo da rodada)
 const META_REVISAO = '<meta name="safra-revisao" content="desligada">';
 const semDadoNoConsole = t => t.consoleTexto.every(x => !DADO_PESSOAL.test(x));
@@ -561,8 +581,9 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
 }
 
 (async () => {
-  const { conferirPacote, conferirEvento, conferirProtecao, conferirMedicao } = await import(pathToFileURL(path.join(RAIZ, 'entregas/garcom/garcom.mjs')).href);
-  garcom = { conferirPacote, conferirEvento, conferirProtecao, conferirMedicao };
+  const { conferirPacote, conferirEvento, conferirProtecao, conferirMedicao, sanearEvento } = await import(pathToFileURL(path.join(RAIZ, 'entregas/garcom/garcom.mjs')).href);
+  // v23 (#144): sanearEvento, para conferir a marca do clique na visita que sai quando a página aparece
+  garcom = { conferirPacote, conferirEvento, conferirProtecao, conferirMedicao, sanearEvento };
   medicao = await import(pathToFileURL(path.join(RAIZ, 'entregas/prototipo-funil-01/medicao.mjs')).href);
   fs.mkdirSync(PRINTS, { recursive: true });
   const srv = await servir();
@@ -1110,6 +1131,70 @@ async function ateContato(page, r, largura, comPrints, entrada = 'botao') {
         conferir(v2.length === 1 && !('fbclid' in v2[0].pacote.evento) && garcom.conferirEvento(v2[0].pacote) === null, 'fbclid (v21) ' + nome + ': a visita vai sem o campo');
         await t.ctx.close();
       }
+    }
+
+    // 12c. (v23; pedido 31, #144) A visita e o início do quiz só com a página à vista: os quatro casos do pedido e a
+    // pré-renderização. Só em 375.
+    if (largura === 375) {
+      const CODIGO = 'IwAR0abc_DEF-123';
+      const END = PAGINA.replace('utm_source=bio', 'utm_source=meta-ads') + '&utm_medium=paid&utm_content=video-01&fbclid=' + CODIGO;
+      const ao = (tt, tipo) => { const x = doTipo(tt, tipo); return x[0] && x[0].pacote.evento; };
+      const api = tt => tt.pedidos.filter(u => u.startsWith(BASE) && new URL(u).pathname.startsWith('/api/')).length;
+      const nascida = e => parseInt(((e && e.id_sessao) || '').split('-')[1] || 'zz', 36);
+      // Caso 1: visível ao abrir, a visita e o início saem na hora, nessa ordem, como até a v22
+      t = await abrir(browser, largura, END, [201], 201);
+      await naTela(t.page, 'abertura');
+      await t.page.waitForTimeout(500);
+      let v = ao(t, 'visita'), i = ao(t, 'inicio_quiz');
+      conferir(t.ordem.join() === 'evento:visita,evento:inicio_quiz' && v && v.fbclid === CODIGO && Date.parse(v.ocorrido_em) - t.abertoEm < 5000 && i && i.id_sessao === v.id_sessao,
+        'à vista (v23), caso 1: visível ao abrir, a visita e o início do quiz saem na hora, nessa ordem, uma vez cada (' + t.ordem.join() + ')');
+      await t.ctx.close();
+      // Casos 2 e 3: escondida ao abrir, nenhum pedido ao garçom; depois visível, os dois, no instante em que apareceu
+      t = await abrir(browser, largura, END, [201], 201, { visibilidade: { estado: 'hidden', pre: false } });
+      await naTela(t.page, 'abertura');
+      await t.page.waitForTimeout(1500);
+      conferir(api(t) === 0 && t.eventos.length === 0 && t.medicoes.length === 0 && await t.page.locator('#botaoAbertura').count() === 1,
+        'à vista (v23), caso 2: escondida ao abrir, nenhum pedido ao garçom (nem evento nem medição), e a abertura se monta como sempre (' + api(t) + ' pedidos)');
+      const apareceu = Date.now();
+      await t.page.evaluate(() => window.__visibilidade('visible', false));
+      await t.page.waitForTimeout(600);
+      v = ao(t, 'visita'); i = ao(t, 'inicio_quiz');
+      conferir(t.ordem.join() === 'evento:visita,evento:inicio_quiz' && v && v.fbclid === CODIGO && v.utm_source === 'meta-ads' && v.utm_medium === 'paid' && v.utm_content === 'video-01'
+        && garcom.conferirEvento(doTipo(t, 'visita')[0].pacote) === null && i && !('fbclid' in i) && i.id_sessao === v.id_sessao && garcom.conferirEvento(doTipo(t, 'inicio_quiz')[0].pacote) === null,
+        'à vista (v23), caso 3: escondida e depois visível, a visita (com o fbclid e a origem lidos ao abrir) e o início, nessa ordem, na mesma sessão, nas conferências do garçom v9 (' + t.ordem.join() + ')');
+      conferir(v && i && Date.parse(v.ocorrido_em) >= apareceu - 50 && Date.parse(i.ocorrido_em) >= apareceu - 50 && Date.parse(v.ocorrido_em) - t.abertoEm >= 1400,
+        'à vista (v23), caso 3: o ocorrido_em dos dois é o instante em que a página apareceu, e não o da abertura (' + (v ? (Date.parse(v.ocorrido_em) - t.abertoEm) + ' ms depois de abrir' : 'sem visita') + ')');
+      conferir(v && nascida(v) <= apareceu, 'à vista (v23), caso 3: o código de sessão continua nascendo ao abrir, antes de a página aparecer');
+      if (v) {
+        const marcado = structuredClone(doTipo(t, 'visita')[0].pacote);
+        await garcom.sanearEvento(marcado, { CHAVE_MARCA_DO_CLIQUE: 'chave-de-mentira-so-para-o-teste-do-quiz-0123456789' });
+        conferir(/^[0-9a-f]{32}$/.test(marcado.evento.fbclid) && !JSON.stringify(marcado).includes(CODIGO), 'à vista (v23), caso 3: pelo garçom v9, o código vira a marca de 32 caracteres');
+      }
+      await t.page.evaluate(() => { for (const x of ['hidden', 'visible', 'hidden', 'visible']) window.__visibilidade(x, false); });
+      await t.page.waitForTimeout(600);
+      conferir(t.ordem.join() === 'evento:visita,evento:inicio_quiz', 'à vista (v23), caso 3: esconder e mostrar de novo não manda outra visita nem outro início (' + t.ordem.join() + ')');
+      await t.ctx.close();
+      // Caso 4: escondida até fechar, nada
+      t = await abrir(browser, largura, END, [201], 201, { visibilidade: { estado: 'hidden', pre: false } });
+      await naTela(t.page, 'abertura');
+      await t.page.waitForTimeout(1500);
+      await t.page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+      await t.page.close({ runBeforeUnload: true });
+      await espera(600);
+      conferir(api(t) === 0 && t.eventos.length === 0, 'à vista (v23), caso 4: escondida até fechar, nada vai ao garçom (' + api(t) + ' pedidos)');
+      await t.ctx.close();
+      // Pré-renderização: visível, mas em pré-renderização, nada; ao sair dela (prerenderingchange), os dois, nesse instante
+      t = await abrir(browser, largura, END, [201], 201, { visibilidade: { estado: 'visible', pre: true } });
+      await naTela(t.page, 'abertura');
+      await t.page.waitForTimeout(1500);
+      const nadaAntes = api(t) === 0;
+      const ativou = Date.now();
+      await t.page.evaluate(() => window.__visibilidade('visible', false));
+      await t.page.waitForTimeout(600);
+      v = ao(t, 'visita'); i = ao(t, 'inicio_quiz');
+      conferir(nadaAntes && t.ordem.join() === 'evento:visita,evento:inicio_quiz' && v && Date.parse(v.ocorrido_em) >= ativou - 50 && i && Date.parse(i.ocorrido_em) >= ativou - 50,
+        'à vista (v23), pré-renderização: nada enquanto document.prerendering é true; ao sair dela, a visita e o início, nesse instante (' + t.ordem.join() + ')');
+      await t.ctx.close();
     }
 
     // 13. (v14; pedido 24, 24.2) Um robô que preenche a armadilha: o pacote leva o que ele escreveu, o garçom v7 recusa (armadilha) e,

@@ -2,6 +2,14 @@
 
 Toda alteração na base sobe a versão e ganha uma linha aqui, com o motivo. Entradas mais novas no topo.
 
+## 2026-12-09 · a visita só com a página à vista (#144)
+
+Pedido do Otávio (09/12/2026, no Claude Code online; prompts/31-visita-so-com-a-pagina-visivel.md, com a seção 10 do pedido do painel), com a mesma exceção à regra 7: "Com os testes passando, use a mesma exceção à regra 7: você faz o merge e publica." Nada muda no garçom, no banco nem na política.
+
+- **decisoes 28 para 29:** #144; "Revista por #144" na #140 (o momento da visita; a marca não muda). Motivo: o pedido.
+- **Documentos:** quiz-01-pagina 22 para 23 (o programa e o README: a visita e o início do quiz só com a página à vista), landing-page-02 12 para 13 (o programa do fim do index.html e o README: a visita, na mesma regra), registro-de-versoes 7 para 8 (três linhas a preencher na publicação). Testes: testar-landing-02.js v5 (seção 7) e testar-quiz-01.js (seção 12c), com os quatro casos do pedido e a pré-renderização: landing 71 de 71; quiz 1000 de 1001, com a falha de antes (a dobra em 360 por 640). Motivo: #144.
+- **O #20 no mesmo merge:** o registro da publicação de 07/12/2026, 17h19, estava aberto no mesmo branch; o Otávio respondeu "Sim, leve o #20 junto".
+
 ## 2026-12-07 · as respostas do Otávio sobre a capa nova: a landing alinhada e "Gratuito por pouco tempo" decidido (#143)
 
 Respostas do Otávio (07/12/2026, no Claude Code online) às perguntas da publicação da capa nova, com a mesma exceção à regra 7 (o merge do #18, feito no commit 236a4a8, e o desta mudança pelo Claude, com a publicação).
@@ -10,6 +18,7 @@ Respostas do Otávio (07/12/2026, no Claude Code online) às perguntas da public
 - **ficha-de-fatos 14 para 15:** analise-gratuidade sem o "Em aberto": a forma "Gratuito por pouco tempo" fica por decisão do Otávio, no quiz e na landing, e a frase do cartão da landing passa a "A Análise não tem custo.". Motivo: #143.
 - **provas-e-conformidade 6 para 7:** a exceção decidida pelo Otávio, com o risco (CDC, art. 37; CONAR), e "sempre gratuita" vira "gratuita" nas regras da Análise. Motivo: #143 ("Registre como decisão do Otávio").
 - **Documentos:** quiz-01-pagina 21 para 22 (README e o cabeçalho do HTML), quiz-01-copy 8 para 9 (a seção 2 com a capa de hoje), quiz-01-briefing 6 para 7, landing-page-02 11 para 12, registro-de-versoes 5 para 6 (cinco linhas a preencher na publicação). Motivo: #143 (5), "para nenhuma sessão futura voltar ao texto antigo".
+- **No ar às 17h19min08s em Brasília (20h19min08s UTC): versão f124c9be-0337-482f-a0f7-c9c18f97aeec, com 100% do tráfego** (versão de volta: 57ced5cd-c4ab-4c2e-b9a8-ae4434aedc2f). Publicada a partir da main, depois dos dois merges pelo Claude (exceção à regra 7 do Otávio: "você mesmo faz o merge do #18 e o desta mudança, e publica"): o #18 no commit 236a4a8 e o #19 no commit 939b2dafc58cf5ff605552379db085b145a87ade. A primeira tentativa, às 17h14, parou na Cloudflare antes de subir qualquer arquivo (limite de pedidos, código 971); a segunda, depois da espera pedida, subiu só os 2 arquivos que mudaram: a página do quiz e o programa da landing. Os cinco segredos continuam, só pelo nome. Conferência no ar como aparelho da equipe: 79 de 79. Testes antes do merge: landing 62 de 62; quiz 991 de 992, com a mesma falha de antes, "a capa cabe na primeira tela", em 360 por 640. Em 375 por 667, no ar: o cabeçalho tem 90px, sem a frase; o "Fazer a Análise" do cabeçalho fica no alto; o botão da página vai de 647 a 714, com só a borda de cima à vista; o botão fixo do rodapé não aparece na primeira tela. **entregas/registro-de-versoes/ v6 para v7** (só a data, a hora e o id nas 5 linhas).
 
 ## 2026-12-07 · a capa do quiz: sub-headline, pílulas, "Gratuito por pouco tempo" e a frase do cabeçalho (#142)
 

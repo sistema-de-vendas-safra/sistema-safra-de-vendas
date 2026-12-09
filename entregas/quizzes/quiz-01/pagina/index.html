@@ -3,7 +3,7 @@
 <!--
 ---
 id: quiz-01-pagina
-versao: 22
+versao: 23
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -27,9 +27,9 @@ depende_de:
   - id: garcom
     versao: 9
   - id: decisoes
-    versao: 28
+    versao: 29
   - id: landing-page-02
-    versao: 12
+    versao: 13
   - id: politica-de-privacidade
     versao: 12
   - id: aviso-de-cookies
@@ -53,6 +53,7 @@ A conversa para todo mundo (v19; pedido 27, decisão do Otávio #134, 05/12/2026
 A versão b (v20; pedido 29, decisão do Otávio #135, 06/12/2026; prompts/29-quiz-versao-b.md): o aviso de cookies sai e o consentimento é dado no clique em "Fazer a Análise". Logo abaixo de cada um dos três botões da abertura (o do cabeçalho, o da página e o fixo do rodapé no celular), em letra pequena, a frase "Ao clicar, você aceita a nossa Política de Privacidade.", com "Política de Privacidade" como link para /politica-de-privacidade/, numa aba nova (o texto é o do bloco consentimento de entregas/documentos/aviso-de-cookies.md v5; a montagem e o teste conferem). A frase fica numa linha só, no máximo da largura do botão de cima (Otávio, 06/12/2026): ganha a largura do botão e, se não couber, a letra diminui até caber (caberFrase). A nota da capa ("Suas respostas servem só...") saiu (Otávio, 06/12/2026: "Elimine esse texto. Toda distração mata a conversão."). Os três botões levam a marca data-aceite: o bloco da medição que a montagem acrescenta pega o clique, guarda "aceito" e só então carrega o Tag Manager. O "Fazer a Análise" do relatório de exemplo (o botão sobre a prévia) continua levando ao quiz, mas não é aceite: não tem a frase embaixo (escolha provisória, pergunta 2 da resposta do pedido 29). A escolha que vai ao banco (/api/medicao, tipo cookies) passa a ser o primeiro clique num botão com data-aceite na sessão, sempre aceitou. versao_entrega sobe para 3 (no banco, versão 3; nos registros e no painel, b), com a linha nova do catálogo, que tem de estar no banco antes da publicação. O texto da capa é o do Otávio (#136, 06/12/2026, quarta mensagem do pedido 29): o selo "Análise Estratégica do Funil", que é o nome da Análise (ficha-de-fatos#analise-nome-publico, v13; #137, 07/12/2026: o nome novo "em tudo, ainda na b": também o título da aba, o relatório de exemplo e o relatório do fim), a headline "Recupere o dinheiro escondido nos leads que ficaram para trás" (três linhas no computador, a mais longa com 21 letras, como antes), a sub-headline nova, sem negrito, e, logo acima do botão da página, "Bônus Gratuito: Plano de Ação de 90 dias" (o fato analise_bonus). A linha "8 minutos" e "Sempre gratuita" fica. No celular, tudo cabe na primeira tela com o botão à vista. Perguntas, pontuação, cálculo, relatório, aceite da caixa e pacote continuam iguais.
 A mesma jornada para todos (ainda na v20; decisão do Otávio #138, 07/12/2026): todos os leads, qualificados ou não, têm a mesma jornada depois do relatório. Quem não se qualificou passa a ver a conversa do qualificado: a pergunta "Quer uma conversa gratuita comigo? Eu te apresento um plano de ação de 90 dias para aumentar a eficácia do sistema de vendas da sua empresa." e, depois do "Sim", "Fechou, [nome]. Em alguns minutos alguém do meu time chama você no WhatsApp para marcar." Saem a pergunta e a resposta da opção b (v19, #134). O critério do fim (qualificadoFim) continua decidindo só o que não se vê: o qualificado do pacote, o id_qualificado, o LeadQualificado da Meta e a rota do relatório (relatorio ou relatorio-nao, com o mesmo conteúdo depois da conversa). No painel "Telas", os relatórios de não qualificado abertos sem passar pela conversa continuam com o "Tenho interesse" de antes da v19; na jornada de verdade, ninguém chega a eles sem a conversa.
 A visita com a marca do clique (v21; pedido 30, decisão do Otávio #140, 07/12/2026; prompts/30-marca-do-clique-na-visita.md): ao abrir, o quiz manda também o evento de visita (até a v20, mandava só o início do quiz), antes do início, com as mesmas etiquetas, a mesma sessão e as cinco utm, e com o fbclid do endereço (o código do clique da Meta, como veio, se estiver no formato). O garçom v9 troca o código por uma marca feita com uma chave secreta antes de gravar: no banco, a visita guarda só a marca. O início do quiz e o clique continuam sem fbclid; o fim do quiz continua com o código inteiro (#121). Nada muda na tela. versao_entrega continua 3 (a b): a hora da publicação separa os dados de antes e de depois (#139).
+A visita só com a página à vista (v23; pedido 31, decisão do Otávio #144, 09/12/2026; prompts/31-visita-so-com-a-pagina-visivel.md): a visita e o início do quiz saem juntos, nessa ordem, só quando a página está à vista para a pessoa (visibilityState igual a visible e fora de pré-renderização). Se a página abre escondida, os dois esperam a primeira vez em que ela aparece e saem nesse instante, uma vez só, com o ocorrido_em desse instante; se ela nunca aparece, nada sai. O código de sessão, as utm e o fbclid continuam lidos ao abrir; as etapas, as barreiras, a escolha dos cookies e os segundos das etapas (contados da abertura) não mudam. Nada muda na tela, no garçom nem no banco. versao_entrega continua 3: a hora da publicação separa os dados.
 -->
 <title>Análise Estratégica do Funil</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1972,6 +1973,24 @@ function registrarEvento(tipo, extra){
       .catch(() => {});
   } catch (e) {}
 }
+// v23 (pedido 31, #144): chama fn uma vez só, na primeira vez em que a página está à vista para a pessoa: visibilityState
+// igual a "visible" e fora de pré-renderização (document.prerendering diferente de true). Na hora, se já está; se não, no
+// primeiro visibilitychange ou prerenderingchange que a deixar assim. Num navegador sem visibilityState, vale como à vista.
+function quandoVisivel(fn){
+  let feito = false;
+  const tentar = () => {
+    if (feito) return;
+    const estado = document.visibilityState;
+    if ((estado && estado !== 'visible') || document.prerendering === true) return;
+    feito = true;
+    document.removeEventListener('visibilitychange', tentar);
+    document.removeEventListener('prerenderingchange', tentar);
+    fn();
+  };
+  document.addEventListener('visibilitychange', tentar);
+  document.addEventListener('prerenderingchange', tentar);
+  tentar();
+}
 // O clique no fim (18.4) só vai depois de o fim do quiz desta sessão ter sido gravado com sucesso (o banco recusa o clique
 // sem ele, 32.2). Antes disso, fica na memória da aba e sai quando o fim do quiz gravar (inclusive pelo "Tentar de novo").
 // Com a caixa desmarcada, nada é enviado (13.4; 30.3). Cada valor vai uma vez só por sessão.
@@ -2417,10 +2436,15 @@ vigiarFrases();
 [$('#cabSafra'), $('#barraSafra')].forEach(el => el.addEventListener('click', e => { if (atual === 'abertura' && e.target.closest('[data-acao="proximo"]')) { clearTimeout(tAuto); avancar(); } }));
 // A capa saiu do funil (v4): o quiz abre na abertura
 mostrar(REVISAO && tela(h) ? h : 'abertura', {revisao:true});
-// v21 (pedido 30, #140): a visita, quando o quiz abre, antes do início, com o fbclid do endereço se ele estiver no formato.
-// O garçom v9 grava a marca do clique no lugar do código; sem fbclid, a visita vai sem o campo.
-registrarEvento('visita', ORIGEM.fbclid ? {fbclid:ORIGEM.fbclid} : {});
-// Início do quiz: registrado quando o quiz abre, com o mesmo código de sessão da landing (10.6; 18.5)
-registrarEvento('inicio_quiz');
+// v23 (pedido 31, #144): os dois eventos de abertura só saem com a página à vista (quandoVisivel). Se a página abre visível,
+// saem na hora, como até a v22; se abre escondida ou em pré-renderização, saem na primeira vez em que ela aparece, uma vez só,
+// com o ocorrido_em desse instante; se nunca aparece, nada sai. A sessão, as utm e o fbclid são os lidos ao abrir.
+quandoVisivel(() => {
+  // v21 (pedido 30, #140): a visita, antes do início, com o fbclid do endereço se ele estiver no formato.
+  // O garçom v9 grava a marca do clique no lugar do código; sem fbclid, a visita vai sem o campo.
+  registrarEvento('visita', ORIGEM.fbclid ? {fbclid:ORIGEM.fbclid} : {});
+  // Início do quiz: com o mesmo código de sessão da landing (10.6; 18.5), logo depois da visita
+  registrarEvento('inicio_quiz');
+});
 })();
 </script>
