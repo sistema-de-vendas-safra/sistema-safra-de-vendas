@@ -49,7 +49,7 @@ O merge leva junto o pull request #20 (o registro da publicação de 07/12/2026,
 
 ## Perguntas para o Otávio
 
-Escolhas provisórias, pelo caminho mais conservador (Regra de pausas).
+Escolhas provisórias, pelo caminho mais conservador (Regra de pausas). Respondidas pelo Otávio em 09/12/2026 (#145): prompts/31-visita-so-com-a-pagina-visivel-respostas-do-otavio.md.
 
 1. **Os segundos das etapas.** A seção 10 deixa ao Safra decidir se os segundos das etapas (`segundos_desde_inicio`, na medição) passam a contar de quando a página ficou à vista.
    - **Feito:** nada mudou. As etapas e a proteção contra robôs (`duracao_s`, o tempo mínimo) continuam contando da abertura.
