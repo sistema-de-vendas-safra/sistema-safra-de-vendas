@@ -1,6 +1,6 @@
 ---
 id: registro-de-versoes
-versao: 8
+versao: 9
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -62,5 +62,7 @@ Para separar os dados de cada versão no banco: pelo número (`versao_entrega` 2
 **Versão 7 (07/12/2026): no ar desde 07/12/2026, 17h19min08s em Brasília (20h19min08s UTC), na versão f124c9be-0337-482f-a0f7-c9c18f97aeec da Cloudflare,** publicada a partir da main depois do merge do #19 pelo Claude (exceção à regra 7 do Otávio, #143): o quiz v22, ainda a b (versão 3 no banco), e a landing v12 (versão 1). Só a data, a hora e o id da publicação nas 5 linhas que diziam "a preencher na publicação" (as da v6). A capa de 14h38min29s ficou no ar de 07/12/2026, 14h38min29s, até essa hora (57ced5cd, a versão de volta). Para separar os dados de antes e de depois, a hora (a versao_entrega não mudou).
 
 **Versão 8 (09/12/2026, pedido 31, #144): três linhas novas, "a preencher na publicação".** O quiz v23, ainda a b (versão 3 no banco): a visita e o início do quiz só saem com a página à vista para a pessoa, no instante em que ela aparece. A landing v13 (versão 1 no banco): a visita, na mesma regra. Nada muda na tela; nenhuma letra nova. As aberturas e as visualizações de página podem cair, na medida do que era página que ninguém viu: quebra de série nas duas, e a hora da publicação separa os dados de antes e de depois.
+
+**Versão 9 (09/12/2026): no ar desde 09/12/2026, 14h10min11s em Brasília (17h10min11s UTC), na versão e3c9316e-8ac1-4e8a-aae9-9cd052f742f7 da Cloudflare,** publicada a partir da main depois do merge do #20 pelo Claude (exceção à regra 7 do pedido 31, com o #20 junto, por resposta do Otávio): o quiz v23, ainda a b (versão 3 no banco), e a landing v13 (versão 1). Só a data, a hora e o id da publicação nas 3 linhas que diziam "a preencher na publicação" (as da v8). A versão anterior, f124c9be, ficou no ar de 07/12/2026, 17h19min08s, até essa hora, e é a versão de volta. Esta é a hora da quebra de série nas aberturas e nas visualizações de página.
 
 Rascunho até o Otávio aprovar o formato. Desatualizado porque depende de documentos marcados (nucleo/regras/versionamento.md, 11.1).

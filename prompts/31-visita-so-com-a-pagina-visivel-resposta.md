@@ -36,7 +36,9 @@ O navegador do teste, sem janela, mostra toda página como visível, até numa a
 
 ## A publicação
 
-A preencher na publicação: a hora exata, em Brasília e em UTC, e o código da versão na Cloudflare, para a central registrar a quebra de série.
+**No ar desde 09/12/2026, 14h10min11s em Brasília (17h10min11s UTC), na versão e3c9316e-8ac1-4e8a-aae9-9cd052f742f7 da Cloudflare, com 100% do tráfego.** É a hora da quebra de série, para a central registrar. Versão de volta: f124c9be-0337-482f-a0f7-c9c18f97aeec. Publicada a partir da main, depois do merge do #20 pelo Claude (commit eac775e1598dc968655567582c3bb82459309b20). Subiram só os 2 arquivos que mudaram (a página do quiz e a da landing), e os cinco segredos continuam, só pelo nome.
+
+Conferência no ar, como aparelho da equipe, com todo pedido ao garçom segurado no navegador (nada chegou ao banco): 16 de 16, os quatro casos e a pré-renderização na landing e no quiz. Na primeira rodada, 2 conferências falharam por uma exigência errada do próprio script: ele barrava a medição da Cloudflare (static.cloudflareinsights.com, #133), que a borda põe em toda página e que a conferência das outras publicações já tratava como esperada. O script passou a aceitar só esse endereço, que continuou barrado.
 
 O merge leva junto o pull request #20 (o registro da publicação de 07/12/2026, 17h19min08s), que estava aberto no mesmo branch. O Otávio respondeu, em 09/12/2026: "Sim, leve o #20 junto".
 
