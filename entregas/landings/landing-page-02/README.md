@@ -1,6 +1,6 @@
 ---
 id: landing-page-02
-versao: 12
+versao: 13
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -14,7 +14,7 @@ depende_de:
   - id: banco-catalogo-prototipo
     versao: 3
   - id: decisoes
-    versao: 28
+    versao: 29
   - id: ficha-de-fatos
     versao: 15
   - id: quiz-01-copy
@@ -25,6 +25,8 @@ desatualizado: true
 ---
 
 # Landing-page-02 · página de vendas do Sistema de Vendas Safra
+
+**Versão 13 (09/12/2026, pedido 31, decisão do Otávio #144): a visita só com a página à vista.** Só no programa do fim do index.html; nada muda na tela, em assets/, no garçom nem no banco (versão 1 no banco). A visita sai só quando a página está à vista para a pessoa: `document.visibilityState` igual a "visible" e fora de pré-renderização (`document.prerendering` diferente de true). Se a página abre assim, sai na hora, como até a v12. Se abre escondida (no pré-carregamento de um aplicativo, por exemplo) ou em pré-renderização, espera o primeiro `visibilitychange` ou `prerenderingchange` que a deixar à vista e sai nesse instante, uma vez só, com o `ocorrido_em` desse instante. Se a página nunca aparece, nada sai. Num navegador sem `visibilityState`, vale como à vista. A função é `quandoVisivel`. O código de sessão nasce ao abrir, como antes; as utm, o fbclid (a marca, no garçom v9) e o repasse ao quiz não mudam. Teste: nucleo/ferramentas/prints/testar-landing-02.js v5, com a seção 7, em 375: os quatro casos do pedido e a pré-renderização, com o estado da página posto antes do programa dela rodar (o navegador do teste, sem janela, mostra toda página como visível). Rodado inteiro em 09/12/2026: **71 de 71** (eram 62; 9 novas). Contra o index.html da v12, a seção 7 falha em 4 conferências (escondida ao abrir, o instante da visita, escondida até fechar e a pré-renderização), como devia.
 
 **Versão 12 (07/12/2026, decisão do Otávio #143): a gratuidade alinhada com o quiz.** No programa (assets/index-BSwcbsoR.js), nas duas versões da página (computador e celular), só dois textos do cartão da oferta, nas palavras do Otávio: "Troque 'Sempre gratuita' por 'Gratuito por pouco tempo', com o mesmo ícone e o mesmo visual, e troque 'A Análise não tem custo, nem hoje nem depois.' por 'A Análise não tem custo.' Na landing, só isso." O selo fica mais largo e cabe no cartão em 375 e em 1440. A forma vem de ficha-de-fatos#analise-gratuidade (v15). `versao_entrega` continua 1. Teste: nucleo/ferramentas/prints/testar-landing-02.js, só a conferência desses textos.
 

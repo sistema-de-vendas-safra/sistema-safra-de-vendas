@@ -5,7 +5,7 @@
 <!--
 Landing-page-02 · página de vendas do Sistema de Vendas Safra (id landing-page-02, versão 1, rascunho; cabeçalho completo no README.md da pasta acima).
 Feita fora do sistema (React e Vite) e trazida do zip safra-pagina-vendas-git-preview-klyver.vercel.app, capturado em 12/11/2026.
-O estilo (assets/) e as imagens (a/) estão como vieram; o programa (assets/) tem as mudanças listadas no README.md (versões 2, 3, 4, 7, 8 e 10).
+O estilo (assets/) e as imagens (a/) estão como vieram; o programa (assets/) tem as mudanças listadas no README.md (versões 2, 3, 4, 7, 8, 10 e 12).
 Na versão 7 (pedido 24; #124), uma regra de estilo abaixo esconde o bloco de escassez da Análise em todas as seções; na versão 8 (#129), outra esconde o logo do Safra.
 Este arquivo é o index.html original com três mudanças:
 a fonte Geist servida junto, de /fontes/, no lugar do Google (10.7); sem o script de comentários da Vercel; e o programa do fim,
@@ -16,6 +16,8 @@ Na versão 9 (pedido 29; #135), o programa do fim põe, logo abaixo de cada bot�
 e marca o botão com data-aceite; a regra de estilo da frase está abaixo. O aviso de cookies, que a montagem punha no topo, saiu.
 Na versão 11 (pedido 30; #140), a visita leva a origem completa (as cinco utm, as três de texto livre saneadas como no quiz) e
 o fbclid do endereço; o garçom v9 grava no lugar do fbclid uma marca feita com uma chave secreta. Nada muda na tela.
+Na versão 13 (pedido 31; #144), a visita só sai com a página à vista para a pessoa: aberta escondida (no pré-carregamento de um
+aplicativo, por exemplo), espera a primeira vez em que a página aparece; se ela nunca aparece, nada sai. Nada muda na tela.
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
@@ -68,6 +70,9 @@ o fbclid do endereço; o garçom v9 grava no lugar do fbclid uma marca feita com
    disso, vazias). E leva o fbclid do endereço, o código do clique da Meta, como veio, se estiver no formato (letras, números,
    hífen e sublinhado, até 500); fora dele, ou sem ele, a visita vai sem o campo. O garçom v9 troca o código por uma marca feita
    com uma chave secreta antes de gravar: no banco, a visita guarda só a marca. O repasse ao quiz não muda.
+   Versão 13 (pedido 31; #144): a visita só sai com a página à vista para a pessoa (visibilityState igual a visible e fora de
+   pré-renderização). Aberta escondida, a visita espera a primeira vez em que a página aparece e sai nesse instante, uma vez só,
+   com o ocorrido_em desse instante; se a página nunca aparece, nada sai. O código de sessão nasce ao abrir, como antes.
    Etiquetas: entrega landing-page-02, versão 1, que precisa da linha no catálogo (dados/banco/catalogo-prototipo.sql v3).
    Os botões que começam por "Fazer a Análise" ou "Faça uma Análise" levam a /analise/ com as utm presentes, o fbclid
    (versão 6; #121) e o mesmo código, no parâmetro id_sessao (10.5). O clique é pego antes do programa da página, que antes só rolava a tela.
@@ -104,7 +109,27 @@ o fbclid do endereço; o garçom v9 grava no lugar do fbclid uma marca feita com
   var UTM_LIVRE = /^[a-z0-9_-]{1,100}$/, FBCLID = /^[A-Za-z0-9_-]{1,500}$/;
   var livre = function (k) { var v = utm(k).toLowerCase(); return UTM_LIVRE.test(v) ? v : ''; };
   var fbclid = utm('fbclid');
-  if (window.location.protocol !== 'file:' && window.fetch) {
+  // v13 (pedido 31, #144): chama fn uma vez só, na primeira vez em que a página está à vista para a pessoa: visibilityState
+  // igual a "visible" e fora de pré-renderização (document.prerendering diferente de true). Na hora, se já está; se não, no
+  // primeiro visibilitychange ou prerenderingchange que a deixar assim. Num navegador sem visibilityState, vale como à vista.
+  function quandoVisivel(fn) {
+    var feito = false;
+    function tentar() {
+      if (feito) return;
+      var estado = document.visibilityState;
+      if ((estado && estado !== 'visible') || document.prerendering === true) return;
+      feito = true;
+      document.removeEventListener('visibilitychange', tentar);
+      document.removeEventListener('prerenderingchange', tentar);
+      fn();
+    }
+    document.addEventListener('visibilitychange', tentar);
+    document.addEventListener('prerenderingchange', tentar);
+    tentar();
+  }
+  // v13 (#144): a visita sai quando a página está à vista, com o ocorrido_em desse instante; se ela nunca aparece, nada sai.
+  // A sessão, as utm e o fbclid são os lidos ao abrir, e o repasse ao quiz (abaixo) não espera.
+  if (window.location.protocol !== 'file:' && window.fetch) quandoVisivel(function () {
     try {
       fetch(ROTA_EVENTO, {
         method: 'POST',
@@ -122,7 +147,7 @@ o fbclid do endereço; o garçom v9 grava no lugar do fbclid uma marca feita com
         credentials: 'same-origin', cache: 'no-store', keepalive: true
       }).catch(function () {});
     } catch (e) {}
-  }
+  });
   var ida = new URLSearchParams();
   // fbclid entra no repasse desde a versão 6 (#121, 18/11/2026): o quiz lê e grava a origem do anúncio
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(function (k) {

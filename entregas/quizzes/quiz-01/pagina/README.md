@@ -1,6 +1,6 @@
 ---
 id: quiz-01-pagina
-versao: 22
+versao: 23
 status: rascunho
 aprovado_por:
   otavio: pendente
@@ -24,9 +24,9 @@ depende_de:
   - id: garcom
     versao: 9
   - id: decisoes
-    versao: 28
+    versao: 29
   - id: landing-page-02
-    versao: 12
+    versao: 13
   - id: politica-de-privacidade
     versao: 12
   - id: aviso-de-cookies
@@ -35,6 +35,8 @@ desatualizado: true
 ---
 
 # Quiz-01 · página
+
+**Versão 23 (09/12/2026, pedido 31, decisão do Otávio #144): a visita e o início do quiz só com a página à vista.** Só no programa; nada muda na tela, no garçom nem no banco (`versao_entrega` continua 3, a b). Ao abrir, a visita e o início do quiz (a ordem 0) saem juntos, nessa ordem, só quando a página está à vista para a pessoa: `document.visibilityState` igual a "visible" e fora de pré-renderização (`document.prerendering` diferente de true). Se a página abre assim, os dois saem na hora, como até a v22. Se abre escondida (no pré-carregamento de um aplicativo, por exemplo) ou em pré-renderização, os dois esperam o primeiro `visibilitychange` ou `prerenderingchange` que a deixar à vista e saem nesse instante, uma vez só, com o `ocorrido_em` desse instante; esconder e mostrar de novo não manda outra vez. Se a página nunca aparece, nada sai: para o banco, essa abertura não existiu. Num navegador sem `visibilityState`, vale como à vista. A função é `quandoVisivel`. O código de sessão, as utm e o fbclid continuam lidos ao abrir, e a marca do clique não muda (o garçom v9). As etapas, as barreiras e a escolha dos cookies, que dependem de um gesto da pessoa, não mudam; os segundos das etapas e da proteção continuam contados da abertura (pergunta 1 de prompts/31-visita-so-com-a-pagina-visivel-resposta.md). As aberturas e as visualizações de página podem cair, na medida do que era página que ninguém viu: quebra de série nas duas, e a hora da publicação separa os dados (entregas/registro-de-versoes/). Teste: nucleo/ferramentas/prints/testar-quiz-01.js, com a seção 12c, em 375: os quatro casos do pedido (visível ao abrir; escondida ao abrir, nenhum pedido ao garçom; escondida e depois visível, a visita e o início no instante em que ela apareceu, com o fbclid que vira a marca; escondida até fechar, nada) e a pré-renderização. O navegador do teste, sem janela, mostra toda página como visível, e a pré-renderização de verdade (as regras de especulação do Chromium) não aconteceu nele; por isso o estado da página é posto antes do programa dela rodar, e a mudança é avisada como o navegador avisa. Rodado inteiro em 09/12/2026 numa máquina Linux na nuvem: **{QUIZ}**.
 
 **Versão 22 (07/12/2026, decisões do Otávio #142 e #143): a capa nova.** Em duas publicações, sem mudar o banco (`versao_entrega` continua 3, a b).
 

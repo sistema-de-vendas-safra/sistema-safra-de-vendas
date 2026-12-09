@@ -1,7 +1,7 @@
-// Teste da landing-page-02 v11 no site montado, sem rede de verdade (respostas do Otávio ao pedido 24, 25/11/2026; #126 a #131;
+// Teste da landing-page-02 v13 no site montado, sem rede de verdade (respostas do Otávio ao pedido 24, 25/11/2026; #126 a #131;
 // v2 deste teste: pedido 29, 06/12/2026, #135; v3: o nome novo da Análise, #137, 07/12/2026; v4: a visita com a origem completa
-// e o fbclid, pedido 30, #140, 07/12/2026)
-// id: testar-landing-02 · versao 4 · rascunho · otavio: pendente
+// e o fbclid, pedido 30, #140, 07/12/2026; v5: a visita só com a página à vista, pedido 31, #144, 09/12/2026)
+// id: testar-landing-02 · versao 5 · rascunho · otavio: pendente
 // Uso, da raiz do repositório: node nucleo/ferramentas/prints/testar-landing-02.js
 // Monta o site (entregas/prototipo-funil-01/montar-site.mjs) e serve a pasta site/ num servidorzinho em 127.0.0.1, só durante o
 // teste. Todo pedido para fora de 127.0.0.1 é recusado e anotado. Nos itens 1 a 4, um "recusado" guardado antes (como no aviso de
@@ -29,6 +29,12 @@
 //   6. #140 (v4 deste teste, pedido 30, só em 375) · a visita (POST /api/evento, pego aqui, sem ir a lugar nenhum): uma por
 //      abertura, com as cinco utm (as três de texto livre saneadas como no quiz) e o fbclid do endereço, como veio, nas
 //      conferências do garçom v9; o fbclid fora do formato, ou sem ele, não vai.
+//   7. #144 (v5 deste teste, pedido 31, só em 375) · a visita só com a página à vista. O navegador do teste, sem janela, mostra
+//      toda página como visível; por isso o estado da página (visibilityState, hidden e prerendering) é posto antes do programa
+//      dela rodar, e a mudança é avisada como o navegador avisa (visibilitychange e prerenderingchange). Os quatro casos do
+//      pedido (visível ao abrir: uma visita, na hora; escondida ao abrir: nenhum pedido ao garçom; escondida e depois visível:
+//      uma visita, no instante em que apareceu, com o fbclid que vira a marca; escondida até fechar: nada) e a pré-renderização
+//      (visível, mas em pré-renderização: nada até o prerenderingchange; depois, uma visita).
 // Prints (só em 375 e 1440, como os do pedido 20, com 2 pixels por ponto e a hora presa em 25/11/2026, 15h, de Brasília):
 // topo e oferta, em entregas/landings/landing-page-02/prints/. Nenhum dado de pessoa.
 const { chromium } = require('playwright-core');
@@ -348,6 +354,96 @@ function servir() {
     e = v.visitas[0] && v.visitas[0].pacote.evento;
     conferir(v.visitas.length === 1 && !!e && !('fbclid' in e) && ['utm_source', 'utm_campaign', 'utm_medium', 'utm_content', 'utm_term'].every(k => e[k] === ''),
       'visita (v11): sem nada no endereço, as cinco utm vão vazias (10.8) e o fbclid não vai');
+  }
+
+  // 7. (v5 deste teste; pedido 31, #144) A visita só com a página à vista, em 375
+  {
+    console.log('\n· a visita só com a página à vista (v13; #144), em 375 pixels');
+    const garcom = await import(pathToFileURL(path.join(RAIZ, 'entregas/garcom/garcom.mjs')).href);
+    // O estado da página, posto antes do programa dela; __visibilidade(estado, pre) muda e avisa como o navegador
+    const SIMULAR = ({ estado, pre }) => {
+      let e = estado, p = pre;
+      const def = (k, g) => Object.defineProperty(Document.prototype, k, { configurable: true, get: g });
+      def('visibilityState', () => e);
+      def('hidden', () => e !== 'visible');
+      def('prerendering', () => p);
+      window.__visibilidade = (novoEstado, novoPre) => {
+        const ativou = p && !novoPre, mudou = e !== novoEstado;
+        e = novoEstado; p = novoPre;
+        if (ativou) document.dispatchEvent(new Event('prerenderingchange'));
+        if (mudou) document.dispatchEvent(new Event('visibilitychange'));
+      };
+    };
+    const CODIGO = 'IwAR0abc_DEF-123';
+    const BUSCA = '?utm_source=meta-ads&utm_campaign=funil-01&utm_medium=paid&utm_content=video-01&fbclid=' + CODIGO;
+    const abrirComo = async vis => {
+      const ctx = await contexto(375);
+      const page = await ctx.newPage();
+      const l = { ctx, page, visitas: [], api: [] };
+      page.on('request', r => { if (new URL(r.url()).pathname.startsWith('/api/')) l.api.push(r.url()); });
+      await page.route('**/api/evento', async r => {
+        let pacote = null;
+        try { pacote = JSON.parse(r.request().postData()); } catch (e) {}
+        l.visitas.push(pacote);
+        await r.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true}' });
+      });
+      if (vis) await page.addInitScript(SIMULAR, vis);
+      l.abertaEm = Date.now();
+      await page.goto(BASE + BUSCA, { waitUntil: 'networkidle' });
+      return l;
+    };
+    const ev = l => l.visitas[0] && l.visitas[0].evento;
+    const nascida = e => parseInt(((e && e.id_sessao) || '').split('-')[1] || 'zz', 36);
+    // Caso 1: visível ao abrir (o navegador do teste, sem simulação): uma visita, na hora, como até a v12
+    let l = await abrirComo(null);
+    await l.page.waitForTimeout(600);
+    let e = ev(l);
+    conferir(l.visitas.length === 1 && !!e && e.fbclid === CODIGO && Date.parse(e.ocorrido_em) - l.abertaEm < 5000 && garcom.conferirEvento(l.visitas[0]) === null,
+      'à vista (v13), caso 1: visível ao abrir, uma visita, na hora, com o fbclid e a origem (' + l.visitas.length + ')');
+    await l.ctx.close();
+    // Casos 2 e 3: escondida ao abrir, nenhum pedido ao garçom; depois visível, uma visita, no instante em que apareceu
+    l = await abrirComo({ estado: 'hidden', pre: false });
+    await l.page.waitForTimeout(1500);
+    conferir(l.api.length === 0 && await l.page.evaluate(() => document.querySelectorAll('[data-aceite]').length > 0),
+      'à vista (v13), caso 2: escondida ao abrir, nenhum pedido ao garçom, e a página se monta como sempre (' + l.api.length + ' pedidos)');
+    const apareceu = Date.now();
+    await l.page.evaluate(() => window.__visibilidade('visible', false));
+    await l.page.waitForTimeout(600);
+    e = ev(l);
+    conferir(l.visitas.length === 1 && !!e && e.tipo === 'visita' && e.fbclid === CODIGO && e.utm_source === 'meta-ads' && e.utm_medium === 'paid' && e.utm_content === 'video-01'
+      && garcom.conferirEvento(l.visitas[0]) === null,
+      'à vista (v13), caso 3: escondida e depois visível, uma visita, com o fbclid e a origem lidos ao abrir, nas conferências do garçom v9');
+    conferir(!!e && Date.parse(e.ocorrido_em) >= apareceu - 50 && Date.parse(e.ocorrido_em) - l.abertaEm >= 1400,
+      'à vista (v13), caso 3: o ocorrido_em é o instante em que a página apareceu, e não o da abertura (' + (e ? (Date.parse(e.ocorrido_em) - l.abertaEm) + ' ms depois de abrir' : 'sem visita') + ')');
+    conferir(!!e && nascida(e) <= apareceu, 'à vista (v13), caso 3: o código de sessão continua nascendo ao abrir, antes de a página aparecer');
+    if (e) {
+      const marcado = structuredClone(l.visitas[0]);
+      await garcom.sanearEvento(marcado, { CHAVE_MARCA_DO_CLIQUE: 'chave-de-mentira-so-para-o-teste-da-landing-0123456789' });
+      conferir(/^[0-9a-f]{32}$/.test(marcado.evento.fbclid) && !JSON.stringify(marcado).includes(CODIGO), 'à vista (v13), caso 3: pelo garçom v9, o código vira a marca de 32 caracteres');
+    }
+    await l.page.evaluate(() => { for (const x of ['hidden', 'visible', 'hidden', 'visible']) window.__visibilidade(x, false); });
+    await l.page.waitForTimeout(600);
+    conferir(l.visitas.length === 1, 'à vista (v13), caso 3: esconder e mostrar de novo não manda outra visita (' + l.visitas.length + ')');
+    await l.ctx.close();
+    // Caso 4: escondida até fechar, nada
+    l = await abrirComo({ estado: 'hidden', pre: false });
+    await l.page.waitForTimeout(1500);
+    await l.page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    await l.page.close({ runBeforeUnload: true });
+    await new Promise(ok => setTimeout(ok, 600));
+    conferir(l.api.length === 0 && l.visitas.length === 0, 'à vista (v13), caso 4: escondida até fechar, nada vai ao garçom (' + l.api.length + ' pedidos)');
+    await l.ctx.close();
+    // Pré-renderização: visível, mas em pré-renderização, nada; ao sair dela (prerenderingchange), uma visita
+    l = await abrirComo({ estado: 'visible', pre: true });
+    await l.page.waitForTimeout(1500);
+    const nadaAntes = l.api.length === 0;
+    const ativou = Date.now();
+    await l.page.evaluate(() => window.__visibilidade('visible', false));
+    await l.page.waitForTimeout(600);
+    e = ev(l);
+    conferir(nadaAntes && l.visitas.length === 1 && !!e && e.fbclid === CODIGO && Date.parse(e.ocorrido_em) >= ativou - 50,
+      'à vista (v13), pré-renderização: nada enquanto document.prerendering é true; ao sair dela, uma visita, nesse instante');
+    await l.ctx.close();
   }
 
   conferir(fora.length === 0, 'nenhum pedido para fora de 127.0.0.1' + (fora.length ? ' (' + [...new Set(fora)].join(', ') + ')' : ''));
